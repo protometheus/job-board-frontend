@@ -14,8 +14,9 @@ const output = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 // Strip ANSI colour codes in case the reporter emitted them.
 const text = output.replace(/\x1b\[[0-9;]*m/g, '');
 
+// Supports both reporters: spec ("ℹ tests 55") and TAP ("# tests 55").
 function stat(name) {
-  const m = text.match(new RegExp(`^ℹ ${name} (\\d+(?:\\.\\d+)?)`, 'm'));
+  const m = text.match(new RegExp(`^(?:ℹ|#) ${name} (\\d+(?:\\.\\d+)?)`, 'm'));
   return m ? Number(m[1]) : null;
 }
 
@@ -24,12 +25,16 @@ const passed = stat('pass');
 const failed = stat('fail');
 const skipped = stat('skipped');
 const durationMs = stat('duration_ms');
-const ok = exitCodeArg === '0' && failed === 0;
+// Zero tests counts as a failure: it usually means the test glob matched nothing.
+const ok = exitCodeArg === '0' && failed === 0 && total > 0;
 
-// Failing test names are listed after the "failing tests:" line.
+// Failing test names: spec lists them after "failing tests:", TAP as "not ok N - name".
 const failingSection = text.split(/^✖ failing tests:\s*$/m)[1] || '';
-const failures = [...failingSection.matchAll(/^\s*✖ (.+?)(?: \([\d.]+m?s\))?$/gm)]
-  .map((m) => m[1].trim())
+const failures = [
+  ...[...failingSection.matchAll(/^\s*✖ (.+?)(?: \([\d.]+m?s\))?$/gm)].map((m) => m[1]),
+  ...[...text.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((m) => m[1]),
+]
+  .map((name) => name.trim())
   .filter((name, i, all) => all.indexOf(name) === i)
   .slice(0, 20);
 
@@ -39,6 +44,8 @@ lines.push(`### ${icon} ${label}: ${ok ? 'all tests passed' : 'tests failed'}`);
 lines.push('');
 if (total === null) {
   lines.push('The test runner produced no summary (it may have crashed before running tests). See the job log.');
+} else if (total === 0) {
+  lines.push('No tests were run. Check the test file pattern in `package.json`.');
 } else {
   lines.push('| Total | Passed | Failed | Skipped | Duration |');
   lines.push('| ----: | -----: | -----: | ------: | -------: |');

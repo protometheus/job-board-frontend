@@ -65,6 +65,11 @@ jobs:
         if: steps.tests.outputs.exit_code != '0'
         run: exit 1
 
+      # Also fail if the run produced no usable result (e.g. zero tests matched).
+      - name: Fail if no tests ran
+        shell: bash
+        run: grep -q '^### ✅' summary.md
+
   comment:
     name: PR comment
     needs: test
@@ -97,7 +102,8 @@ jobs:
                 if (fs.existsSync(file)) parts.push(fs.readFileSync(file, 'utf8').trim());
               }
             }
-            const ok = process.env.RESULT === 'success';
+            // The banner must agree with every section: the jobs succeeded AND no summary reports a problem.
+            const ok = process.env.RESULT === 'success' && parts.length > 0 && parts.every((p) => p.startsWith('### ✅'));
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const sha = context.payload.pull_request.head.sha.slice(0, 7);
             const body = [
