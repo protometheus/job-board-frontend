@@ -4,17 +4,20 @@
  * Searches the selected public job boards in parallel and merges the results.
  *
  * - US only: every job must be explicitly open to the United States (usOnly.js).
- * - Relevance: every board's results are scored the same way, so loose
- *   board-side search can't flood the results with unrelated jobs.
+ * - Tech only: non-computer engineering and non-technical roles are dropped (techRoles.js).
+ * - Relevance: every board's results are scored the same way (relevance.js), so
+ *   loose board-side search can't flood the results with unrelated jobs.
  * - Memoized at two levels in SQLite: per provider request (respects each
  *   board's rate expectations) and per whole search (repeat → instant).
  * - One failing board never fails the whole search.
  */
 
 const { isUsLocation, isUsAlias, isNationwideUs } = require('./usOnly');
+const { isTechJob } = require('./techRoles');
+const { buildQuery, relevance } = require('./relevance');
 
 const SEARCH_TTL_MS = 15 * 60_000;
-const SEARCH_CACHE_VERSION = 7; // bump when filtering/ranking logic changes
+const SEARCH_CACHE_VERSION = 8; // bump when filtering/ranking logic changes
 const MAX_STORED = 1000; // jobs kept per cached search, before the age filter and cap
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -58,22 +61,6 @@ function isRemoteFriendly(job) {
 
 function normalizeQuery(s) {
   return s.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function terms(keywords) {
-  return normalizeQuery(keywords).split(' ').filter(Boolean);
-}
-
-/**
- * Relevance score; 0 means "not a match".
- *   +4 all terms in the title, +2 some terms in the title, +1 all terms anywhere.
- */
-function relevance(job, keywordTerms) {
-  if (keywordTerms.length === 0) return 1;
-  const title = job.title.toLowerCase();
-  const inTitle = keywordTerms.filter((t) => title.includes(t)).length;
-  const allAnywhere = keywordTerms.every((t) => job.searchText.includes(t));
-  return (inTitle === keywordTerms.length ? 4 : 0) + (inTitle > 0 ? 2 : 0) + (allAnywhere ? 1 : 0);
 }
 
 /**
@@ -123,10 +110,12 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
     return cache.memoize(key, provider.ttlMs, () => provider.fetchJobs({ keywords }, { fetchJson, fetchText }));
   }
 
-  function rank(jobs, keywordTerms, location) {
+  function rank(jobs, query, location) {
     return jobs
-      .filter((job) => isUsLocation(job.location) && isRemoteFriendly(job) && matchesLocation(job, location))
-      .map((job) => ({ job, score: relevance(job, keywordTerms) }))
+      .filter(
+        (job) => isUsLocation(job.location) && isRemoteFriendly(job) && isTechJob(job) && matchesLocation(job, location)
+      )
+      .map((job) => ({ job, score: relevance(job, query) }))
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score) // stable: the board's own order breaks ties
       .map(({ job }) => job);
@@ -135,7 +124,7 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
   async function runSearch({ keywords, location, sources }) {
     const selected = sources.map((id) => byId.get(id));
     const settled = await Promise.allSettled(selected.map((p) => fetchProvider(p, keywords)));
-    const keywordTerms = terms(keywords);
+    const query = buildQuery(keywords);
 
     const lists = [];
     const sourceInfo = selected.map((provider, i) => {
@@ -146,7 +135,7 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
         lists.push([]);
         return { ...info, count: 0, error: 'Unavailable right now' };
       }
-      const jobs = rank(result.value.value, keywordTerms, location);
+      const jobs = rank(result.value.value, query, location);
       lists.push(jobs);
       return { ...info, count: jobs.length, cached: result.value.cached, fetchedAt: new Date(result.value.createdAt).toISOString() };
     });

@@ -7,7 +7,7 @@ const { createBoardSearch, interleave, matchesLocation, isRemoteFriendly } = req
 
 function job(source, i, extra = {}) {
   return {
-    id: `${source}:${i}`, source, sourceName: source, title: `${source} job ${i}`, company: `Co ${i}`,
+    id: `${source}:${i}`, source, sourceName: source, title: `${source} engineer ${i}`, company: `Co ${i}`,
     location: 'USA Only', workplaceType: 'Remote', postedAt: `2026-11-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
     url: `https://${source}.example/${i}`, description: 'desc', searchText: `${source} job ${i} engineer`, ...extra,
   };
