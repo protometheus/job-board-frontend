@@ -72,13 +72,18 @@ window.JobUI = (() => {
       list.replaceChildren();
       detail.hidden = true;
       for (const job of jobs) {
-        const title = el('div', { class: 'job-title' }, [document.createTextNode(job.title)]);
         const warning = warningOf(job);
-        if (warning) title.append(warningIcon(warning));
+        // The icon leads the title so it's visible at a glance, even on long titles.
+        const title = el('div', { class: 'job-title' }, warning ? [warningIcon(warning)] : []);
+        title.append(document.createTextNode(job.title));
         const children = [title, el('div', { class: 'job-meta', text: metaOf(job) })];
         const sub = subMetaOf(job);
         if (sub) children.push(el('div', { class: 'job-submeta', text: sub }));
-        const button = el('button', { type: 'button', class: 'job-card', 'aria-pressed': 'false' }, children);
+        const button = el(
+          'button',
+          { type: 'button', class: warning ? 'job-card has-warning' : 'job-card', 'aria-pressed': 'false' },
+          children
+        );
         button.addEventListener('click', () => {
           list.querySelectorAll('[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
           button.setAttribute('aria-pressed', 'true');

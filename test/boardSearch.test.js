@@ -168,24 +168,33 @@ test('defaults to jobs posted within 30 days; undated jobs are excluded unless "
   assert.equal(any.jobs.find((j) => j.id === 'a:4').ageDays, null);
 });
 
-test('flags postings in the oldest 20% of the window', async () => {
+test('flags postings in the oldest third of the window, and counts them across pages', async () => {
   const a = provider('a', {
     jobs: [
       job('a', 1, { postedAt: daysAgo(10) }),
       job('a', 2, { postedAt: daysAgo(25) }),
-      job('a', 3, { postedAt: daysAgo(6) }),
+      job('a', 3, { postedAt: daysAgo(4.8) }), // ~5 days: near a 1-week limit (live data had several of these)
+      job('a', 4, { postedAt: daysAgo(19) }), // just under 2/3 of 30
+      job('a', 5, { postedAt: daysAgo(21) }), // just over 2/3 of 30
+      job('a', 6, { postedAt: daysAgo(2) }),
     ],
   });
   const svc = setup([a]);
   const month = await svc.search({ keywords: '', location: '', sources: ['a'], maxAge: '30' });
   const flags = Object.fromEntries(month.jobs.map((j) => [j.id, j.nearMaxAge]));
-  assert.deepEqual(flags, { 'a:1': false, 'a:2': true, 'a:3': false });
+  assert.deepEqual(flags, { 'a:1': false, 'a:2': true, 'a:3': false, 'a:4': false, 'a:5': true, 'a:6': false });
+  assert.equal(month.nearMaxCount, 2);
 
   const week = await svc.search({ keywords: '', location: '', sources: ['a'], maxAge: '7' });
-  assert.deepEqual(week.jobs.map((j) => [j.id, j.nearMaxAge]), [['a:3', true]]);
+  assert.deepEqual(week.jobs.map((j) => [j.id, j.nearMaxAge]), [['a:3', true], ['a:6', false]]);
+  assert.equal(week.nearMaxCount, 1);
+
+  const threeDays = await svc.search({ keywords: '', location: '', sources: ['a'], maxAge: '3' });
+  assert.deepEqual(threeDays.jobs.map((j) => [j.id, j.nearMaxAge]), [['a:6', true]]);
 
   const any = await svc.search({ keywords: '', location: '', sources: ['a'], maxAge: 'any' });
   assert.ok(any.jobs.every((j) => j.nearMaxAge === false), 'no limit, no warning');
+  assert.equal(any.nearMaxCount, 0);
 });
 
 test('the 250 cap is applied after the age filter', async () => {

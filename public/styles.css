@@ -7,6 +7,9 @@
   --accent: #0a66c2;
   --accent-text: #ffffff;
   --warn: #f5b301;
+  --warn-bg: #fff8e1;
+  --warn-text: #7a5600;
+  --warn-ring: #ffe7a3;
   --radius: 8px;
   color-scheme: light;
 }
@@ -20,6 +23,9 @@
     --border: #33373d;
     --accent: #4d9be6;
     --accent-text: #0b0c0d;
+    --warn-bg: #2b2616;
+    --warn-text: #f5c542;
+    --warn-ring: #5c4a12;
     color-scheme: dark;
   }
 }
@@ -117,26 +123,28 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-left: 6px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
   border-radius: 50%;
   background: var(--warn);
   color: #1c1e21;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
   vertical-align: 2px;
+  box-shadow: 0 0 0 2px var(--warn-ring);
   cursor: help;
 }
-.warn-icon::after {
+/* Tooltip only where there's text (the status-line icon has none). Anchored left: the icon leads the title. */
+.warn-icon[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  left: -4px;
   width: max-content;
-  max-width: 240px;
+  max-width: 260px;
   padding: 6px 8px;
   border-radius: 6px;
   background: var(--text);
@@ -151,10 +159,32 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   transition: opacity 0.12s;
   z-index: 10;
 }
-.warn-icon:hover::after,
-.job-card:focus-visible .warn-icon::after { opacity: 1; }
-.warn-note { display: flex; align-items: center; gap: 2px; margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
-.warn-note .warn-icon { margin-left: 0; margin-right: 6px; flex: none; }
+.warn-icon[data-tip]:hover::after,
+.job-card:focus-visible .warn-icon[data-tip]::after { opacity: 1; }
+
+/* Flagged cards: amber edge and tint so they stand out while scanning the list. */
+.job-card.has-warning {
+  border-left: 4px solid var(--warn);
+  padding-left: 13px;
+  background: var(--warn-bg);
+}
+.job-card.has-warning .job-title { display: flex; align-items: center; }
+.job-card.has-warning .job-submeta { color: var(--warn-text); }
+
+.warn-note {
+  display: flex;
+  align-items: flex-start;
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 13px;
+}
+.warn-note .warn-icon { margin-top: 1px; }
+
+.status-warn { display: inline-flex; align-items: center; color: var(--warn-text); font-weight: 600; }
+.status-warn .warn-icon { width: 16px; height: 16px; font-size: 11px; margin-right: 5px; cursor: default; }
 
 
 .job-detail { max-height: calc(100vh - 32px); overflow-y: auto; }
@@ -199,6 +229,8 @@ button:disabled { cursor: progress; }
   font-weight: normal;
 }
 .job-card:hover, .job-card[aria-pressed="true"] { border-color: var(--accent); filter: none; }
+/* Keep the amber edge on flagged cards when hovered or selected. */
+.job-card.has-warning:hover, .job-card.has-warning[aria-pressed="true"] { border-left-color: var(--warn); }
 .job-title { font-weight: 600; font-size: 16px; color: var(--accent); }
 .job-meta { color: var(--muted); font-size: 13px; }
 
