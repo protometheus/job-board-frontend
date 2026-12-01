@@ -6,6 +6,7 @@
   --border: #dde1e6;
   --accent: #0a66c2;
   --accent-text: #ffffff;
+  --warn: #f5b301;
   --radius: 8px;
   color-scheme: light;
 }
@@ -44,21 +45,94 @@ a { color: var(--accent); }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { font-weight: 700; font-size: 18px; text-decoration: none; color: var(--text); }
-nav a { margin-left: 16px; text-decoration: none; color: var(--muted); }
-nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
+.tabs { display: flex; gap: 4px; align-self: stretch; }
+.tabs a {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
 .search { margin-block: 20px; }
 #search-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  align-items: end;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
 }
+#search-form .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
 #search-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.sources { border: none; margin: 14px 0 0; padding: 0; }
+.sources legend { font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.checklist { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+#search-form .check { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; color: var(--text); cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); }
+.source-status { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+.source-status a { color: inherit; }
+.source-error { color: #c0392b; }
+
+/* "!" age warning with a CSS-only tooltip (no inline styles/scripts, CSP-safe). */
+.warn-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: #1c1e21;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 2px;
+  cursor: help;
+}
+.warn-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 10;
+}
+.warn-icon:hover::after,
+.job-card:focus-visible .warn-icon::after { opacity: 1; }
+.warn-note { display: flex; align-items: center; gap: 2px; margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+.warn-note .warn-icon { margin-left: 0; margin-right: 6px; flex: none; }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 16px; }
+.pager button { min-width: 110px; }
+.pager button:disabled { opacity: 0.45; cursor: default; }
+.page-info { color: var(--muted); font-size: 14px; min-width: 100px; text-align: center; }
+
+.job-detail { max-height: calc(100vh - 32px); overflow-y: auto; }
+.job-detail h3 { margin: 20px 0 8px; font-size: 15px; }
+.description { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
 input, select, button {
   font: inherit;
   padding: 8px 10px;
@@ -71,6 +145,9 @@ button { background: var(--accent); color: var(--accent-text); border: none; fon
 button:hover { filter: brightness(1.08); }
 
 .status { color: var(--muted); margin: 0 0 12px; }
+.hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+#search-form[aria-busy="true"] { opacity: 0.6; }
+button:disabled { cursor: progress; }
 
 .layout { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
 @media (min-width: 860px) {

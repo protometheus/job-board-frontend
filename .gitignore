@@ -12,6 +12,8 @@ node_modules/
 # Scraped data (personal, may contain account-specific info)
 data/*.json
 !data/sample-jobs.json
+data/*.db
+data/*.db-*
 
 # Logs / OS / editor
 *.log

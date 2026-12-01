@@ -3,57 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job Board — LinkedIn Jobs Viewer</title>
+  <title>Job Boards — Job Board</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">Job Board</a>
-      <nav aria-label="Main">
-        <a href="/" aria-current="page">Jobs</a>
-        <a href="/about.html">About</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="/" aria-current="page">Job Boards</a>
+        <a href="/linkedin">LinkedIn</a>
+        <a href="/about">About</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <section class="search" aria-label="Search jobs">
+    <section class="search" aria-label="Search public job boards">
       <form id="search-form" role="search">
-        <label>
-          <span>Keywords</span>
-          <input type="search" name="q" maxlength="100" placeholder="Title or company">
-        </label>
-        <label>
-          <span>Location</span>
-          <input type="search" name="location" maxlength="100" placeholder="City, state, or remote">
-        </label>
-        <label>
-          <span>Sort by</span>
-          <select name="sort">
-            <option value="newest">Newest</option>
-            <option value="title">Title</option>
-            <option value="company">Company</option>
-          </select>
-        </label>
-        <button type="submit">Search</button>
+        <div class="fields">
+          <label>
+            <span>Keywords</span>
+            <input type="search" name="q" maxlength="100" value="software engineer" placeholder="e.g. backend engineer">
+          </label>
+          <label>
+            <span>Location (within the US)</span>
+            <input type="search" name="location" maxlength="100" placeholder="e.g. California, New York">
+          </label>
+          <label>
+            <span>Posted within</span>
+            <select name="maxAge">
+              <option value="1">24 hours</option>
+              <option value="3">3 days</option>
+              <option value="7">1 week</option>
+              <option value="14">2 weeks</option>
+              <option value="30" selected>1 month</option>
+              <option value="90">3 months</option>
+              <option value="any">Any time</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort by</span>
+            <select name="sort">
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest</option>
+              <option value="title">Title</option>
+              <option value="company">Company</option>
+            </select>
+          </label>
+          <button type="submit">Search</button>
+        </div>
+        <fieldset class="sources">
+          <legend>Job boards</legend>
+          <div id="sources" class="checklist">Loading…</div>
+        </fieldset>
       </form>
+      <p class="hint">Searches public job board APIs for <strong>US-eligible, remote-friendly</strong> jobs
+        (up to 250, 25 per page). Results are cached for a while to respect each board's rate limits.</p>
     </section>
 
-    <p id="status" class="status" role="status" aria-live="polite">Loading jobs…</p>
+    <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+    <ul id="source-status" class="source-status" aria-label="Results per job board"></ul>
+
+    <nav class="pager" aria-label="Results pages (top)" hidden>
+      <button type="button" data-page="prev">‹ Previous</button>
+      <span class="page-info" aria-live="polite"></span>
+      <button type="button" data-page="next">Next ›</button>
+    </nav>
 
     <div class="layout">
       <ul id="job-list" class="job-list" aria-label="Job results"></ul>
       <aside id="job-detail" class="job-detail" aria-live="polite" hidden></aside>
     </div>
+
+    <nav class="pager" aria-label="Results pages (bottom)" hidden>
+      <button type="button" data-page="prev">‹ Previous</button>
+      <span class="page-info"></span>
+      <button type="button" data-page="next">Next ›</button>
+    </nav>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      Personal, local-only tool. Data stays on this machine.
+      Jobs provided by Remotive, Remote OK, Himalayas, Jobicy and We Work Remotely. Every listing links to the original posting.
     </div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/boards.js"></script>
 </body>
 </html>

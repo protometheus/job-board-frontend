@@ -61,9 +61,9 @@ function createJobStore(filePath) {
   }
 
   /**
-   * @param {{ q?: string, location?: string, sort?: 'newest'|'title'|'company' }} opts
+   * @param {{ q?: string, location?: string, sort?: 'newest'|'title'|'company', limit?: number }} opts
    */
-  function list({ q = '', location = '', sort = 'newest' } = {}) {
+  function list({ q = '', location = '', sort = 'newest', limit = Infinity } = {}) {
     const needle = q.toLowerCase();
     const loc = location.toLowerCase();
     const jobs = readAll().filter((job) => {
@@ -80,7 +80,7 @@ function createJobStore(filePath) {
       title: (a, b) => a.title.localeCompare(b.title),
       company: (a, b) => a.company.localeCompare(b.company),
     };
-    return jobs.sort(sorters[sort] || sorters.newest);
+    return jobs.sort(sorters[sort] || sorters.newest).slice(0, limit);
   }
 
   function getById(id) {

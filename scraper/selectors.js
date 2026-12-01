@@ -1,24 +1,38 @@
 'use strict';
 
 /**
- * All LinkedIn DOM selectors live here. LinkedIn changes its markup often;
- * when the scraper stops finding jobs, this is the only file to update.
+ * Everything that depends on LinkedIn's markup and URLs lives here. LinkedIn
+ * changes its pages often; when the scraper stops finding jobs, this is the
+ * only file to update.
+ *
+ * Current layout (Nov 2026, /jobs/search-results/): class names are hashed and
+ * change between deploys, so we rely on stable attributes and element order:
+ *   <div role="button" componentkey="job-card-component-ref-<jobId>">
+ *     <p><span>(screen-reader title)</span><span aria-hidden="true">Title</span></p>
+ *     <p>Company</p>
+ *     <p>City, ST (Remote)</p>
+ *     <p>…salary / benefits / "Posted 2 weeks ago" / "Easy Apply"…</p>
  */
 const SELECTORS = {
-  login: {
-    username: '#username',
-    password: '#password',
-    submit: 'button[type="submit"]',
-  },
   search: {
-    resultsPane: '.jobs-search-results-list, .scaffold-layout__list > div',
-    card: 'li[data-occludable-job-id]',
-    title: '.job-card-list__title, .job-card-container__link strong, a.job-card-container__link',
-    company: '.artdeco-entity-lockup__subtitle, .job-card-container__primary-description',
-    location: '.artdeco-entity-lockup__caption li, .job-card-container__metadata-item',
-    posted: 'time',
+    path: '/jobs/search-results/',
+    card: 'div[role="button"][componentkey^="job-card-component-ref-"]',
+    cardIdAttr: 'componentkey',
+    cardIdPrefix: 'job-card-component-ref-',
+    visibleTitle: 'span[aria-hidden="true"]',
   },
 };
+
+/**
+ * Build a search URL. The new search page ignores the `location` parameter,
+ * so the location is folded into the query text ("engineer in Austin, TX").
+ */
+function buildSearchUrl({ keywords, location, start }) {
+  const url = new URL(`https://www.linkedin.com${SELECTORS.search.path}`);
+  url.searchParams.set('keywords', location ? `${keywords} in ${location}` : keywords);
+  if (start) url.searchParams.set('start', String(start));
+  return url.toString();
+}
 
 /**
  * Runs inside the browser page (via page.$$eval), so it must be self-contained.
@@ -26,24 +40,34 @@ const SELECTORS = {
  * @param {typeof SELECTORS.search} sel
  */
 function extractJobCards(cards, sel) {
-  const text = (root, selector) => {
-    const node = root.querySelector(selector);
-    return node ? node.textContent.replace(/\s+/g, ' ').trim() : '';
-  };
+  const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const workplaceRe = /\s*\((On-site|Remote|Hybrid)\)\s*$/i;
+
   return cards
     .map((card) => {
-      const location = text(card, sel.location);
-      const match = location.match(/\((On-site|Remote|Hybrid)\)/i);
+      const id = (card.getAttribute(sel.cardIdAttr) || '').slice(sel.cardIdPrefix.length);
+      const paragraphs = [...card.querySelectorAll('p')];
+      const [titleP, companyP, locationP, ...rest] = paragraphs;
+
+      const visible = titleP && titleP.querySelector(sel.visibleTitle);
+      const title = clean((visible || titleP || {}).textContent);
+      const rawLocation = clean(locationP && locationP.textContent);
+      const workplace = rawLocation.match(workplaceRe);
+
+      // "Posted 2 weeks ago2 weeks ago" (screen-reader + visible copies) → "2 weeks ago"
+      const postedText = rest.map((p) => clean(p.textContent)).find((t) => /posted/i.test(t)) || '';
+      const posted = postedText.match(/posted\s+(.*?\bago|today|yesterday|just now)/i);
+
       return {
-        id: card.getAttribute('data-occludable-job-id') || '',
-        title: text(card, sel.title),
-        company: text(card, sel.company),
-        location: location.replace(/\s*\((On-site|Remote|Hybrid)\)/i, ''),
-        workplaceType: match ? match[1] : '',
-        postedAt: text(card, sel.posted),
+        id,
+        title,
+        company: clean(companyP && companyP.textContent),
+        location: rawLocation.replace(workplaceRe, ''),
+        workplaceType: workplace ? workplace[1] : '',
+        postedAt: posted ? posted[1] : '',
       };
     })
-    .filter((job) => job.id && job.title);
+    .filter((job) => /^\d+$/.test(job.id) && job.title);
 }
 
-module.exports = { SELECTORS, extractJobCards };
+module.exports = { SELECTORS, buildSearchUrl, extractJobCards };

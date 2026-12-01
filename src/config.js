@@ -2,7 +2,7 @@
 
 const path = require('path');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const ROOT_DIR = path.join(__dirname, '..');
 
@@ -15,33 +15,30 @@ function toInt(value, fallback, { min, max }) {
 /**
  * Central, validated configuration. Every other module reads settings from
  * here instead of touching process.env directly.
+ *
+ * There are deliberately no LinkedIn credentials here: the user signs in
+ * interactively in Chrome and the session lives in the Chrome profile.
  */
 const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
   port: toInt(process.env.PORT, 3000, { min: 1, max: 65535 }),
   dataFile: path.join(ROOT_DIR, 'data', 'jobs.json'),
-  authDir: path.join(ROOT_DIR, '.auth'),
+  cacheDbFile: path.join(ROOT_DIR, 'data', 'cache.db'),
+  chromePath: process.env.CHROME_PATH || '',
+  chromeProfileDir: path.join(ROOT_DIR, '.auth', 'chrome-profile'),
+  boards: Object.freeze({
+    // Max jobs per job-board search (all pages together) and jobs per page.
+    maxResults: toInt(process.env.BOARDS_MAX_RESULTS, 250, { min: 1, max: 250 }),
+    pageSize: toInt(process.env.BOARDS_PAGE_SIZE, 25, { min: 5, max: 100 }),
+  }),
+  // LinkedIn tab (scraping a personal account, so kept lower).
   search: Object.freeze({
     keywords: process.env.SEARCH_KEYWORDS || 'software engineer',
     location: process.env.SEARCH_LOCATION || 'United States',
-    maxPages: toInt(process.env.SEARCH_MAX_PAGES, 2, { min: 1, max: 10 }),
+    // Hard cap on jobs scraped per search and returned per API response.
+    maxResults: toInt(process.env.SEARCH_MAX_RESULTS, 100, { min: 1, max: 100 }),
   }),
 });
 
-/**
- * Credentials are exposed through a function (not the frozen config object)
- * so they are never accidentally serialized or logged along with config.
- */
-function getLinkedInCredentials() {
-  const email = process.env.LINKEDIN_EMAIL;
-  const password = process.env.LINKEDIN_PASSWORD;
-  if (!email || !password) {
-    throw new Error(
-      'LINKEDIN_EMAIL and LINKEDIN_PASSWORD must be set in .env (see .env.example).'
-    );
-  }
-  return { email, password };
-}
-
-module.exports = { config, getLinkedInCredentials };
+module.exports = { config };

@@ -49,6 +49,13 @@ test('list filters by keyword and location', () => {
   assert.deepEqual(store.list({ location: 'austin' }).map((j) => j.id), ['2']);
 });
 
+test('list respects limit', () => {
+  const store = tempStore();
+  store.upsertMany(Array.from({ length: 5 }, (_, i) => ({ id: String(i), title: `T${i}` })));
+  assert.equal(store.list({ limit: 3 }).length, 3);
+  assert.equal(store.list().length, 5);
+});
+
 test('missing data file yields an empty list', () => {
   assert.deepEqual(tempStore().list(), []);
 });
