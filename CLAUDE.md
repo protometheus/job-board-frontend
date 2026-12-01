@@ -35,7 +35,9 @@ Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm tes
    Only add boards that are public (no key or account) and that expose a location, or an explicit US-eligibility statement, plus a posting date. Providers map raw records onto `normalizeBoardJob()` input and do nothing else. Bump a provider's `cacheVersion` when its query or mapping changes.
 3. **Policies live in one place each.** Don't re-implement these elsewhere:
    - US-only eligibility: `usOnly.js`
-   - Remote-friendly and relevance rules: `boardSearch.js`
+   - Tech-only roles: `techRoles.js`. When adjusting it, calibrate against live board titles and add the case to `test/techRoles.test.js`.
+   - Keyword matching, synonyms and scoring: `relevance.js`
+   - Remote-friendly rule and the filter/rank pipeline: `boardSearch.js`
    - Result caps: `config.boards.maxResults` = 250 and `config.search.maxResults` = 100 (LinkedIn)
 
    Don't raise the caps or add an "unlimited" path.

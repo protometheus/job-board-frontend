@@ -32,7 +32,13 @@ None need an account or API key. Every listing credits its board and links to th
 **Filters applied to every result:**
 - **US only:** the job's location must explicitly include the US ("USA Only", "United States", "Canada, USA", "North America", a US state such as "Maine" or "Austin, TX", …). Jobs listed only as "Worldwide" or "Anywhere" are excluded. For boards with no location field, eligibility comes from an explicit phrase in the description ("Remote (US)", "US-based", "Location: …", "must reside in the United States"); jobs without one are excluded, never guessed.
 - **Remote-friendly:** Remote or Hybrid only. Jobs whose title says on-site or in-office only are dropped.
-- **Relevance:** jobs are scored on your keywords (title matches rank highest), non-matches are dropped, and the boards are interleaved so no single board dominates.
+- **Tech roles only:** the tab is for computer/tech jobs. Non-computer engineering and technician roles ("Director of Chemical Engineering", "HVAC Technician", manufacturing QA) are excluded, and so are non-technical roles even at tech companies (sales, account management, recruiting, customer success, marketing, clinical, legal, finance). Computer-related hardware roles (embedded, firmware, FPGA) count as tech.
+- **Relevance:**
+  - Keywords match whole words, with plurals and other endings: "engineer" finds "engineering", but "java" doesn't match "javascript".
+  - Common synonyms match too: "software engineer" ≈ "software developer", "frontend" ≈ "front-end", "ML" ≈ "machine learning".
+  - Seniority words ("senior", "staff", "lead") boost results rather than being required, and filler words ("remote", "jobs") are ignored.
+  - In a multi-word search, at least one word must appear in the job's title.
+  - Results are ranked best-first (exact phrase in the title, then all words in the title, then partial matches), and the boards are interleaved so no single board dominates.
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
 - **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the **oldest third** of the chosen window (e.g. 20+ days with "Past month", about 5 days with "Past week") are highlighted with an amber card edge and tint and a leading **!**. Hover over the **!** (or focus the card) for details. The status line shows how many results are near the limit across all pages.
 
