@@ -29,10 +29,21 @@
       </div>
 
       <div class="filter-row">
-        <fieldset class="boards">
-          <legend class="visually-hidden">Job boards</legend>
-          <div id="sources" class="checklist"></div>
-        </fieldset>
+        <details class="dropdown" id="boards-dropdown">
+          <summary class="dropdown-toggle" aria-label="Choose job boards">
+            <span id="boards-label">All job boards</span>
+          </summary>
+          <div class="dropdown-menu">
+            <fieldset class="boards">
+              <legend class="visually-hidden">Job boards</legend>
+              <div class="dropdown-actions">
+                <button type="button" class="link-button" data-select="all">Select all</button>
+                <button type="button" class="link-button" data-select="none">Clear</button>
+              </div>
+              <div id="sources" class="checklist"></div>
+            </fieldset>
+          </div>
+        </details>
 
         <div class="filter-controls">
           <select name="maxAge" aria-label="Posted within">
@@ -73,7 +84,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      US remote-friendly jobs from Remotive, Remote OK, Himalayas, Jobicy and We Work Remotely.
+      US remote-friendly jobs from 15 public job boards. Every listing links to its original posting.
     </div>
   </footer>
 

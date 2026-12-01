@@ -1,32 +1,17 @@
 'use strict';
 
 /**
- * Public job board sources (no API key or account required), all limited to
- * US-eligible jobs: server-side where the board supports a country filter,
- * and always by the US-only filter in boardSearch.js.
- *
- * Each provider maps its records onto normalizeBoardJob()'s input. To add a
- * board: add an entry here, add its host to ALLOWED_HOSTS in http.js, and add
- * a fixture test. Bump `cacheVersion` when a provider's query or mapping
- * changes so stale cached responses aren't reused.
+ * Job boards with JSON APIs.
  *
  * Provider terms we honor (see CLAUDE.md):
  * - Remotive: link back + credit Remotive; fetch rarely (they suggest ≤4×/day).
  * - Remote OK: link back + credit "Remote OK"; don't use their logo.
  * - Jobicy: credit Jobicy with a direct link; apply links go to the original URL.
- * - Himalayas, We Work Remotely: link back to the original posting.
+ * - Himalayas, Working Nomads: link back to the original posting.
  */
 
-const { normalizeBoardJob, formatSalary, decodeEntities } = require('./normalize');
-const { parseRssItems } = require('./rss');
-
-const HOUR = 60 * 60_000;
-
-function mapAll(source, records, mapper) {
-  return (Array.isArray(records) ? records : [])
-    .map((r) => normalizeBoardJob(mapper(r), source))
-    .filter(Boolean);
-}
+const { formatSalary } = require('../normalize');
+const { HOUR, mapAll } = require('./helpers');
 
 const remotive = {
   id: 'remotive',
@@ -143,35 +128,27 @@ const jobicy = {
   },
 };
 
-const weworkremotely = {
-  id: 'weworkremotely',
-  name: 'We Work Remotely',
-  homepage: 'https://weworkremotely.com',
+const workingnomads = {
+  id: 'workingnomads',
+  name: 'Working Nomads',
+  homepage: 'https://www.workingnomads.com',
   ttlMs: 1 * HOUR,
   cacheVersion: 1,
-  searchesServerSide: false, // RSS feed of the latest jobs; we filter locally.
-  async fetchJobs(_query, { fetchText }) {
-    const xml = await fetchText('https://weworkremotely.com/remote-jobs.rss', { accept: 'application/rss+xml' });
-    const items = parseRssItems(xml, ['title', 'region', 'link', 'guid', 'pubDate', 'skills', 'category', 'description']);
-    return mapAll(this, items, (item) => {
-      // Titles look like "Company: Job Title".
-      const sep = (item.title || '').indexOf(': ');
-      return {
-        id: item.guid || item.link,
-        title: sep > 0 ? item.title.slice(sep + 2) : item.title,
-        company: sep > 0 ? item.title.slice(0, sep) : '',
-        location: item.region,
-        workplaceType: 'Remote',
-        postedAt: item.pubDate,
-        tags: [item.category, ...(item.skills || '').split(/,\s*|\s+and\s+/)].filter(Boolean),
-        url: item.link,
-        // RSS carries the description as entity-encoded HTML; decode once to get the HTML.
-        description: decodeEntities(item.description || ''),
-      };
-    });
+  searchesServerSide: false, // API returns the latest feed; we filter locally.
+  async fetchJobs(_query, { fetchJson }) {
+    const body = await fetchJson('https://www.workingnomads.com/api/exposed_jobs/');
+    return mapAll(this, body, (j) => ({
+      id: j.url,
+      title: j.title,
+      company: j.company_name,
+      location: j.location,
+      workplaceType: 'Remote',
+      postedAt: j.pub_date,
+      tags: [j.category_name, ...String(j.tags || '').split(',')].filter(Boolean),
+      url: j.url,
+      description: j.description,
+    }));
   },
 };
 
-const PROVIDERS = [remotive, remoteok, himalayas, jobicy, weworkremotely];
-
-module.exports = { PROVIDERS };
+module.exports = { remotive, remoteok, himalayas, jobicy, workingnomads };

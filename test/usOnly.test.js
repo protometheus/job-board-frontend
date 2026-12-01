@@ -28,6 +28,27 @@ test('isNationwideUs', () => {
   }
 });
 
+test('isUsLocation recognizes US states, state codes and major cities', () => {
+  for (const loc of ['Maine', 'Austin, TX', 'New York', 'San Francisco', 'Remote - California', 'Seattle, WA']) {
+    assert.equal(isUsLocation(loc), true, loc);
+  }
+  // State codes are case-sensitive so ordinary words never match.
+  for (const loc of ['London, Greater London', 'Paris, France', 'Mexico', 'Join in, or not', 'Toronto, ON']) {
+    assert.equal(isUsLocation(loc), false, loc);
+  }
+});
+
+test('inferUsLocation finds explicit US statements only', () => {
+  const { inferUsLocation } = require('../src/boards/usOnly');
+  assert.equal(inferUsLocation('This role is Remote (US only). Apply now.'), 'Remote (US only)');
+  assert.equal(inferUsLocation('Location: Austin, TX\nAbout us'), 'Austin, TX');
+  assert.equal(inferUsLocation('We are a US-based team.'), 'US-based');
+  assert.equal(inferUsLocation('Candidates must reside in the United States.'), 'United States');
+  assert.equal(inferUsLocation('Join us from anywhere in the world!'), '');
+  assert.equal(inferUsLocation('Location: Berlin, Germany'), '', 'a non-US location statement is not US');
+  assert.equal(inferUsLocation(''), '');
+});
+
 test('isUsAlias', () => {
   assert.equal(isUsAlias(' usa '), true);
   assert.equal(isUsAlias('United States'), true);
