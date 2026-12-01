@@ -26,7 +26,11 @@ None need an account or API key. Every listing credits its board and links to th
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
 - **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the oldest 20% of the chosen window get a yellow **!**. Hover over it (or focus the card) to see how old the posting is.
 
-**Caching (SQLite, `data/cache.db`):** each board response is cached per its TTL, and each full search for 15 minutes. Paging and re-sorting reuse the cached search and never call the boards again.
+**Caching (SQLite, `data/cache.db`):**
+- Each board response is cached per its TTL, and each full search for 15 minutes.
+- Paging, re-sorting and changing the age filter reuse the cached search and never call the boards again.
+- The cache is **emptied every time the server starts**, and the **↻ Refresh** button empties it on demand and searches again.
+- The UI doesn't show cache details.
 
 ## Requirements
 
@@ -62,6 +66,7 @@ npm run scrape:headful   # keep the Chrome window visible
 | ------ | ---- | ----------- |
 | GET | `/api/boards` | The selectable job boards |
 | GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, sources, cached }`. Each job includes `ageDays` and `nearMaxAge` |
+| POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
 | POST | `/api/searches` | Live LinkedIn search. JSON body: `{ "keywords": "...", "location": "..." }`. Up to 100 jobs. Same-origin requests only |
 | GET | `/api/jobs` | Saved LinkedIn jobs (no scraping), max 100 |
 | GET | `/api/jobs/:id` | One saved LinkedIn job |

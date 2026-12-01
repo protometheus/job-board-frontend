@@ -19,73 +19,61 @@
   </header>
 
   <main class="container">
-    <section class="search" aria-label="Search public job boards">
-      <form id="search-form" role="search">
-        <div class="fields">
-          <label>
-            <span>Keywords</span>
-            <input type="search" name="q" maxlength="100" value="software engineer" placeholder="e.g. backend engineer">
-          </label>
-          <label>
-            <span>Location (within the US)</span>
-            <input type="search" name="location" maxlength="100" placeholder="e.g. California, New York">
-          </label>
-          <label>
-            <span>Posted within</span>
-            <select name="maxAge">
-              <option value="1">24 hours</option>
-              <option value="3">3 days</option>
-              <option value="7">1 week</option>
-              <option value="14">2 weeks</option>
-              <option value="30" selected>1 month</option>
-              <option value="90">3 months</option>
-              <option value="any">Any time</option>
-            </select>
-          </label>
-          <label>
-            <span>Sort by</span>
-            <select name="sort">
-              <option value="relevance">Relevance</option>
-              <option value="newest">Newest</option>
-              <option value="title">Title</option>
-              <option value="company">Company</option>
-            </select>
-          </label>
-          <button type="submit">Search</button>
-        </div>
-        <fieldset class="sources">
-          <legend>Job boards</legend>
-          <div id="sources" class="checklist">Loading…</div>
+    <form id="search-form" class="search-panel" role="search" aria-label="Search US remote-friendly jobs">
+      <div class="search-row">
+        <input type="search" name="q" maxlength="100" value="software engineer"
+               placeholder="Job title or keywords" aria-label="Keywords">
+        <input type="search" name="location" maxlength="100"
+               placeholder="US state or city (optional)" aria-label="Location within the US">
+        <button type="submit">Search</button>
+      </div>
+
+      <div class="filter-row">
+        <fieldset class="boards">
+          <legend class="visually-hidden">Job boards</legend>
+          <div id="sources" class="checklist"></div>
         </fieldset>
-      </form>
-      <p class="hint">Searches public job board APIs for <strong>US-eligible, remote-friendly</strong> jobs
-        (up to 250, 25 per page). Results are cached for a while to respect each board's rate limits.</p>
-    </section>
+
+        <div class="filter-controls">
+          <select name="maxAge" aria-label="Posted within">
+            <option value="1">Past 24 hours</option>
+            <option value="3">Past 3 days</option>
+            <option value="7">Past week</option>
+            <option value="14">Past 2 weeks</option>
+            <option value="30" selected>Past month</option>
+            <option value="90">Past 3 months</option>
+            <option value="any">Any time</option>
+          </select>
+          <select name="sort" aria-label="Sort by">
+            <option value="relevance">Most relevant</option>
+            <option value="newest">Newest</option>
+            <option value="title">Title A–Z</option>
+            <option value="company">Company A–Z</option>
+          </select>
+          <button type="button" id="refresh" class="secondary" title="Clear saved results and fetch fresh jobs from every board">
+            ↻ Refresh
+          </button>
+        </div>
+      </div>
+    </form>
 
     <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
-    <ul id="source-status" class="source-status" aria-label="Results per job board"></ul>
-
-    <nav class="pager" aria-label="Results pages (top)" hidden>
-      <button type="button" data-page="prev">‹ Previous</button>
-      <span class="page-info" aria-live="polite"></span>
-      <button type="button" data-page="next">Next ›</button>
-    </nav>
 
     <div class="layout">
       <ul id="job-list" class="job-list" aria-label="Job results"></ul>
       <aside id="job-detail" class="job-detail" aria-live="polite" hidden></aside>
     </div>
 
-    <nav class="pager" aria-label="Results pages (bottom)" hidden>
-      <button type="button" data-page="prev">‹ Previous</button>
+    <nav class="pager" aria-label="Results pages" hidden>
+      <button type="button" class="secondary" data-page="prev">‹ Prev</button>
       <span class="page-info"></span>
-      <button type="button" data-page="next">Next ›</button>
+      <button type="button" class="secondary" data-page="next">Next ›</button>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      Jobs provided by Remotive, Remote OK, Himalayas, Jobicy and We Work Remotely. Every listing links to the original posting.
+      US remote-friendly jobs from Remotive, Remote OK, Himalayas, Jobicy and We Work Remotely.
     </div>
   </footer>
 

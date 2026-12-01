@@ -71,14 +71,45 @@ a { color: var(--accent); }
   align-items: end;
 }
 #search-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-.sources { border: none; margin: 14px 0 0; padding: 0; }
-.sources legend { font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 6px; }
-.checklist { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-#search-form .check { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; color: var(--text); cursor: pointer; }
-.check input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); }
-.source-status { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
-.source-status a { color: inherit; }
-.source-error { color: #c0392b; }
+
+/* Job Boards search panel: one search row, one compact filter row. */
+.search-panel { margin-block: 20px 12px; }
+.search-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-row input { flex: 1 1 220px; min-width: 0; font-size: 15px; padding: 10px 12px; }
+.search-row button { flex: 0 0 auto; padding-inline: 22px; }
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.boards { border: none; margin: 0; padding: 0; min-width: 0; }
+.checklist { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+#search-form .check { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; }
+.check input { width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
+.check .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.check .count.error { color: #c0392b; }
+.filter-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-controls select { font-size: 13px; padding: 6px 8px; }
+
+button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); filter: none; }
+.filter-controls button.secondary { font-size: 13px; padding: 6px 12px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.job-submeta { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
 /* "!" age warning with a CSS-only tooltip (no inline styles/scripts, CSP-safe). */
 .warn-icon {
@@ -125,10 +156,6 @@ a { color: var(--accent); }
 .warn-note { display: flex; align-items: center; gap: 2px; margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
 .warn-note .warn-icon { margin-left: 0; margin-right: 6px; flex: none; }
 
-.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 16px; }
-.pager button { min-width: 110px; }
-.pager button:disabled { opacity: 0.45; cursor: default; }
-.page-info { color: var(--muted); font-size: 14px; min-width: 100px; text-align: center; }
 
 .job-detail { max-height: calc(100vh - 32px); overflow-y: auto; }
 .job-detail h3 { margin: 20px 0 8px; font-size: 15px; }
@@ -144,7 +171,12 @@ input, select, button {
 button { background: var(--accent); color: var(--accent-text); border: none; font-weight: 600; cursor: pointer; }
 button:hover { filter: brightness(1.08); }
 
-.status { color: var(--muted); margin: 0 0 12px; }
+.status { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 32px; }
+.pager button { min-width: 84px; font-size: 13px; padding: 6px 12px; }
+.pager button:disabled { opacity: 0.4; cursor: default; }
+.page-info { color: var(--muted); font-size: 13px; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 #search-form[aria-busy="true"] { opacity: 0.6; }
 button:disabled { cursor: progress; }

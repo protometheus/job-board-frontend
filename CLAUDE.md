@@ -33,7 +33,7 @@ Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm tes
    - Result caps: `config.boards.maxResults` = 250 and `config.search.maxResults` = 100 (LinkedIn)
 
    Don't raise the caps or add an "unlimited" path.
-4. **Cache, then shape.** Each full search is memoized (`db.js`), uncapped. Everything the user can toggle without re-searching is applied *after* the cache, in this order: age filter (`maxAge`, default 30 days) → 250 cap (by relevance) → sort → page. Paging, re-sorting and changing the age limit therefore never trigger new upstream requests. Bump `SEARCH_CACHE_VERSION` when cached filtering or ranking changes.
+4. **Cache, then shape.** Each full search is memoized (`db.js`), uncapped. Everything the user can toggle without re-searching is applied *after* the cache, in this order: age filter (`maxAge`, default 30 days) → 250 cap (by relevance) → sort → page. Paging, re-sorting and changing the age limit therefore never trigger new upstream requests. Bump `SEARCH_CACHE_VERSION` when cached filtering or ranking changes. The cache is cleared on every server start (`server.js`) and on demand via `POST /api/cache/clear` (the Refresh button). The cache is an implementation detail: don't surface cache state (hit/miss, timestamps) in the UI.
 5. **One LinkedIn scrape at a time.** Only one Chrome instance can use the profile, so all scrapes go through `searchService`'s queue.
 6. **Single source for config.** Read environment variables only in `src/config.js`.
 7. **Single gateways for data.** SQL lives only in `src/db.js`. LinkedIn job records go only through `src/jobStore.js` and `normalizeJob()`. Board records go only through `normalizeBoardJob()`.

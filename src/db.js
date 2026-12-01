@@ -34,6 +34,7 @@ function createCache(dbPath, { now = Date.now } = {}) {
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, created_at = excluded.created_at, expires_at = excluded.expires_at`
   );
   const purgeStmt = db.prepare('DELETE FROM cache WHERE expires_at <= ?');
+  const clearStmt = db.prepare('DELETE FROM cache');
 
   const inFlight = new Map();
 
@@ -72,7 +73,17 @@ function createCache(dbPath, { now = Date.now } = {}) {
     return purgeStmt.run(now()).changes;
   }
 
-  return { get, set, memoize, purgeExpired, close: () => db.close() };
+  /**
+   * Remove every cached entry. Fetches already in flight are dropped from the
+   * shared-promise map too, so callers after a clear always fetch fresh data.
+   * @returns {number} rows deleted
+   */
+  function clear() {
+    inFlight.clear();
+    return Number(clearStmt.run().changes);
+  }
+
+  return { get, set, memoize, purgeExpired, clear, close: () => db.close() };
 }
 
 module.exports = { createCache };

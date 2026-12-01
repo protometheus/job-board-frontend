@@ -38,9 +38,9 @@ window.JobUI = (() => {
    * Wire a results list + detail panel.
    * @param {{ list: HTMLElement, detail: HTMLElement, metaOf: (job) => string,
    *           detailRows: (job) => [string, string][], linkOf: (job) => { href: string, label: string } | null,
-   *           warningOf?: (job) => string | null }} opts
+   *           warningOf?: (job) => string | null, subMetaOf?: (job) => string }} opts
    */
-  function createResultsView({ list, detail, metaOf, detailRows, linkOf, warningOf = () => null }) {
+  function createResultsView({ list, detail, metaOf, detailRows, linkOf, warningOf = () => null, subMetaOf = () => '' }) {
     function renderDetail(job) {
       detail.replaceChildren();
       const dl = el('dl');
@@ -75,10 +75,10 @@ window.JobUI = (() => {
         const title = el('div', { class: 'job-title' }, [document.createTextNode(job.title)]);
         const warning = warningOf(job);
         if (warning) title.append(warningIcon(warning));
-        const button = el('button', { type: 'button', class: 'job-card', 'aria-pressed': 'false' }, [
-          title,
-          el('div', { class: 'job-meta', text: metaOf(job) }),
-        ]);
+        const children = [title, el('div', { class: 'job-meta', text: metaOf(job) })];
+        const sub = subMetaOf(job);
+        if (sub) children.push(el('div', { class: 'job-submeta', text: sub }));
+        const button = el('button', { type: 'button', class: 'job-card', 'aria-pressed': 'false' }, children);
         button.addEventListener('click', () => {
           list.querySelectorAll('[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
           button.setAttribute('aria-pressed', 'true');
