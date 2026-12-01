@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Board — LinkedIn Jobs Viewer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">Job Board</a>
+      <nav aria-label="Main">
+        <a href="/" aria-current="page">Jobs</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search" aria-label="Search jobs">
+      <form id="search-form" role="search">
+        <label>
+          <span>Keywords</span>
+          <input type="search" name="q" maxlength="100" placeholder="Title or company">
+        </label>
+        <label>
+          <span>Location</span>
+          <input type="search" name="location" maxlength="100" placeholder="City, state, or remote">
+        </label>
+        <label>
+          <span>Sort by</span>
+          <select name="sort">
+            <option value="newest">Newest</option>
+            <option value="title">Title</option>
+            <option value="company">Company</option>
+          </select>
+        </label>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Loading jobs…</p>
+
+    <div class="layout">
+      <ul id="job-list" class="job-list" aria-label="Job results"></ul>
+      <aside id="job-detail" class="job-detail" aria-live="polite" hidden></aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Personal, local-only tool. Data stays on this machine.
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

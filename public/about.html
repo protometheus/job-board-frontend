@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — LinkedIn Jobs Viewer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">Job Board</a>
+      <nav aria-label="Main">
+        <a href="/">Jobs</a>
+        <a href="/about.html" aria-current="page">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container prose">
+    <h1>About</h1>
+    <p>This app shows job postings collected from LinkedIn by a scraper that signs in with your own account.
+       It runs only on your machine; nothing is sent anywhere except to LinkedIn during scraping.</p>
+    <h2>Refreshing jobs</h2>
+    <pre><code>npm run scrape -- --keywords "data engineer" --location "Remote"</code></pre>
+    <p>Then reload this page.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Personal, local-only tool. Data stays on this machine.</div>
+  </footer>
+</body>
+</html>

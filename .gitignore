@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Secrets & credentials — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# LinkedIn session cookies saved by the scraper (equivalent to a password)
+.auth/
+
+# Scraped data (personal, may contain account-specific info)
+data/*.json
+!data/sample-jobs.json
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/
