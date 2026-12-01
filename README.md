@@ -30,7 +30,7 @@ None need an account or API key. Every listing credits its board and links to th
 
 ## Requirements
 
-- Node.js **22.13+** (uses the built-in `node:sqlite`)
+- Node.js **24** only. The version is pinned in `.nvmrc`, so run `nvm install && nvm use` in the project folder. `npm install` refuses other versions (`engine-strict`), and the app exits at startup on any other major version.
 - Google Chrome (LinkedIn tab only)
 
 ## Setup and run
@@ -77,7 +77,7 @@ npm test
 
 The tests use fixtures, fakes and in-memory SQLite. They make no network calls and don't launch Chrome.
 
-**CI:** `.github/workflows/tests.yml` runs the tests on Node 22 and 24:
+**CI:** `.github/workflows/tests.yml` runs the tests on Node 24 (read from `.nvmrc`):
 - on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
 - on every push to `main`, i.e. merges.
 

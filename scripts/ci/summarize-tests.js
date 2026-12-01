@@ -14,7 +14,8 @@ const output = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 // Strip ANSI colour codes in case the reporter emitted them.
 const text = output.replace(/\x1b\[[0-9;]*m/g, '');
 
-// Supports both reporters: spec ("ℹ tests 55") and TAP ("# tests 55").
+// npm test uses the spec reporter ("ℹ tests 55"); TAP ("# tests 55") is parsed
+// too, so a reporter change can't silently produce an empty summary.
 function stat(name) {
   const m = text.match(new RegExp(`^(?:ℹ|#) ${name} (\\d+(?:\\.\\d+)?)`, 'm'));
   return m ? Number(m[1]) : null;

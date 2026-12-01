@@ -5,7 +5,7 @@
   "description": "Local-only web app for browsing LinkedIn job postings scraped with your own account.",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node src/server.js",

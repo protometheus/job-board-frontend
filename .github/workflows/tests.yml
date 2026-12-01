@@ -19,20 +19,16 @@ permissions:
 
 jobs:
   test:
-    name: Node ${{ matrix.node }}
+    name: Node 24
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        # Oldest supported (node:sqlite needs >= 22.13) and current LTS.
-        node: ['22.x', '24.x']
     steps:
       - uses: actions/checkout@v4
 
+      # The app supports Node 24 only; .nvmrc is the single source of truth.
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -50,14 +46,14 @@ jobs:
         if: always()
         shell: bash
         run: |
-          node scripts/ci/summarize-tests.js test-output.txt "${{ steps.tests.outputs.exit_code }}" "Node ${{ matrix.node }}" > summary.md
+          node scripts/ci/summarize-tests.js test-output.txt "${{ steps.tests.outputs.exit_code }}" "Node $(node --version)" > summary.md
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-summary-${{ matrix.node }}
+          name: test-summary
           path: summary.md
           retention-days: 7
 
@@ -82,7 +78,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: test-summary-*
+          pattern: test-summary*
           path: summaries
 
       - name: Create or update the test results comment

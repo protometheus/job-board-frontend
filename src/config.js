@@ -1,6 +1,10 @@
 'use strict';
 
 const path = require('path');
+const { assertSupportedNode } = require('./nodeVersion');
+
+// Every entry point (server, scraper CLI, seed script) loads config first.
+assertSupportedNode();
 
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
