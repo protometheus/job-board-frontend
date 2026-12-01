@@ -1,1 +1,93 @@
-# claude-poc
+# Job Board
+
+A local, personal job search web app with two tabs.
+
+- **Job Boards** (main tab): searches 5 public job board APIs at once and shows **US-eligible, remote-friendly** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
+- **LinkedIn**: every search runs a live scrape of LinkedIn with your own account (up to 100 jobs). You sign in yourself in a Chrome window, and no passwords are stored.
+
+Everything runs on `127.0.0.1`, and your data stays on your machine.
+
+## Job boards
+
+| Board | Source | US filtering | Cached for |
+| ----- | ------ | ------------ | ---------- |
+| [Remotive](https://remotive.com) | JSON API (search) | Local | 12 h (Remotive asks for ≤4 requests/day) |
+| [Remote OK](https://remoteok.com) | JSON API (latest feed) | Local | 1 h |
+| [Himalayas](https://himalayas.app) | JSON API (search, `country=US`, 5 pages) | Board + local | 1 h |
+| [Jobicy](https://jobicy.com) | JSON API (search, `geo=usa`) | Board + local | 1 h |
+| [We Work Remotely](https://weworkremotely.com) | RSS feed | Local | 1 h |
+
+None need an account or API key. Every listing credits its board and links to the original posting, as their terms require.
+
+**Filters applied to every result:**
+- **US only:** the job's location must explicitly include the US ("USA Only", "United States", "Canada, USA", "North America", …). Jobs listed only as "Worldwide" or "Anywhere" are excluded.
+- **Remote-friendly:** Remote or Hybrid only. Jobs whose title says on-site or in-office only are dropped.
+- **Relevance:** jobs are scored on your keywords (title matches rank highest), non-matches are dropped, and the boards are interleaved so no single board dominates.
+- **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
+- **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the oldest 20% of the chosen window get a yellow **!**. Hover over it (or focus the card) to see how old the posting is.
+
+**Caching (SQLite, `data/cache.db`):** each board response is cached per its TTL, and each full search for 15 minutes. Paging and re-sorting reuse the cached search and never call the boards again.
+
+## Requirements
+
+- Node.js **22.13+** (uses the built-in `node:sqlite`)
+- Google Chrome (LinkedIn tab only)
+
+## Setup and run
+
+```bash
+npm install
+cp .env.example .env   # optional: port, Chrome path, CLI defaults
+npm start              # → http://127.0.0.1:3000
+```
+
+### LinkedIn tab
+
+Enter keywords (and optionally a location) and click **Search LinkedIn**. Each search scrapes up to 4 result pages (about 20–60 s) and returns up to 100 jobs. Searches run one at a time.
+
+The first time, a Chrome window opens on LinkedIn's sign-in page. Sign in however you normally do (**Continue with Google**, passkey, or password). The session is kept in a dedicated Chrome profile at `.auth/chrome-profile/` (gitignored); delete it to sign out. It can't use your everyday Chrome profile, because Chrome blocks automation tools from attaching to it.
+
+> ⚠️ Automated access to LinkedIn may violate its User Agreement and can lead to account restrictions. Use it sparingly.
+
+Command-line alternatives:
+
+```bash
+npm run scrape -- --keywords "backend engineer" --location "Remote" --limit 50   # max 100
+npm run scrape:headful   # keep the Chrome window visible
+```
+
+## API
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/api/boards` | The selectable job boards |
+| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, sources, cached }`. Each job includes `ageDays` and `nearMaxAge` |
+| POST | `/api/searches` | Live LinkedIn search. JSON body: `{ "keywords": "...", "location": "..." }`. Up to 100 jobs. Same-origin requests only |
+| GET | `/api/jobs` | Saved LinkedIn jobs (no scraping), max 100 |
+| GET | `/api/jobs/:id` | One saved LinkedIn job |
+| GET | `/healthz` | Health check |
+
+Requests must use `127.0.0.1` or `localhost` as the host. POST requests must come from the app's own page.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests use fixtures, fakes and in-memory SQLite. They make no network calls and don't launch Chrome.
+
+**CI:** `.github/workflows/tests.yml` runs the tests on Node 22 and 24:
+- on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
+- on every push to `main`, i.e. merges.
+
+Results appear as a summary on the Actions run page. On PRs they're also posted as a single comment, which later runs update in place.
+
+## Troubleshooting
+
+- **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search.
+- **LinkedIn: "No job cards found"**: LinkedIn changed its markup. Update `scraper/selectors.js`.
+- **LinkedIn sign-in keeps reappearing**: run `npm run scrape:headful`, or delete `.auth/` to clear the session.
+- **"Chrome exited immediately"**: a previous scraper Chrome window is still open. Close it and retry.
+
+See [CLAUDE.md](./CLAUDE.md) for architecture and security rules.
