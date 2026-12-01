@@ -18,7 +18,8 @@ const searchService = createSearchService({
 });
 
 const cache = createCache(config.cacheDbFile);
-cache.purgeExpired();
+// Start every service run with an empty cache, so results are never stale after a restart.
+console.log(`[cache] reset on startup (${cache.clear()} entries removed)`);
 const boardSearch = createBoardSearch({
   providers: PROVIDERS,
   cache,
@@ -32,6 +33,7 @@ const app = createApp({
   store,
   searchService,
   boardSearch,
+  cache,
   port: config.port,
   maxResults: config.search.maxResults,
 });

@@ -50,6 +50,18 @@ test('keys are bound parameters (no SQL injection)', async () => {
   assert.equal(cache.get('other').value, 1);
 });
 
+test('clear removes every entry and forces a fresh fetch', async () => {
+  const cache = createCache(':memory:');
+  let calls = 0;
+  const fn = async () => ++calls;
+  await cache.memoize('a', 60_000, fn);
+  cache.set('b', 2, 60_000);
+  assert.equal(cache.clear(), 2);
+  assert.equal(cache.get('b'), null);
+  assert.equal((await cache.memoize('a', 60_000, fn)).cached, false);
+  assert.equal(calls, 2);
+});
+
 test('purgeExpired removes only expired rows', () => {
   const c = clock();
   const cache = createCache(':memory:', { now: c.now });

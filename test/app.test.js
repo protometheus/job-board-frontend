@@ -35,13 +35,21 @@ const fakeBoardSearch = {
   },
 };
 
-async function withServer(fn, { searchService = fakeSearchService(), boardSearch = fakeBoardSearch } = {}) {
+const fakeCache = {
+  clears: 0,
+  clear() {
+    this.clears += 1;
+    return 7;
+  },
+};
+
+async function withServer(fn, { searchService = fakeSearchService(), boardSearch = fakeBoardSearch, cache = fakeCache } = {}) {
   // Port is only known after listen, so build the app lazily with the real port.
   const http = require('http');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
-  server.on('request', createApp({ store: fakeStore, searchService, boardSearch, port, maxResults: 100 }));
+  server.on('request', createApp({ store: fakeStore, searchService, boardSearch, cache, port, maxResults: 100 }));
   const base = `http://127.0.0.1:${port}`;
   try {
     await fn(base, searchService);
@@ -147,6 +155,23 @@ test('GET /api/boards/search validates sources and passes the query through', ()
       { keywords: 'go', location: 'USA', sources: ['remotive', 'jobicy'], sort: 'newest', page: 3, maxAge: '7' },
       { keywords: '', location: '', sources: ['remotive'], sort: 'relevance', page: 1, maxAge: '30' },
     ]);
+  }));
+
+test('POST /api/cache/clear empties the cache (same-origin JSON only)', () =>
+  withServer(async (base) => {
+    fakeCache.clears = 0;
+    const post = (headers) => fetch(`${base}/api/cache/clear`, { method: 'POST', headers, body: '{}' });
+
+    assert.equal((await post({ 'Content-Type': 'application/json', Origin: 'https://evil.example' })).status, 403);
+    assert.equal((await post({ 'Content-Type': 'application/json' })).status, 403, 'missing Origin');
+    assert.equal((await post({ 'Content-Type': 'text/plain', Origin: base })).status, 415);
+    assert.equal((await fetch(`${base}/api/cache/clear`)).status, 404, 'GET does not clear');
+    assert.equal(fakeCache.clears, 0);
+
+    const ok = await post({ 'Content-Type': 'application/json', Origin: base });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(await ok.json(), { cleared: 7 });
+    assert.equal(fakeCache.clears, 1);
   }));
 
 test('tab pages are served without .html extensions', () =>
