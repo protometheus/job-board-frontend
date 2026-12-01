@@ -22,7 +22,7 @@ function createBoardsRouter(boardSearch) {
   router.get('/search', async (req, res, next) => {
     const keywords = queryString(req.query.q ?? '');
     const location = queryString(req.query.location ?? '');
-    const rawSources = queryString(req.query.sources ?? '', 200);
+    const rawSources = queryString(req.query.sources ?? '', 400);
     const sort = queryString(req.query.sort ?? 'relevance', 20);
     const pageText = queryString(req.query.page ?? '1', 4);
     const maxAge = queryString(req.query.maxAge ?? DEFAULT_MAX_AGE, 4);

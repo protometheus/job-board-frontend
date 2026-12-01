@@ -2,7 +2,7 @@
 
 A local, personal job search web app with two tabs.
 
-- **Job Boards** (main tab): searches 5 public job board APIs at once and shows **US-eligible, remote-friendly** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
+- **Job Boards** (main tab): searches 15 public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
 - **LinkedIn**: every search runs a live scrape of LinkedIn with your own account (up to 100 jobs). You sign in yourself in a Chrome window, and no passwords are stored.
 
 Everything runs on `127.0.0.1`, and your data stays on your machine.
@@ -15,12 +15,22 @@ Everything runs on `127.0.0.1`, and your data stays on your machine.
 | [Remote OK](https://remoteok.com) | JSON API (latest feed) | Local | 1 h |
 | [Himalayas](https://himalayas.app) | JSON API (search, `country=US`, 5 pages) | Board + local | 1 h |
 | [Jobicy](https://jobicy.com) | JSON API (search, `geo=usa`) | Board + local | 1 h |
-| [We Work Remotely](https://weworkremotely.com) | RSS feed | Local | 1 h |
+| [We Work Remotely](https://weworkremotely.com) | RSS feed (region field) | Local | 1 h |
+| [Working Nomads](https://www.workingnomads.com) | JSON API (latest feed) | Local | 1 h |
+| [Jobspresso](https://jobspresso.co) | RSS feed (location in feed) | Local | 1 h |
+| [HN: Who is hiring?](https://news.ycombinator.com) | Algolia HN API (latest monthly thread) | Local (parsed from each post's first line) | 6 h |
+| [Real Work From Anywhere](https://www.realworkfromanywhere.com) | RSS feed | Local (from description) | 1 h |
+| [Remote First Jobs](https://remotefirstjobs.com) | RSS feed | Local (from description) | 1 h |
+| [NoDesk](https://nodesk.co) | RSS feed | Local (from title/description) | 1 h |
+| [Remote Woman](https://remotewoman.com) | RSS feed | Local (from description) | 1 h |
+| [LaraJobs](https://larajobs.com) | RSS feed (location field) | Local | 1 h |
+| [Cryptocurrency Jobs](https://cryptocurrencyjobs.co) | RSS feed | Local (from title/description) | 1 h |
+| [Dribbble Jobs](https://dribbble.com/jobs) | RSS feed (location in title) | Local | 1 h |
 
-None need an account or API key. Every listing credits its board and links to the original posting, as their terms require.
+None need an account or API key. Every listing credits its board and links to the original posting, as their terms require. How many jobs each board contributes varies: smaller feeds (NoDesk, LaraJobs, Remote Woman) often have only a few US-eligible jobs at a time.
 
 **Filters applied to every result:**
-- **US only:** the job's location must explicitly include the US ("USA Only", "United States", "Canada, USA", "North America", …). Jobs listed only as "Worldwide" or "Anywhere" are excluded.
+- **US only:** the job's location must explicitly include the US ("USA Only", "United States", "Canada, USA", "North America", a US state such as "Maine" or "Austin, TX", …). Jobs listed only as "Worldwide" or "Anywhere" are excluded. For boards with no location field, eligibility comes from an explicit phrase in the description ("Remote (US)", "US-based", "Location: …", "must reside in the United States"); jobs without one are excluded, never guessed.
 - **Remote-friendly:** Remote or Hybrid only. Jobs whose title says on-site or in-office only are dropped.
 - **Relevance:** jobs are scored on your keywords (title matches rank highest), non-matches are dropped, and the boards are interleaved so no single board dominates.
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.

@@ -6,14 +6,14 @@ Guidance for Claude (and humans) working in this repository.
 
 A **local-only** personal job search web app with two tabs:
 
-- **Job Boards** (main tab, `/`): searches 5 public job board APIs (Remotive, Remote OK, Himalayas, Jobicy, We Work Remotely). It returns **only US-eligible, remote-friendly** jobs, up to 250 per search, 25 per page, with descriptions. Results are memoized in SQLite.
+- **Job Boards** (main tab, `/`): searches 15 public job boards (JSON APIs, RSS feeds, and the HN "Who is hiring?" thread; selectable in a dropdown checklist). It returns **only US-eligible, remote-friendly** jobs, up to 250 per search, 25 per page, with descriptions. Results are memoized in SQLite.
 - **LinkedIn** (`/linkedin`): every search runs a live scrape of LinkedIn with the owner's own account (max 100 results).
 
 Layout:
 
 - `src/` — Express server
   - `routes/` — HTTP only: validate input and shape responses
-  - `boards/` — job board search: `providers.js` (one entry per board), `boardSearch.js` (filter, rank, merge, paginate), `usOnly.js` (US-eligibility policy), `normalize.js` (sanitizing), `http.js` (the only outbound HTTP), `rss.js`
+  - `boards/` — job board search: `providers/` (`index.js` lists the boards; `apiBoards.js`, `rssBoards.js`, `hackerNews.js`; shared `helpers.js` incl. the `rssBoard()` factory), `boardSearch.js` (filter, rank, merge, paginate), `usOnly.js` (US-eligibility policy), `normalize.js` (sanitizing), `http.js` (the only outbound HTTP), `rss.js`
   - `db.js` — SQLite memo cache (`node:sqlite`, `data/cache.db`)
   - `searchService.js` + `jobStore.js` — LinkedIn search queue and JSON store
   - `localOnly.js` — Host/Origin guard
@@ -26,7 +26,13 @@ Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm tes
 ## Architecture rules
 
 1. **Layered flow: routes → service → providers/scraper/store.** Routes only validate input and shape responses. Services (`boardSearch.js`, `searchService.js`) coordinate. Providers, the scraper and the stores do the I/O. Nothing skips a layer.
-2. **Adding a job board** means one entry in `src/boards/providers.js`, its host in `ALLOWED_HOSTS` (`src/boards/http.js`), and a fixture test. Providers map raw records onto `normalizeBoardJob()` input and do nothing else. Bump a provider's `cacheVersion` when its query or mapping changes.
+2. **Adding a job board** means:
+   - a provider in `src/boards/providers/` (use `rssBoard()` for RSS feeds),
+   - an entry in `providers/index.js`,
+   - its host in `ALLOWED_HOSTS` (`src/boards/http.js`),
+   - a fixture test (the allowlist test checks every provider's request hosts automatically).
+
+   Only add boards that are public (no key or account) and that expose a location, or an explicit US-eligibility statement, plus a posting date. Providers map raw records onto `normalizeBoardJob()` input and do nothing else. Bump a provider's `cacheVersion` when its query or mapping changes.
 3. **Policies live in one place each.** Don't re-implement these elsewhere:
    - US-only eligibility: `usOnly.js`
    - Remote-friendly and relevance rules: `boardSearch.js`

@@ -10,7 +10,23 @@
  * - Generic User-Agent: never send personal details to third parties.
  */
 
-const ALLOWED_HOSTS = new Set(['remotive.com', 'remoteok.com', 'himalayas.app', 'jobicy.com', 'weworkremotely.com']);
+const ALLOWED_HOSTS = new Set([
+  'remotive.com',
+  'remoteok.com',
+  'himalayas.app',
+  'jobicy.com',
+  'weworkremotely.com',
+  'www.workingnomads.com',
+  'jobspresso.co',
+  'hn.algolia.com',
+  'www.realworkfromanywhere.com',
+  'remotefirstjobs.com',
+  'nodesk.co',
+  'remotewoman.com',
+  'larajobs.com',
+  'cryptocurrencyjobs.co',
+  'dribbble.com',
+]);
 
 const USER_AGENT = 'job-board-viewer/0.1 (personal, local use)';
 

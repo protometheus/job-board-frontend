@@ -9,6 +9,8 @@
 
   const form = document.getElementById('search-form');
   const sourcesBox = document.getElementById('sources');
+  const dropdown = document.getElementById('boards-dropdown');
+  const boardsLabel = document.getElementById('boards-label');
   const statusEl = document.getElementById('status');
   const refreshButton = document.getElementById('refresh');
   const pager = document.querySelector('.pager');
@@ -53,8 +55,30 @@
   let currentPage = 1;
   let requestSeq = 0;
 
+  function checkboxes() {
+    return [...sourcesBox.querySelectorAll('input[type="checkbox"]')];
+  }
+
   function selectedSources() {
-    return [...sourcesBox.querySelectorAll('input[type="checkbox"]:checked')].map((c) => c.value);
+    return checkboxes().filter((c) => c.checked).map((c) => c.value);
+  }
+
+  /** Dropdown button text: "All job boards (15)", "3 of 15 job boards", or the single board's name. */
+  function updateBoardsLabel() {
+    const boxes = checkboxes();
+    const selected = boxes.filter((c) => c.checked);
+    if (selected.length === boxes.length) boardsLabel.textContent = `All job boards (${boxes.length})`;
+    else if (selected.length === 0) boardsLabel.textContent = 'No job boards selected';
+    else if (selected.length === 1) boardsLabel.textContent = selected[0].dataset.name;
+    else boardsLabel.textContent = `${selected.length} of ${boxes.length} job boards`;
+  }
+
+  // Search shortly after the last checkbox change, so ticking several boards runs one search.
+  let selectionTimer = null;
+  function onSelectionChange() {
+    updateBoardsLabel();
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(startSearch, 500);
   }
 
   /** Per-board result counts live next to each checkbox instead of in their own row. */
@@ -165,20 +189,40 @@
     sourcesBox.replaceChildren(
       ...boards.map((b) =>
         el('label', { class: 'check' }, [
-          el('input', { type: 'checkbox', name: 'sources', value: b.id, checked: '' }),
-          document.createTextNode(b.name),
+          el('input', { type: 'checkbox', name: 'sources', value: b.id, checked: '', 'data-name': b.name }),
+          el('span', { class: 'check-name', text: b.name }),
           el('span', { class: 'count', 'data-board': b.id }),
         ])
       )
     );
+    updateBoardsLabel();
   }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     startSearch();
   });
-  // Board toggles, age and sort changes apply immediately.
-  sourcesBox.addEventListener('change', startSearch);
+  sourcesBox.addEventListener('change', onSelectionChange);
+  dropdown.querySelectorAll('[data-select]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const all = button.dataset.select === 'all';
+      checkboxes().forEach((c) => {
+        c.checked = all;
+      });
+      onSelectionChange();
+    })
+  );
+  // Close the dropdown on outside click or Escape.
+  document.addEventListener('click', (event) => {
+    if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown.open) {
+      dropdown.open = false;
+      dropdown.querySelector('summary').focus();
+    }
+  });
+  // Age and sort changes apply immediately.
   form.elements.maxAge.addEventListener('change', () => load(1));
   form.elements.sort.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);

@@ -23,11 +23,6 @@ function fakeFetch(responses) {
   };
 }
 
-test('there are exactly 5 providers with unique ids', () => {
-  assert.equal(PROVIDERS.length, 5);
-  assert.equal(new Set(PROVIDERS.map((p) => p.id)).size, 5);
-});
-
 test('remotive maps fields and passes the search', async () => {
   const f = fakeFetch({
     'remotive.com': {

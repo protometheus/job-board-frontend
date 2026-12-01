@@ -93,10 +93,45 @@ a { color: var(--accent); }
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+/* Job boards checklist dropdown (native <details>, so it works without JS). */
+.dropdown { position: relative; }
+.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.dropdown-toggle::-webkit-details-marker { display: none; }
+.dropdown-toggle::after { content: '▾'; color: var(--muted); font-size: 11px; }
+.dropdown[open] .dropdown-toggle { border-color: var(--accent); }
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: min(460px, calc(100vw - 32px));
+  padding: 10px 12px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.dropdown-actions { display: flex; gap: 14px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+.link-button { background: none; border: none; padding: 0; color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; }
+.link-button:hover { text-decoration: underline; filter: none; }
+
 .boards { border: none; margin: 0; padding: 0; min-width: 0; }
-.checklist { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-#search-form .check { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; }
-.check input { width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
+.checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; }
+#search-form .check { flex-direction: row; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text); cursor: pointer; }
+.check-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check input { flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
 .check .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .check .count.error { color: #c0392b; }
 .filter-controls { display: flex; flex-wrap: wrap; gap: 8px; }
