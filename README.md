@@ -24,7 +24,7 @@ None need an account or API key. Every listing credits its board and links to th
 - **Remote-friendly:** Remote or Hybrid only. Jobs whose title says on-site or in-office only are dropped.
 - **Relevance:** jobs are scored on your keywords (title matches rank highest), non-matches are dropped, and the boards are interleaved so no single board dominates.
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
-- **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the oldest 20% of the chosen window get a yellow **!**. Hover over it (or focus the card) to see how old the posting is.
+- **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the **oldest third** of the chosen window (e.g. 20+ days with "Past month", about 5 days with "Past week") are highlighted with an amber card edge and tint and a leading **!**. Hover over the **!** (or focus the card) for details. The status line shows how many results are near the limit across all pages.
 
 **Caching (SQLite, `data/cache.db`):**
 - Each board response is cached per its TTL, and each full search for 15 minutes.

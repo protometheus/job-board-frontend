@@ -21,7 +21,8 @@ const DAY_MS = 24 * 60 * 60_000;
 /** "Posted within" choices (days); 'any' disables the filter. */
 const MAX_AGE_OPTIONS = { 1: 1, 3: 3, 7: 7, 14: 14, 30: 30, 90: 90, any: null };
 const DEFAULT_MAX_AGE = '30';
-const NEAR_MAX_FRACTION = 0.8; // flag jobs in the oldest 20% of the allowed window
+// Flag jobs in the oldest third of the allowed window (e.g. 20+ days of 30, ~4.7+ days of 7).
+const NEAR_MAX_FRACTION = 2 / 3;
 
 /**
  * Adds ageDays (fractional, null if the board gave no date) and nearMaxAge
@@ -204,6 +205,8 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
       pageSize,
       sort: sorter === undefined ? 'relevance' : sort,
       maxAge: maxDays === null ? 'any' : String(maxDays),
+      // Across all pages, so the UI can say how many exist even if they're not on this page.
+      nearMaxCount: capped.filter((job) => job.nearMaxAge).length,
       sources: sourceInfo,
       cached: result.cached,
       searchedAt: result.searchedAt,

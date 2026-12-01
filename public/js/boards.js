@@ -16,8 +16,8 @@
   function ageText(job) {
     if (job.ageDays === null || job.ageDays === undefined) return '';
     if (job.ageDays < 1) return 'today';
-    const days = Math.floor(job.ageDays);
-    return `${days}d ago`;
+    // Round so 4.7 days reads "5d ago": it should look as close to the limit as it is.
+    return `${Math.round(job.ageDays)}d ago`;
   }
 
   function maxAgeLabel() {
@@ -33,7 +33,9 @@
     subMetaOf: (job) =>
       [job.workplaceType === 'Hybrid' ? 'Hybrid' : '', job.salary, ageText(job), job.sourceName].filter(Boolean).join(' · '),
     warningOf: (job) =>
-      job.nearMaxAge ? `Posted ${ageText(job)}, close to your ${maxAgeLabel()} limit. It may be filled or closed.` : null,
+      job.nearMaxAge
+        ? `Posted ${ageText(job)}, near your "${maxAgeLabel()}" limit. It may already be filled or closed.`
+        : null,
     detailRows: (job) => [
       ['Company', job.company],
       ['Location', job.location],
@@ -98,10 +100,22 @@
       view.render(body.jobs);
       renderBoardCounts(body.sources);
       renderPager(body);
-      statusEl.textContent =
-        body.total === 0
-          ? `No jobs posted in the ${maxAgeLabel()}. Try a longer window, broader keywords or more boards.`
-          : `${body.total} jobs${body.pages > 1 ? ` · page ${body.page} of ${body.pages}` : ''}`;
+      if (body.total === 0) {
+        statusEl.textContent = `No jobs posted in the ${maxAgeLabel()}. Try a longer window, broader keywords or more boards.`;
+      } else {
+        const parts = [`${body.total} jobs`];
+        if (body.pages > 1) parts.push(`page ${body.page} of ${body.pages}`);
+        statusEl.replaceChildren(document.createTextNode(parts.join(' · ')));
+        if (body.nearMaxCount > 0) {
+          statusEl.append(
+            document.createTextNode(' · '),
+            el('span', { class: 'status-warn' }, [
+              el('span', { class: 'warn-icon', 'aria-hidden': 'true', text: '!' }),
+              document.createTextNode(`${body.nearMaxCount} near the age limit`),
+            ])
+          );
+        }
+      }
       if (page !== 1) window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (seq !== requestSeq) return;
