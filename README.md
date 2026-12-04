@@ -57,7 +57,18 @@ None need an account or API key. Every listing credits its board and links to th
 
 ## Setup and run
 
-Start the backend first, then the web app, in two terminals:
+The quickest way runs both services in the background (after `npm install`):
+
+```bash
+npm run services:start     # builds and starts the backend, then the web app
+npm run services:status    # is each one up?
+npm run services:restart   # stop, then start (picks up new code)
+npm run services:stop
+```
+
+Logs and pids are in `.run/` (`backend.log`, `web.log`). The backend checkout is expected at `../claude-poc-backend`; set `BACKEND_DIR` to use another path. Stop also stops a server started by hand on the usual port, but never another program using that port.
+
+Or start them yourself, backend first, in two terminals:
 
 ```bash
 # Terminal 1: the Job Boards API (claude-poc-backend)
