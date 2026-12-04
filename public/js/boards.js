@@ -8,6 +8,7 @@
 
 (() => {
   const { el, isHttpsUrl, formatDate, createResultsView } = window.JobUI;
+  const { matchOf, detailRows: matchRows, load: loadResume } = window.JobMatch;
 
   const form = document.getElementById('search-form');
   const sourcesBox = document.getElementById('sources');
@@ -54,7 +55,9 @@
       ['Salary', job.salary],
       ['Posted', formatDate(job.postedAt)],
       ['Source', job.sourceName],
+      ...matchRows(job),
     ],
+    matchOf,
     // Boards require a direct link back to the original posting, crediting them by name.
     applyOf: (job) => (isHttpsUrl(job.applyUrl) ? { href: job.applyUrl, label: 'Apply' } : null),
     linkOf: (job) => (isHttpsUrl(job.url) ? { href: job.url, label: `View on ${job.sourceName}` } : null),
@@ -240,8 +243,8 @@
   refreshButton.addEventListener('click', refresh);
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
 
-  // Initial search on landing.
-  loadBoards()
+  // Initial search on landing, once we know whether to show resume-match icons.
+  Promise.all([loadBoards(), loadResume()])
     .then(startSearch)
     .catch((err) => {
       // A network error means this app's own server is down; otherwise show the

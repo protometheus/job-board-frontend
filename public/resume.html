@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume — Job Board</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">Job Board</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="/">Job Boards</a>
+        <a href="/resume" aria-current="page">Resume</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container resume-page">
+    <h1>Resume</h1>
+    <p class="muted">
+      Upload your resume to see how well each job matches your skills. Each job card then shows a ring:
+      the fuller and greener, the better the match. Hover over it for the score.
+      The file is read on this machine and only the skills found in it are saved, not the file or its text.
+    </p>
+
+    <form id="resume-form" class="resume-upload">
+      <label for="resume-file">Resume file (.docx, .txt or .md, up to 2 MB)</label>
+      <div class="search-row">
+        <input type="file" id="resume-file" name="file" accept=".docx,.txt,.md" required>
+        <button type="submit">Upload</button>
+      </div>
+    </form>
+    <p id="resume-status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="resume-profile" class="resume-profile" hidden aria-labelledby="profile-heading">
+      <h2 id="profile-heading">What we found</h2>
+      <p id="resume-stale" class="warn-note" hidden>
+        This was read with older rules. Upload it again to pick up newly recognized skills.
+      </p>
+      <dl id="resume-summary"></dl>
+      <div id="resume-skills"></div>
+      <div class="actions">
+        <button type="button" id="resume-delete" class="secondary">Delete resume data</button>
+      </div>
+    </section>
+
+    <div class="legend" aria-label="Match colors">
+      <h2>Match colors</h2>
+      <ul id="match-legend" class="legend-list"></ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      US remote-friendly jobs from public job boards. Every listing links to its original posting.
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/resume.js"></script>
+</body>
+</html>
