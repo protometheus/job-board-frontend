@@ -1,11 +1,8 @@
 # Job Board
 
-A local, personal job search web app with two tabs.
+A local, personal job search web app. It searches 15 public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly tech** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
 
-- **Job Boards** (main tab): searches 15 public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
-- **LinkedIn**: every search runs a live scrape of LinkedIn with your own account (up to 100 jobs). You sign in yourself in a Chrome window, and no passwords are stored.
-
-Everything runs on `127.0.0.1`, and your data stays on your machine.
+Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 
 ## Job boards
 
@@ -55,29 +52,13 @@ None need an account or API key. Every listing credits its board and links to th
 ## Requirements
 
 - Node.js **24** only. The version is pinned in `.nvmrc`, so run `nvm install && nvm use` in the project folder. `npm install` refuses other versions (`engine-strict`), and the app exits at startup on any other major version.
-- Google Chrome (LinkedIn tab only)
 
 ## Setup and run
 
 ```bash
 npm install
-cp .env.example .env   # optional: port, Chrome path, CLI defaults
+cp .env.example .env   # optional: port and result limits
 npm start              # → http://127.0.0.1:3000
-```
-
-### LinkedIn tab
-
-Enter keywords (and optionally a location) and click **Search LinkedIn**. Each search scrapes up to 4 result pages (about 20–60 s) and returns up to 100 jobs. Searches run one at a time.
-
-The first time, a Chrome window opens on LinkedIn's sign-in page. Sign in however you normally do (**Continue with Google**, passkey, or password). The session is kept in a dedicated Chrome profile at `.auth/chrome-profile/` (gitignored); delete it to sign out. It can't use your everyday Chrome profile, because Chrome blocks automation tools from attaching to it.
-
-> ⚠️ Automated access to LinkedIn may violate its User Agreement and can lead to account restrictions. Use it sparingly.
-
-Command-line alternatives:
-
-```bash
-npm run scrape -- --keywords "backend engineer" --location "Remote" --limit 50   # max 100
-npm run scrape:headful   # keep the Chrome window visible
 ```
 
 ## API
@@ -87,9 +68,6 @@ npm run scrape:headful   # keep the Chrome window visible
 | GET | `/api/boards` | The selectable job boards |
 | GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, sources, cached }`. Each job includes `ageDays` and `nearMaxAge` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
-| POST | `/api/searches` | Live LinkedIn search. JSON body: `{ "keywords": "...", "location": "..." }`. Up to 100 jobs. Same-origin requests only |
-| GET | `/api/jobs` | Saved LinkedIn jobs (no scraping), max 100 |
-| GET | `/api/jobs/:id` | One saved LinkedIn job |
 | GET | `/healthz` | Health check |
 
 Requests must use `127.0.0.1` or `localhost` as the host. POST requests must come from the app's own page.
@@ -100,7 +78,7 @@ Requests must use `127.0.0.1` or `localhost` as the host. POST requests must com
 npm test
 ```
 
-The tests use fixtures, fakes and in-memory SQLite. They make no network calls and don't launch Chrome.
+The tests use fixtures, fakes and in-memory SQLite. They make no network calls.
 
 **CI:** `.github/workflows/tests.yml` runs the tests on Node 24 (read from `.nvmrc`):
 - on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
@@ -111,8 +89,5 @@ Results appear as a summary on the Actions run page. On PRs they're also posted 
 ## Troubleshooting
 
 - **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search.
-- **LinkedIn: "No job cards found"**: LinkedIn changed its markup. Update `scraper/selectors.js`.
-- **LinkedIn sign-in keeps reappearing**: run `npm run scrape:headful`, or delete `.auth/` to clear the session.
-- **"Chrome exited immediately"**: a previous scraper Chrome window is still open. Close it and retry.
 
 See [CLAUDE.md](./CLAUDE.md) for architecture and security rules.

@@ -4,25 +4,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../src/app');
 
-const JOBS = [{ id: '42', title: 'Engineer', company: 'Acme', location: 'Remote', scrapedAt: '2026-01-01' }];
-
-const fakeStore = {
-  list: () => JOBS,
-  getById: (id) => JOBS.find((j) => j.id === id) || null,
-};
-
-function fakeSearchService({ fail = false } = {}) {
-  const calls = [];
-  return {
-    calls,
-    run: async (q) => {
-      calls.push(q);
-      if (fail) throw new Error('boom');
-      return JOBS;
-    },
-  };
-}
-
 const fakeBoardSearch = {
   calls: [],
   listProviders: () => [
@@ -43,42 +24,20 @@ const fakeCache = {
   },
 };
 
-async function withServer(fn, { searchService = fakeSearchService(), boardSearch = fakeBoardSearch, cache = fakeCache } = {}) {
+async function withServer(fn, { boardSearch = fakeBoardSearch, cache = fakeCache } = {}) {
   // Port is only known after listen, so build the app lazily with the real port.
   const http = require('http');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
-  server.on('request', createApp({ store: fakeStore, searchService, boardSearch, cache, port, maxResults: 100 }));
+  server.on('request', createApp({ boardSearch, cache, port }));
   const base = `http://127.0.0.1:${port}`;
   try {
-    await fn(base, searchService);
+    await fn(base);
   } finally {
     server.close();
   }
 }
-
-function postSearch(base, body, headers = {}) {
-  return fetch(`${base}/api/searches`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: base, ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-}
-
-test('GET /api/jobs returns jobs', () =>
-  withServer(async (base) => {
-    const res = await fetch(`${base}/api/jobs`);
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { count: 1, jobs: JOBS });
-  }));
-
-test('GET /api/jobs/:id validates id and handles 404', () =>
-  withServer(async (base) => {
-    assert.equal((await fetch(`${base}/api/jobs/42`)).status, 200);
-    assert.equal((await fetch(`${base}/api/jobs/nope`)).status, 404);
-    assert.equal((await fetch(`${base}/api/jobs/bad%20id`)).status, 400);
-  }));
 
 test('responses include security headers', () =>
   withServer(async (base) => {
@@ -87,43 +46,13 @@ test('responses include security headers', () =>
     assert.equal(res.headers.get('x-powered-by'), null);
   }));
 
-test('POST /api/searches runs a search and returns jobs', () =>
-  withServer(async (base, svc) => {
-    const res = await postSearch(base, { keywords: ' data engineer ', location: 'Austin, TX' });
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { count: 1, jobs: JOBS });
-    assert.deepEqual(svc.calls, [{ keywords: 'data engineer', location: 'Austin, TX' }]);
-  }));
-
-test('POST /api/searches validates input', () =>
-  withServer(async (base, svc) => {
-    assert.equal((await postSearch(base, { keywords: '' })).status, 400);
-    assert.equal((await postSearch(base, { keywords: 'x'.repeat(101) })).status, 400);
-    assert.equal((await postSearch(base, { keywords: 'ok', location: 7 })).status, 400);
-    assert.equal((await postSearch(base, '{not json')).status, 400);
-    assert.equal((await postSearch(base, 'keywords=x', { 'Content-Type': 'text/plain' })).status, 415);
-    assert.equal(svc.calls.length, 0);
-  }));
-
-test('POST /api/searches rejects cross-site and missing origins (CSRF)', () =>
-  withServer(async (base, svc) => {
-    assert.equal((await postSearch(base, { keywords: 'x' }, { Origin: 'https://evil.example' })).status, 403);
-    const noOrigin = await fetch(`${base}/api/searches`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keywords: 'x' }),
-    });
-    assert.equal(noOrigin.status, 403);
-    assert.equal(svc.calls.length, 0);
-  }));
-
 test('requests with a foreign Host header are rejected (DNS rebinding)', () =>
   withServer(async (base) => {
     const http = require('http');
     const { port } = new URL(base);
     const status = await new Promise((resolve, reject) => {
       http
-        .get({ host: '127.0.0.1', port, path: '/api/jobs', headers: { Host: `evil.example:${port}` } }, (res) => {
+        .get({ host: '127.0.0.1', port, path: '/api/boards', headers: { Host: `evil.example:${port}` } }, (res) => {
           res.resume();
           resolve(res.statusCode);
         })
@@ -157,7 +86,7 @@ test('GET /api/boards/search validates sources and passes the query through', ()
     ]);
   }));
 
-test('POST /api/cache/clear empties the cache (same-origin JSON only)', () =>
+test('POST /api/cache/clear empties the cache (same-origin JSON only, CSRF-safe)', () =>
   withServer(async (base) => {
     fakeCache.clears = 0;
     const post = (headers) => fetch(`${base}/api/cache/clear`, { method: 'POST', headers, body: '{}' });
@@ -174,17 +103,10 @@ test('POST /api/cache/clear empties the cache (same-origin JSON only)', () =>
     assert.equal(fakeCache.clears, 1);
   }));
 
-test('tab pages are served without .html extensions', () =>
+test('pages are served without .html extensions; the LinkedIn tab is gone', () =>
   withServer(async (base) => {
-    for (const p of ['/', '/linkedin', '/about']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
+    for (const p of ['/', '/about']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
+    assert.equal((await fetch(`${base}/linkedin`)).status, 404);
+    assert.equal((await fetch(`${base}/api/searches`, { method: 'POST' })).status, 403, 'no Origin → guard blocks first');
+    assert.equal((await fetch(`${base}/api/jobs`)).status, 404);
   }));
-
-test('POST /api/searches returns 502 with a generic message when scraping fails', () =>
-  withServer(
-    async (base) => {
-      const res = await postSearch(base, { keywords: 'x' });
-      assert.equal(res.status, 502);
-      assert.doesNotMatch((await res.json()).error, /boom/);
-    },
-    { searchService: fakeSearchService({ fail: true }) }
-  ));

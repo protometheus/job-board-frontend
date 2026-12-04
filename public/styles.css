@@ -71,18 +71,11 @@ a { color: var(--accent); }
 .tabs a:hover { color: var(--text); }
 .tabs a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
-.search { margin-block: 20px; }
 #search-form {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-}
-#search-form .fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  align-items: end;
 }
 #search-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 
@@ -254,7 +247,6 @@ button:hover { filter: brightness(1.08); }
 .pager button { min-width: 84px; font-size: 13px; padding: 6px 12px; }
 .pager button:disabled { opacity: 0.4; cursor: default; }
 .page-info { color: var(--muted); font-size: 13px; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
-.hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 #search-form[aria-busy="true"] { opacity: 0.6; }
 button:disabled { cursor: progress; }
 

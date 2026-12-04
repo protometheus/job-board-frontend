@@ -15,10 +15,9 @@ window.JobUI = (() => {
     return node;
   }
 
-  function isHttpsUrl(url, { host } = {}) {
+  function isHttpsUrl(url) {
     try {
-      const parsed = new URL(url);
-      return parsed.protocol === 'https:' && (!host || parsed.hostname === host);
+      return new URL(url).protocol === 'https:';
     } catch {
       return false;
     }

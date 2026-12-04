@@ -6,12 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
-# LinkedIn session cookies saved by the scraper (equivalent to a password)
+# Local data (cache, posting history; legacy files from the removed LinkedIn feature)
 .auth/
-
-# Scraped data (personal, may contain account-specific info)
 data/*.json
-!data/sample-jobs.json
 data/*.db
 data/*.db-*
 

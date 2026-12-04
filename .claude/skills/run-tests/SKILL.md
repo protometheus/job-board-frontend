@@ -39,7 +39,7 @@ Then build the summary table with the same script CI uses:
 node scripts/ci/summarize-tests.js <scratchpad>/test-output.txt <exit-code> "Node $(node --version)"
 ```
 
-The tests are hermetic: no network, no Chrome, no real data files. They take a few seconds. If a test hangs or needs the network, treat that as a bug in the test and report it.
+The tests are hermetic: no network, no real data files. They take a few seconds. If a test hangs or needs the network, treat that as a bug in the test and report it.
 
 ## 3. Evaluate failures
 
@@ -64,7 +64,7 @@ git fetch -q origin main
 git diff --name-only origin/main...HEAD; git diff --name-only; git ls-files --others --exclude-standard
 ```
 
-List any changed or new files under `src/`, `scraper/` or `public/js/` with no matching test change under `test/`. Mention which behavior looks untested. Frontend files in `public/` have no unit tests, so suggest a manual or `--live` check for them instead.
+List any changed or new files under `src/` or `public/js/` with no matching test change under `test/`. Mention which behavior looks untested. Frontend files in `public/` have no unit tests, so suggest a manual or `--live` check for them instead.
 
 ## 5. Live smoke test (only with `--live`)
 
@@ -79,7 +79,6 @@ Only when `--live` is given. This contacts the public job boards, so keep it to 
    - each URL is `https:`.
 4. Report the job count, each board's count or error, and any job that breaks a policy, with its title.
 
-Never trigger a LinkedIn scrape (`POST /api/searches`) from this skill: it acts on the user's account.
 
 ## 6. Report
 
