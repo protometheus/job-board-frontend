@@ -41,12 +41,13 @@ window.JobUI = (() => {
    * Wire a results list + detail panel.
    * @param {{ list: HTMLElement, detail: HTMLElement, metaOf: (job) => string,
    *           detailRows: (job) => [string, string][], linkOf: (job) => { href: string, label: string } | null,
+   *           applyOf?: (job) => { href: string, label: string } | null,
    *           warningOf?: (job) => string | null, noticeOf?: (job) => string | null,
    *           subMetaOf?: (job) => string }} opts
    *   warningOf → amber icon + highlighted card; noticeOf → blue icon only.
    */
   function createResultsView({
-    list, detail, metaOf, detailRows, linkOf, warningOf = () => null, noticeOf = () => null, subMetaOf = () => '',
+    list, detail, metaOf, detailRows, linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => '',
   }) {
     function renderDetail(job) {
       detail.replaceChildren();
@@ -62,12 +63,15 @@ window.JobUI = (() => {
         detail.append(el('p', { class: 'warn-note info' }, [warningIcon(notice, 'info'), document.createTextNode(` ${notice}`)]));
       }
       detail.append(dl);
+      const apply = applyOf(job);
       const link = linkOf(job);
+      const actions = el('div', { class: 'actions' });
+      if (apply) actions.append(el('a', { class: 'button-link apply', href: apply.href, target: '_blank', rel: 'noopener', text: apply.label }));
       if (link) {
-        detail.append(
-          el('a', { class: 'button-link', href: link.href, target: '_blank', rel: 'noopener', text: link.label })
-        );
+        const cls = apply ? 'button-link secondary' : 'button-link';
+        actions.append(el('a', { class: cls, href: link.href, target: '_blank', rel: 'noopener', text: link.label }));
       }
+      if (actions.childNodes.length) detail.append(actions);
       if (job.description) {
         // Plain text from the server; textContent + CSS pre-line keeps paragraphs without any HTML.
         detail.append(

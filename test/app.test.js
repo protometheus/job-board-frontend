@@ -3,8 +3,17 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const { createApp } = require('../src/app');
 const { loopbackUrl } = require('../src/config');
+
+/** A job as the backend returns it; applyUrl is a direct application link. */
+const FAKE_JOB = {
+  title: 'Go Engineer', sourceName: 'Remotive', url: 'https://remotive.com/job/1',
+  applyUrl: 'https://boards.greenhouse.io/acme/jobs/1',
+};
 
 /** A fake Go backend that records requests and answers with canned JSON. */
 async function startFakeBackend() {
@@ -16,7 +25,7 @@ async function startFakeBackend() {
       requests.push({ method: req.method, url: req.url, headers: req.headers, body });
       const status = req.url.includes('sort=evil') ? 400 : 200;
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(status === 400 ? { error: 'sort must be one of: …' } : { ok: true, path: req.url }));
+      res.end(JSON.stringify(status === 400 ? { error: 'sort must be one of: …' } : { ok: true, path: req.url, jobs: [FAKE_JOB] }));
     });
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -63,7 +72,7 @@ test('requests with a foreign Host header are rejected before reaching the backe
 
 test('GET /api/boards and /api/boards/search are forwarded with the query string intact', () =>
   withServer(async (base, backend) => {
-    assert.deepEqual(await (await fetch(`${base}/api/boards`)).json(), { ok: true, path: '/api/boards' });
+    assert.deepEqual(await (await fetch(`${base}/api/boards`)).json(), { ok: true, path: '/api/boards', jobs: [FAKE_JOB] });
     const qs = 'q=%20go%20&location=USA&sources=remotive,jobicy&sort=newest&page=3&maxAge=7';
     const res = await fetch(`${base}/api/boards/search?${qs}`);
     assert.equal(res.status, 200);
@@ -140,6 +149,50 @@ test('the Job Boards page loads more on demand instead of paging through a cappe
     assert.match(js, /hasMore/);
     assert.doesNotMatch(js, /body\.pages/);
   }));
+
+/** Renders one job through public/js/common.js with a minimal fake DOM; returns the detail panel's links. */
+function renderJobLinks(job, applyOf) {
+  const node = (tag) => ({
+    tag, attrs: {}, childNodes: [], hidden: false, listeners: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    append(...c) { this.childNodes.push(...c); },
+    replaceChildren(...c) { this.childNodes = c; },
+    addEventListener(e, f) { this.listeners[e] = f; },
+    querySelectorAll() { return []; },
+    set textContent(v) { this.text = v; },
+  });
+  const sandbox = { document: { createElement: node, createTextNode: (t) => ({ text: t }) }, URL };
+  sandbox.window = sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/common.js'), 'utf8'), sandbox);
+  const { createResultsView, isHttpsUrl } = sandbox.window.JobUI;
+  const list = node('ul');
+  const detail = node('div');
+  createResultsView({
+    list, detail, metaOf: () => '', detailRows: () => [],
+    linkOf: (j) => (isHttpsUrl(j.url) ? { href: j.url, label: `View on ${j.sourceName}` } : null),
+    applyOf: applyOf(isHttpsUrl),
+  }).render([job]);
+  list.childNodes[0].childNodes[0].listeners.click();
+  const actions = detail.childNodes.find((c) => c.attrs && c.attrs.class === 'actions');
+  return actions ? actions.childNodes.map((a) => ({ ...a.attrs, text: a.text })) : [];
+}
+
+test('the job detail shows an Apply button next to the required "View on" link', () => {
+  const applyOf = (isHttpsUrl) => (j) => (isHttpsUrl(j.applyUrl) ? { href: j.applyUrl, label: 'Apply' } : null);
+  const [apply, view] = renderJobLinks(FAKE_JOB, applyOf);
+  assert.deepEqual(apply, { class: 'button-link apply', href: FAKE_JOB.applyUrl, target: '_blank', rel: 'noopener', text: 'Apply' });
+  assert.equal(view.text, 'View on Remotive');
+  assert.equal(view.href, FAKE_JOB.url);
+  // Same URL: Apply still shows. Non-https applyUrl: no Apply, View stays.
+  assert.equal(renderJobLinks({ ...FAKE_JOB, applyUrl: FAKE_JOB.url }, applyOf).length, 2);
+  const unsafe = renderJobLinks({ ...FAKE_JOB, applyUrl: 'javascript:alert(1)' }, applyOf);
+  assert.deepEqual(unsafe.map((a) => a.text), ['View on Remotive']);
+});
+
+test('boards.js wires applyUrl through isHttpsUrl', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8');
+  assert.match(src, /isHttpsUrl\(job\.applyUrl\)/);
+});
 
 test('BACKEND_URL must be on this machine', () => {
   assert.equal(loopbackUrl('', 'http://127.0.0.1:8080'), 'http://127.0.0.1:8080');

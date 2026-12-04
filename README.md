@@ -80,7 +80,7 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 | Method | Path | Description |
 | ------ | ---- | ----------- |
 | GET | `/api/boards` | The selectable job boards |
-| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ count, jobs, total, page, pageSize, hasMore, sort, maxAge, nearMaxCount, sources, cached, searchedAt }`: `total` is the jobs loaded so far, and `hasMore` says whether **Load more** can add more. Each job includes `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
+| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ count, jobs, total, page, pageSize, hasMore, sort, maxAge, nearMaxCount, sources, cached, searchedAt }`: `total` is the jobs loaded so far, and `hasMore` says whether **Load more** can add more. Each job includes `applyUrl` (https: a direct application link when found, else the board's apply page, else the posting URL; shown as the **Apply** button), `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
 | GET | `/healthz` | Health check of the web app itself (not forwarded) |
 
