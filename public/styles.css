@@ -183,7 +183,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   box-shadow: 0 0 0 2px var(--warn-ring);
   cursor: help;
 }
-/* Tooltip only where there's text (the status-line icon has none). Anchored left: the icon leads the title. */
+/* Tooltip text comes from data-tip. Anchored left: the icon leads the title. */
 .warn-icon[data-tip]::after,
 .match-icon[data-tip]::after {
   content: attr(data-tip);
@@ -274,8 +274,6 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .warn-icon.info { background: var(--info); color: #ffffff; box-shadow: 0 0 0 2px var(--info-ring); }
 .warn-note.info { background: var(--info-bg); color: var(--info-text); }
 
-.status-warn { display: inline-flex; align-items: center; color: var(--warn-text); font-weight: 600; }
-.status-warn .warn-icon { width: 16px; height: 16px; font-size: 11px; margin-right: 5px; cursor: default; }
 
 
 .job-detail { max-height: calc(100vh - 32px); overflow-y: auto; }

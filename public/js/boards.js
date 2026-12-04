@@ -141,16 +141,7 @@
       } else {
         const shown = Math.min(body.page * body.pageSize, body.total);
         const text = `Showing ${shown} of ${body.total}${body.hasMore ? '+' : ''} jobs`;
-        statusEl.replaceChildren(document.createTextNode(text));
-        if (body.nearMaxCount > 0) {
-          statusEl.append(
-            document.createTextNode(' · '),
-            el('span', { class: 'status-warn' }, [
-              el('span', { class: 'warn-icon', 'aria-hidden': 'true', text: '!' }),
-              document.createTextNode(`${body.nearMaxCount} near the age limit`),
-            ])
-          );
-        }
+        statusEl.textContent = text;
       }
     } catch (err) {
       if (seq !== requestSeq) return;
