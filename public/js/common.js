@@ -79,9 +79,12 @@ window.JobUI = (() => {
       detail.scrollTop = 0;
     }
 
-    function render(jobs) {
-      list.replaceChildren();
-      detail.hidden = true;
+    /** Shows jobs, replacing the list, or adding below it with { append: true } (Load more). */
+    function render(jobs, { append = false } = {}) {
+      if (!append) {
+        list.replaceChildren();
+        detail.hidden = true;
+      }
       for (const job of jobs) {
         const warning = warningOf(job);
         const notice = noticeOf(job);

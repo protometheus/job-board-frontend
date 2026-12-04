@@ -131,6 +131,16 @@ test('pages are served without .html extensions; the LinkedIn tab is gone', () =
     assert.equal((await fetch(`${base}/linkedin`)).status, 404);
   }));
 
+test('the Job Boards page loads more on demand instead of paging through a capped total', () =>
+  withServer(async (base) => {
+    const html = await (await fetch(`${base}/`)).text();
+    assert.match(html, /id="load-more"/);
+    assert.doesNotMatch(html, /class="pager"|15 public job boards/);
+    const js = await (await fetch(`${base}/js/boards.js`)).text();
+    assert.match(js, /hasMore/);
+    assert.doesNotMatch(js, /body\.pages/);
+  }));
+
 test('BACKEND_URL must be on this machine', () => {
   assert.equal(loopbackUrl('', 'http://127.0.0.1:8080'), 'http://127.0.0.1:8080');
   assert.equal(loopbackUrl('http://localhost:9000/x', ''), 'http://localhost:9000');
