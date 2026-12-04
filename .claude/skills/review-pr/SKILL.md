@@ -18,7 +18,9 @@ Review the change as a careful senior reviewer of this repo would. Every finding
   ```
   Read untracked files in full.
 
-For each changed source file, read enough of the surrounding code (callers, the policy modules it uses) to judge the change. Don't review only the diff lines.
+For each changed source file, read enough of the surrounding code (callers, the proxy, the frontend's API calls) to judge the change. Don't review only the diff lines.
+
+Job search logic (boards, filters, ranking, caching) lives in `claude-poc-backend`. If the change re-implements any of it here, that's a must-fix: move it to the backend.
 
 ## 2. Check
 
@@ -26,34 +28,30 @@ Work through these in order. Skip what clearly doesn't apply.
 
 **Correctness**
 - Logic errors, off-by-ones, wrong conditions, inverted checks.
-- `null`, `undefined` or empty inputs, e.g. a job with no company or no date.
-- Async mistakes: missing `await`, unhandled rejections, races in caches or queues.
-- Regex pitfalls: missing `\b`, case-sensitivity, catastrophic backtracking.
+- `null`, `undefined` or empty values from the API, e.g. a job with no company, no date or `ageDays: null`.
+- Async mistakes: missing `await`, unhandled rejections, and stale responses overwriting newer ones in the UI.
 - The `??` / `||` / falsy trap. It already caused a bug here, when "Any time" (`null`) fell back to the default.
-- Cache keys: if cached filtering or ranking changed, was `SEARCH_CACHE_VERSION` or a provider's `cacheVersion` bumped?
+- API contract: the frontend uses only fields the backend actually returns (see the backend README).
 
 **Architecture (CLAUDE.md)**
-- Layering: routes → services → providers or stores.
-- Each policy lives in one place only: `usOnly.js`, `techRoles.js`, `relevance.js`, `reposts.js`, `boardSearch.js`.
-- Cache, then shape: the age filter, cap, sort and paging happen after the cache.
-- Dependency injection. Config is read only in `config.js`. SQL lives only in `db.js`.
+- This repo stays a frontend plus a thin proxy: no job data, no business rules, no calls to job boards.
+- The proxy forwards only the `ROUTES` allowlist in `src/backendProxy.js`. Each new route has a test.
+- Config is read only in `config.js`, and `BACKEND_URL` stays on loopback.
+- The frontend calls relative `/api/...` URLs only, never the backend port.
 - Files stay at about 200 lines or fewer. No dead or commented-out code.
 - New packages are justified. Node 24 only, with `.nvmrc`, `engines` and CI in sync.
 
 **Security (CLAUDE.md)**
-- `localOnly.js` still guards every route. No CORS headers. No GET request that changes state.
-- Outbound requests go only through `boards/http.js`, to allowlisted hosts, with no host built from user input.
-- Third-party data is sanitized on the server (`normalizeBoardJob` / `htmlToText`, `https:` URLs only).
+- `localOnly.js` still guards every route, including the proxy. No CORS headers. No GET request that changes state.
+- The proxy target is never built from request data, redirects aren't followed, `Host` and cookies aren't forwarded, and upstream errors are a generic 502.
 - Frontend: `textContent` / `createElement` only, no `innerHTML`, no inline script or style. The CSP is untouched.
-- Input is validated at the boundary: bounded strings, allowlists, integer pages.
-- SQL uses only prepared statements with bound parameters.
-- No secrets or personal data: `.env`, `.auth/`, `data/*.json`, `data/*.db` aren't staged or committed. Check `git status`.
+- No secrets or personal data: `.env` and `data/` aren't staged or committed. Check `git status`.
 
 **Source terms**
-- Every board is credited and linked to its original posting. No board logos. Each provider's TTL is respected; Remotive keeps 12 h.
+- Every board is credited by name in the UI and linked to its original posting. No board logos.
 
 **Tests**
-- New behavior has a test, and tests stay hermetic (no network, no real data).
+- New behavior has a test, and tests stay hermetic (a fake backend on `127.0.0.1`, no real data).
 - If the change meets the **large change** rule (CLAUDE.md → Testing defaults) and `run-tests` hasn't been run since the last edit, invoke the `run-tests` skill now.
 
 **Docs**
