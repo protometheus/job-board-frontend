@@ -10,6 +10,10 @@
   --warn-bg: #fff8e1;
   --warn-text: #7a5600;
   --warn-ring: #ffe7a3;
+  --info: #1a73e8;
+  --info-bg: #e8f0fe;
+  --info-text: #174ea6;
+  --info-ring: #c6dafc;
   --radius: 8px;
   color-scheme: light;
 }
@@ -26,6 +30,10 @@
     --warn-bg: #2b2616;
     --warn-text: #f5c542;
     --warn-ring: #5c4a12;
+    --info: #4d9be6;
+    --info-bg: #17263a;
+    --info-text: #8ab4f8;
+    --info-ring: #1f3b5c;
     color-scheme: dark;
   }
 }
@@ -203,7 +211,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   padding-left: 13px;
   background: var(--warn-bg);
 }
-.job-card.has-warning .job-title { display: flex; align-items: center; }
+.job-card.has-warning .job-title, .job-title.has-icons { display: flex; align-items: center; }
 .job-card.has-warning .job-submeta { color: var(--warn-text); }
 
 .warn-note {
@@ -217,6 +225,10 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   font-size: 13px;
 }
 .warn-note .warn-icon { margin-top: 1px; }
+
+/* Blue "info" variant: reposted jobs. Same shape, different color; no card highlight. */
+.warn-icon.info { background: var(--info); color: #ffffff; box-shadow: 0 0 0 2px var(--info-ring); }
+.warn-note.info { background: var(--info-bg); color: var(--info-text); }
 
 .status-warn { display: inline-flex; align-items: center; color: var(--warn-text); font-weight: 600; }
 .status-warn .warn-icon { width: 16px; height: 16px; font-size: 11px; margin-right: 5px; cursor: default; }

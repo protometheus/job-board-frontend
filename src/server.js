@@ -4,7 +4,7 @@ const { config } = require('./config');
 const { createApp } = require('./app');
 const { createJobStore } = require('./jobStore');
 const { createSearchService } = require('./searchService');
-const { createCache } = require('./db');
+const { createCache, createPostingHistory } = require('./db');
 const { createBoardSearch } = require('./boards/boardSearch');
 const { PROVIDERS } = require('./boards/providers');
 const { fetchJson, fetchText } = require('./boards/http');
@@ -20,9 +20,13 @@ const searchService = createSearchService({
 const cache = createCache(config.cacheDbFile);
 // Start every service run with an empty cache, so results are never stale after a restart.
 console.log(`[cache] reset on startup (${cache.clear()} entries removed)`);
+// Posting history persists across restarts (it's how reposts are detected); only very old rows are dropped.
+const history = createPostingHistory(config.cacheDbFile);
+history.purgeOld();
 const boardSearch = createBoardSearch({
   providers: PROVIDERS,
   cache,
+  history,
   fetchJson,
   fetchText,
   maxResults: config.boards.maxResults,

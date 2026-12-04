@@ -24,11 +24,21 @@ const ENGINEERING_FIELDS = [
   'quality control', 'process safety', 'clinical', 'medical device', 'biotech', 'pharmaceutical', 'drilling',
   'reservoir', 'refinery', 'plant', 'substation', 'rf', 'antenna', 'optical', 'acoustic', 'thermal',
   'mechanical design', 'project', 'geological', 'petrochemical', 'electromechanical', 'controls',
+  'transmission', 'distribution', 'utility', 'utilities', 'underground', 'professional',
 ];
+// The field may be a few words before the role: "Civil / Structural Forensic Engineer".
 const NON_COMPUTER_ENGINEERING = new RegExp(
-  `\\b(?:${ENGINEERING_FIELDS.join('|')})\\s+(?:engineers?|engineering|technicians?|technologists?|designers?|drafters?)\\b`,
+  `\\b(?:${ENGINEERING_FIELDS.join('|')})\\b(?:[\\s/&,-]+[\\w-]+){0,3}?[\\s/&,-]+(?:engineers?|engineering|technicians?|technologists?|designers?|drafters?)\\b`,
   'i'
 );
+// Field word right after the role: "Professional Engineer Civil", "Engineer - Mechanical".
+const NON_COMPUTER_ENGINEERING_AFTER = new RegExp(
+  `\\b(?:engineers?|engineering)\\b[\\s,/–-]+(?:${ENGINEERING_FIELDS.join('|')})\\b`,
+  'i'
+);
+// …unless the title is clearly computer work ("Process Automation Software Engineer").
+const COMPUTER_WORD =
+  /\b(?:software|data (?:engineers?|scientists?|analysts?|platform|pipelines?)|ml|ai|cloud|devops|platform|security|firmware|embedded|network|web|mobile|full[- ]?stack|front[- ]?end|back[- ]?end|developers?)\b/i;
 const NON_TECH_TECHNICIAN =
   /\b(?:pharmacy|surgical|veterinary|vet|lab|laboratory|nail|automotive|hvac|maintenance|medical|radiolog\w*|ultrasound|sterile processing|dental|ophthalmic|psychiatric|ekg|emt|ct|mri|x-ray|quality(?: assurance| control)?|qa|qc|manufacturing|production|assembly)\s+tech(?:nicians?|nologists?)?\b/i;
 
@@ -72,7 +82,9 @@ const TECH_CATEGORY_TAG =
 /** @param {{ title: string, tags?: string[] }} job */
 function isTechJob(job) {
   const title = String(job.title || '');
-  if (NON_COMPUTER_ENGINEERING.test(title) || NON_TECH_TECHNICIAN.test(title)) return false;
+  const nonComputerField = NON_COMPUTER_ENGINEERING.test(title) || NON_COMPUTER_ENGINEERING_AFTER.test(title);
+  if (nonComputerField && !COMPUTER_WORD.test(title)) return false;
+  if (NON_TECH_TECHNICIAN.test(title)) return false;
   if (AI_TRAINER.test(title) && !CODING_ROLE.test(title)) return false;
   if (CORE_TECH_PATTERN.test(title)) return true;
   if (NON_TECH_ROLE.test(title)) return false;
