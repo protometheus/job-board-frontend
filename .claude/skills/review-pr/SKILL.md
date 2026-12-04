@@ -10,7 +10,7 @@ Review the change as a careful senior reviewer of this repo would. Every finding
 
 ## 1. Collect the change
 
-- **With a PR number** in `$ARGUMENTS`: `~/.local/bin/gh pr view <n> --json title,body,headRefName,files` and `~/.local/bin/gh pr diff <n>`.
+- **With a PR number** in `$ARGUMENTS` (use `gh`; if it isn't on the PATH, it's at `~/.local/bin/gh`): `gh pr view <n> --json title,body,headRefName,files` and `gh pr diff <n>`.
 - **Without one** (the normal case: the change you just made): review everything that differs from `main`:
   ```bash
   git fetch -q origin main
@@ -83,14 +83,14 @@ Reply with:
 3. **Remaining findings**, ordered most severe first.
 4. **Checks run:** e.g. "run-tests: 89/89 (large change, rule 3)" or "tests not run (small change)".
 
-**If a PR exists for the branch** (`~/.local/bin/gh pr view --json number`), post the same report there as one comment that later reviews update in place:
+**If a PR exists for the branch** (`gh pr view --json number`), post the same report there as one comment that later reviews update in place:
 
 ```bash
 # Write the report to <scratchpad>/review.md, starting with the marker line: <!-- claude-review -->
-PR=$(~/.local/bin/gh pr view --json number --jq .number)
-ID=$(~/.local/bin/gh api "repos/{owner}/{repo}/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- claude-review -->")) | .id' | tail -1)
-if [ -n "$ID" ]; then ~/.local/bin/gh api -X PATCH "repos/{owner}/{repo}/issues/comments/$ID" -F body=@<scratchpad>/review.md >/dev/null
-else ~/.local/bin/gh pr comment "$PR" --body-file <scratchpad>/review.md; fi
+PR=$(gh pr view --json number --jq .number)
+ID=$(gh api "repos/{owner}/{repo}/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- claude-review -->")) | .id' | tail -1)
+if [ -n "$ID" ]; then gh api -X PATCH "repos/{owner}/{repo}/issues/comments/$ID" -F body=@<scratchpad>/review.md >/dev/null
+else gh pr comment "$PR" --body-file <scratchpad>/review.md; fi
 ```
 
 If no PR exists yet, just report in chat. The next review after the PR is opened will post it.

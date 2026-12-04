@@ -60,7 +60,8 @@ If many tests fail with the same error, report it once as the shared cause.
 CLAUDE.md requires a test for new behavior. Compare the working tree and the current branch against `main`:
 
 ```bash
-git diff --name-only main...HEAD; git diff --name-only; git ls-files --others --exclude-standard
+git fetch -q origin main
+git diff --name-only origin/main...HEAD; git diff --name-only; git ls-files --others --exclude-standard
 ```
 
 List any changed or new files under `src/`, `scraper/` or `public/js/` with no matching test change under `test/`. Mention which behavior looks untested. Frontend files in `public/` have no unit tests, so suggest a manual or `--live` check for them instead.

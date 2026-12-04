@@ -31,7 +31,7 @@ These are the user's settings for this project. Change them only when the user a
   - the user invokes `/run-tests` (`.claude/skills/run-tests/`),
   - the user explicitly asks for a test run, or
   - a change is **large** (next rule).
-- **Large changes: invoke the `run-tests` skill once, when the change is finished.** Run it after the last edit and before reporting the work as done, committing or opening a PR. Never run it after each edit along the way. Measure the whole change, working tree plus branch versus `main` (`git diff --numstat main...HEAD` and `git diff --numstat`). A change is large if **any** of these is true:
+- **Large changes: invoke the `run-tests` skill once, when the change is finished.** Run it after the last edit and before reporting the work as done, committing or opening a PR. Never run it after each edit along the way. Measure the whole change, working tree plus branch versus GitHub's `main` (`git fetch -q origin main`, then `git diff --numstat origin/main...HEAD` and `git diff --numstat`). A change is large if **any** of these is true:
   1. it changes **3 or more source files** (`src/`, `scraper/`, `public/js/`), counting new and deleted files;
   2. it adds or changes **150 or more lines** in source files, excluding `test/`, docs and CSS;
   3. it touches a **policy or core module**: `src/boards/boardSearch.js`, `usOnly.js`, `techRoles.js`, `relevance.js`, `reposts.js`, `normalize.js`, `http.js`, `src/db.js`, `src/localOnly.js`, `src/app.js`, `src/config.js`, or anything in `scraper/`;
@@ -79,7 +79,7 @@ These are the user's settings for this project. Change them only when the user a
 9. **Selectors are isolated.** LinkedIn DOM selectors and URL formats live only in `scraper/selectors.js`, and browser launch logic only in `scraper/browser.js`.
 10. **Small modules, small functions.** Prefer a new module over growing a file past ~200 lines. No dead code or commented-out code.
 11. **Minimal dependencies.** Prefer the Node standard library (`node:sqlite`, `fetch`, `node:test`). Justify every new package.
-12. **Tests accompany changes.** New behavior gets a test (write it with the change). See **Testing defaults** below for when to *run* tests. CI (`.github/workflows/tests.yml`) runs the suite on Node 24 (from `.nvmrc`) for every PR, including drafts, and on merges to `main`, and posts a summary comment on the PR. Tests must stay hermetic: no network, no Chrome, no real data files.
+12. **Tests accompany changes.** New behavior gets a test (write it with the change). See **Testing defaults** above for when to *run* tests. CI (`.github/workflows/tests.yml`) runs the suite on Node 24 (from `.nvmrc`) for every PR, including drafts, and on merges to `main`, and posts a summary comment on the PR. Tests must stay hermetic: no network, no Chrome, no real data files.
 
 ## Security rules
 
