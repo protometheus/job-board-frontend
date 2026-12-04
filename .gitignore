@@ -12,6 +12,9 @@ data/*.json
 data/*.db
 data/*.db-*
 
+# Local service pids, logs and backend build (scripts/services.sh)
+.run/
+
 # Logs / OS / editor
 *.log
 npm-debug.log*
