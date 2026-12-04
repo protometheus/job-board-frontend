@@ -9,6 +9,7 @@
 (() => {
   const { el, isHttpsUrl, formatDate, createResultsView } = window.JobUI;
   const { matchOf, detailRows: matchRows, load: loadResume } = window.JobMatch;
+  const resumeUpload = window.JobResumeUpload;
 
   const form = document.getElementById('search-form');
   const sourcesBox = document.getElementById('sources');
@@ -18,6 +19,8 @@
   const refreshButton = document.getElementById('refresh');
   const loadMoreBox = document.getElementById('load-more');
   const loadMoreButton = loadMoreBox.querySelector('button');
+  const resumeButton = document.getElementById('resume-upload');
+  const resumeStatus = document.getElementById('resume-upload-status');
 
   function ageText(job) {
     if (job.ageDays === null || job.ageDays === undefined) return '';
@@ -242,9 +245,23 @@
   form.elements.sort.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
+  // Uploading a resume re-scores the results: reload them with match rings.
+  resumeUpload.attach({
+    button: resumeButton,
+    input: document.getElementById('resume-upload-file'),
+    onStatus: (text) => {
+      resumeStatus.hidden = false;
+      resumeStatus.replaceChildren(text);
+    },
+    onUploaded: async () => {
+      resumeStatus.append(' ', el('a', { href: '/resume', text: 'See your skills' }));
+      await loadResume();
+      load(1);
+    },
+  });
 
   // Initial search on landing, once we know whether to show resume-match icons.
-  Promise.all([loadBoards(), loadResume()])
+  Promise.all([loadBoards(), loadResume().then((has) => resumeUpload.setLabel(resumeButton, has))])
     .then(startSearch)
     .catch((err) => {
       // A network error means this app's own server is down; otherwise show the

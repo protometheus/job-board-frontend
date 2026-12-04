@@ -65,10 +65,15 @@
           <button type="button" id="refresh" class="secondary" title="Clear saved results and fetch fresh jobs from every board">
             ↻ Refresh
           </button>
+          <button type="button" id="resume-upload" class="secondary" title="Upload your resume (.docx, .txt or .md, up to 10 MB) to see how well each job matches your skills">
+            Upload resume
+          </button>
+          <input type="file" id="resume-upload-file" class="visually-hidden" tabindex="-1" aria-hidden="true">
         </div>
       </div>
     </form>
 
+    <p id="resume-upload-status" class="status" role="status" aria-live="polite" hidden></p>
     <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
 
     <div class="layout">
@@ -89,6 +94,7 @@
 
   <script src="/js/common.js"></script>
   <script src="/js/match.js"></script>
+  <script src="/js/resumeUpload.js"></script>
   <script src="/js/boards.js"></script>
 </body>
 </html>

@@ -122,16 +122,16 @@ test('/api/resume: GET, PUT and DELETE are forwarded; PUT and DELETE are guarded
     assert.equal(backend.requests[2].body, '{}');
   }));
 
-test('a resume upload may be up to 3 MB; every other route keeps the 10 kB limit', () =>
+test('a resume upload may be up to 14 MB (a 10 MB file); every other route keeps the 10 kB limit', () =>
   withServer(async (base, backend) => {
     const json = { 'Content-Type': 'application/json', Origin: base };
     const body = (n) => JSON.stringify({ filename: 'cv.docx', contentBase64: 'A'.repeat(n) });
-    const twoMbFile = Math.ceil((2 * 1024 * 1024 * 4) / 3);
-    const ok = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(twoMbFile) });
+    const tenMbFile = Math.ceil((10 * 1024 * 1024 * 4) / 3);
+    const ok = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(tenMbFile) });
     assert.equal(ok.status, 200);
-    assert.equal(JSON.parse(backend.requests[0].body).contentBase64.length, twoMbFile, 'forwarded intact');
+    assert.equal(JSON.parse(backend.requests[0].body).contentBase64.length, tenMbFile, 'forwarded intact');
 
-    const big = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(3 * 1024 * 1024) });
+    const big = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(14 * 1024 * 1024) });
     assert.equal(big.status, 413);
     assert.deepEqual(await big.json(), { error: 'Request body too large' });
     const clear = await fetch(`${base}/api/cache/clear`, { method: 'POST', headers: json, body: JSON.stringify({ pad: 'x'.repeat(11 * 1024) }) });

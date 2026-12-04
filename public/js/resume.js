@@ -1,16 +1,13 @@
 'use strict';
 
-// Resume tab: upload a resume, show what the backend recognized in it, delete it.
-// The file goes to the backend as base64 in JSON (state changes are JSON-only);
-// the backend keeps only the interpretation, never the file or its text.
+// Resume tab: upload a resume (js/resumeUpload.js), show what the backend
+// recognized in it, delete it.
 
 (() => {
   const { el, formatDate, matchIcon } = window.JobUI;
+  const resumeUpload = window.JobResumeUpload;
 
-  const MAX_BYTES = 2 * 1024 * 1024;
-  const form = document.getElementById('resume-form');
-  const fileInput = document.getElementById('resume-file');
-  const uploadButton = form.querySelector('button[type="submit"]');
+  const uploadButton = document.getElementById('resume-upload');
   const statusEl = document.getElementById('resume-status');
   const profileEl = document.getElementById('resume-profile');
   const staleEl = document.getElementById('resume-stale');
@@ -29,6 +26,7 @@
   }
 
   function render(r) {
+    resumeUpload.setLabel(uploadButton, Boolean(r));
     if (!r) {
       profileEl.hidden = true;
       return;
@@ -69,49 +67,11 @@
     );
   }
 
-  /** Base64 without building one huge argument list (String.fromCharCode has a cap). */
-  function toBase64(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    }
-    return btoa(binary);
-  }
-
   async function load() {
     const res = await fetch('/api/resume');
     if (res.status === 404) return render(null);
     if (!res.ok) throw await responseError(res);
     render(await res.json());
-  }
-
-  async function upload(event) {
-    event.preventDefault();
-    const file = fileInput.files[0];
-    if (!file) return;
-    if (file.size > MAX_BYTES) {
-      statusEl.textContent = 'That file is larger than 2 MB.';
-      return;
-    }
-    uploadButton.disabled = true;
-    statusEl.textContent = 'Reading your resume…';
-    try {
-      const res = await fetch('/api/resume', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ filename: file.name, contentBase64: toBase64(await file.arrayBuffer()) }),
-      });
-      if (!res.ok) throw await responseError(res);
-      const r = await res.json();
-      render(r);
-      statusEl.textContent = `Found ${r.skills.length} skill${r.skills.length === 1 ? '' : 's'}. Job cards now show your match.`;
-      form.reset();
-    } catch (err) {
-      statusEl.textContent = `Upload failed: ${err.message}`;
-    } finally {
-      uploadButton.disabled = false;
-    }
   }
 
   async function remove() {
@@ -133,7 +93,17 @@
     }
   }
 
-  form.addEventListener('submit', upload);
+  resumeUpload.attach({
+    button: uploadButton,
+    input: document.getElementById('resume-upload-file'),
+    onStatus: (text) => {
+      statusEl.textContent = text;
+    },
+    onUploaded: (r) => {
+      render(r);
+      statusEl.textContent += ' Job cards now show your match.';
+    },
+  });
   deleteButton.addEventListener('click', remove);
   renderLegend();
   load().catch((err) => {
