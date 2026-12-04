@@ -180,7 +180,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw await responseError(res);
       startSearch();
     } catch (err) {
       statusEl.textContent = `Refresh failed: ${err.message}`;
@@ -189,8 +189,15 @@
     }
   }
 
+  /** Error for a failed API response, using the server's message when it sends one. */
+  async function responseError(res) {
+    const body = await res.json().catch(() => ({}));
+    return new Error(body.error || `HTTP ${res.status}`);
+  }
+
   async function loadBoards() {
     const res = await fetch('/api/boards');
+    if (!res.ok) throw await responseError(res);
     const { boards } = await res.json();
     sourcesBox.replaceChildren(
       ...boards.map((b) =>
@@ -239,7 +246,10 @@
   loadBoards()
     .then(startSearch)
     .catch((err) => {
-      statusEl.textContent = 'Could not load job boards. Is the server running?';
+      // A network error means this app's own server is down; otherwise show the
+      // server's message (e.g. the job search backend being unavailable).
+      statusEl.textContent =
+        err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load job boards: ${err.message}`;
       console.error(err);
     });
 })();

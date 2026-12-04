@@ -74,7 +74,9 @@ cp .env.example .env   # optional: port and BACKEND_URL
 npm start              # → http://127.0.0.1:3000
 ```
 
-If the backend isn't running, searches show "The job search service is unavailable".
+If the backend isn't running, the page shows "The job search service is unavailable".
+
+**Changing the web app's port:** the backend only accepts POST requests (Refresh) from the web app's origin. If you set `PORT` to something other than 3000, also start the backend with a matching `ALLOWED_ORIGINS`, e.g. `ALLOWED_ORIGINS=http://127.0.0.1:4000,http://localhost:4000 go run ./cmd/jobboard`. Otherwise Refresh returns 403.
 
 ## API
 
