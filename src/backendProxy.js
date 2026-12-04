@@ -19,9 +19,9 @@ const ROUTES = [
   { method: 'DELETE', path: '/resume' },
 ];
 
-/** Body-size limits: 10 kB everywhere, except a resume upload (a base64 file of at most 2 MB). */
+/** Body-size limits: 10 kB everywhere, except a resume upload (a base64 file of at most 10 MB is about 13.3 MB). */
 const BODY_LIMIT = '10kb';
-const RESUME_BODY_LIMIT = '3mb';
+const RESUME_BODY_LIMIT = '14mb';
 
 const FORWARDED_HEADERS = ['content-type', 'origin', 'accept'];
 const TIMEOUT_MS = 100_000; // a cold search fans out to 15 boards

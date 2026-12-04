@@ -17,7 +17,7 @@ Layout:
   - `backendProxy.js` — forwards an **allowlist** of API routes to the backend
   - `localOnly.js` — Host/Origin guard
   - `config.js` — the only place that reads environment variables (`BACKEND_URL` must be on loopback)
-- `public/` — static frontend: `index.html` (Job Boards), `resume.html` (Resume upload) and `about.html`, plus `js/common.js` (shared rendering, incl. the match ring), `js/boards.js`, `js/match.js` (match tooltip and detail rows) and `js/resume.js`
+- `public/` — static frontend: `index.html` (Job Boards), `resume.html` (Resume upload) and `about.html`, plus `js/common.js` (shared rendering, incl. the match ring), `js/boards.js`, `js/match.js` (match tooltip and detail rows), `js/resumeUpload.js` (the one-click **Upload resume** button on both pages) and `js/resume.js`
 - `test/` — `node:test` tests. `app.test.js` runs against a fake backend, with no network.
 
 Commands: `npm start` and `npm run dev` (the backend must be running too; see README), and `npm test`. **Node 24 only.** `.nvmrc` is the single source of truth. It's enforced by `engines` ("24.x") with `engine-strict` in `.npmrc`, by a startup check in `src/nodeVersion.js` (run from `config.js`), and by CI, which reads `.nvmrc`. To change the version, update all four together; don't add support for other majors.
@@ -96,7 +96,7 @@ When a finished change here alters the API contract with `claude-poc-backend`, s
    - **Host check:** blocks DNS rebinding.
    - **Origin check on non-GET requests:** blocks CSRF.
    - **JSON-only state-changing requests** (`POST /api/cache/clear`, `PUT`/`DELETE /api/resume`); the backend enforces this too.
-   - **Body limits:** 10 kB, except `/api/resume` (3 MB for an upload of at most 2 MB).
+   - **Body limits:** 10 kB, except `/api/resume` (14 MB for an upload of at most 10 MB).
 
    Never add CORS headers, and never make a GET request change state.
 4. **The proxy can't be pointed at anything but the local backend.** Targets are built from the fixed `BACKEND_URL` plus an allowlisted path. Never build the target from request data (no SSRF), and don't follow redirects. Upstream failures return a generic 502.

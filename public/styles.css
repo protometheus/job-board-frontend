@@ -235,8 +235,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 /* Resume page */
 .resume-page { max-width: 760px; padding-block: 24px 32px; }
 .muted { color: var(--muted); }
-.resume-upload { display: flex; flex-direction: column; gap: 8px; margin-block: 20px 8px; }
-.resume-upload label { font-weight: 600; }
+.resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 20px 8px; }
 .resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; }
 .resume-profile h2 { margin-top: 0; }
 .resume-profile h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
