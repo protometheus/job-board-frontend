@@ -2,7 +2,7 @@
 
 A local, personal job search web app. It searches public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly tech** jobs. There is no limit on results: 25 show at first and **Load more jobs** adds more, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
 
-Click **Upload resume** (next to Refresh on the Job Boards page, or on the **Resume** page) to upload your resume (`.docx`, `.txt` or `.md`). The backend reads the skills in it, and every job card then shows a **match ring**: it fills up and turns from red through amber to green as the job's skills match yours (gray when the job lists too few skills to judge). Hover over it for the 0–100 score and the skills you have or are missing. Only the skills found are saved, never the file or its text.
+Click **Upload resume** (next to Refresh on the Job Boards page, or on the **Resume** page) to upload your resume (PDF, Word `.docx`, `.txt` or `.md`, up to 10 MB). The backend reads the skills in it, and every job card then shows a **match ring**: it fills up and turns from red through amber to green as the job's skills match yours (gray when the job lists too few skills to judge). Hover over it for the 0–100 score and the skills you have or are missing. Only the skills found are saved, never the file or its text.
 
 Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 

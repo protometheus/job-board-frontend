@@ -7,7 +7,7 @@
 
 window.JobResumeUpload = (() => {
   const MAX_BYTES = 10 * 1024 * 1024;
-  const ACCEPT = '.docx,.txt,.md';
+  const ACCEPT = '.pdf,.docx,.txt,.md';
 
   /** Base64 without building one huge argument list (String.fromCharCode has a cap). */
   function toBase64(buffer) {
