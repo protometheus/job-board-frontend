@@ -297,6 +297,9 @@ button:disabled { cursor: progress; }
   font-weight: 600;
 }
 
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button-link.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 7px 13px; }
+
 .prose { max-width: 720px; padding-block: 24px; }
 pre { background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 6px; overflow-x: auto; }
 

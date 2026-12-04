@@ -56,6 +56,7 @@
       ['Source', job.sourceName],
     ],
     // Boards require a direct link back to the original posting, crediting them by name.
+    applyOf: (job) => (isHttpsUrl(job.applyUrl) ? { href: job.applyUrl, label: 'Apply' } : null),
     linkOf: (job) => (isHttpsUrl(job.url) ? { href: job.url, label: `View on ${job.sourceName}` } : null),
   });
 
