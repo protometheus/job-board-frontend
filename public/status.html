@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status — Job Board</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">Job Board</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="/">Job Boards</a>
+        <a href="/status" aria-current="page">Status</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container status-page">
+    <section class="status-hero" aria-labelledby="status-title">
+      <div class="status-headline">
+        <span id="heartbeat" class="heartbeat" aria-hidden="true"></span>
+        <div>
+          <h1 id="status-title">Job search service</h1>
+          <p id="status-summary" class="status-summary" role="status" aria-live="polite">Checking…</p>
+        </div>
+        <span id="status-pill" class="status-pill">…</span>
+      </div>
+      <p class="status-meta">
+        <span id="checked">Not checked yet</span>
+        <span id="latency"></span>
+        <span id="version"></span>
+      </p>
+      <div class="status-actions">
+        <button type="button" id="check-now" class="secondary">Check now</button>
+        <span class="hint-text">Updates automatically every 10 seconds.</span>
+      </div>
+    </section>
+
+    <section id="details" class="status-details" hidden>
+      <div class="tiles">
+        <div class="tile"><span class="tile-label">Uptime</span><span id="uptime" class="tile-value">—</span></div>
+        <div class="tile"><span class="tile-label">Searches served</span><span id="searches" class="tile-value">—</span><span id="searches-sub" class="tile-sub"></span></div>
+        <div class="tile"><span class="tile-label">Boards healthy</span><span id="boards-healthy" class="tile-value">—</span><span id="boards-sub" class="tile-sub"></span></div>
+        <div class="tile"><span class="tile-label">Database</span><span id="storage" class="tile-value">—</span><span id="storage-sub" class="tile-sub"></span></div>
+      </div>
+
+      <h2 class="section-title">Job boards</h2>
+      <p class="hint-text">Boards are fetched when a search needs them, then cached. "Idle" means not fetched since the service started.</p>
+      <div class="table-wrap">
+        <table class="board-table">
+          <thead>
+            <tr><th scope="col">Board</th><th scope="col">State</th><th scope="col">Last fetch</th><th scope="col">Jobs</th><th scope="col">Fetches</th><th scope="col">Last error</th></tr>
+          </thead>
+          <tbody id="board-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Personal, local-only tool.</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/status.js"></script>
+</body>
+</html>

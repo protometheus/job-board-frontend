@@ -14,6 +14,7 @@ const ROUTES = [
   { method: 'GET', path: '/boards' },
   { method: 'GET', path: '/boards/search' },
   { method: 'POST', path: '/cache/clear' },
+  { method: 'GET', path: '/status' },
 ];
 
 const FORWARDED_HEADERS = ['content-type', 'origin', 'accept'];

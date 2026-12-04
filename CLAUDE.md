@@ -17,7 +17,7 @@ Layout:
   - `backendProxy.js` — forwards an **allowlist** of API routes to the backend
   - `localOnly.js` — Host/Origin guard
   - `config.js` — the only place that reads environment variables (`BACKEND_URL` must be on loopback)
-- `public/` — static frontend: `index.html` (Job Boards) and `about.html`, plus `js/common.js` (shared rendering) and `js/boards.js`
+- `public/` — static frontend: `index.html` (Job Boards), `status.html` (health of the job search service) and `about.html`, plus `js/common.js` (shared rendering), `js/boards.js` and `js/status.js`
 - `test/` — `node:test` tests. `app.test.js` runs against a fake backend, with no network.
 
 Commands: `npm start` and `npm run dev` (the backend must be running too; see README), and `npm test`. **Node 24 only.** `.nvmrc` is the single source of truth. It's enforced by `engines` ("24.x") with `engine-strict` in `.npmrc`, by a startup check in `src/nodeVersion.js` (run from `config.js`), and by CI, which reads `.nvmrc`. To change the version, update all four together; don't add support for other majors.

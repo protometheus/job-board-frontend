@@ -87,6 +87,7 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 | GET | `/api/boards` | The selectable job boards |
 | GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, nearMaxCount, sources, cached }`. Each job includes `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
+| GET | `/api/status` | Health and activity of the job search service, shown on the **Status** page (`/status`): overall state, uptime, version, database, searches served and each board's last fetch. HTTP 503 when the service is down |
 | GET | `/healthz` | Health check of the web app itself (not forwarded) |
 
 Requests must use `127.0.0.1` or `localhost` as the host, and POST requests must come from the app's own page. The web app checks this before forwarding, and the backend checks it again.
@@ -107,6 +108,7 @@ Results appear as a summary on the Actions run page. On PRs they're also posted 
 
 ## Troubleshooting
 
+- **Is it working?** Open the **Status** tab (`/status`). It checks the job search service every 10 seconds: the dot pulses on each successful check, uptime counts up, and each board shows when it was last fetched and how many jobs it returned. "Degraded" means some boards are failing (details in the table); "Down" means the service or its database is unreachable.
 - **"The job search service is unavailable"**: the backend isn't running, or `BACKEND_URL` points to the wrong port. Start `claude-poc-backend` (`go run ./cmd/jobboard`).
 - **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search. LaraJobs' feed currently returns 404.
 

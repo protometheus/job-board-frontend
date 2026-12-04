@@ -71,6 +71,36 @@ test('GET /api/boards and /api/boards/search are forwarded with the query string
     assert.equal(backend.requests[1].headers.host, new URL(backend.url).host, 'Host is the backend, not the browser');
   }));
 
+test('GET /api/status is forwarded; other methods are not', () =>
+  withServer(async (base, backend) => {
+    const res = await fetch(`${base}/api/status`);
+    assert.equal(res.status, 200);
+    assert.equal(backend.requests[0].url, '/api/status');
+    const post = await fetch(`${base}/api/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: '{}' });
+    assert.equal(post.status, 404);
+    assert.equal(backend.requests.length, 1);
+  }));
+
+test('a backend 503 (status "down") passes through for the Status page', async () => {
+  const down = http.createServer((_req, res) => {
+    res.writeHead(503, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'down', boards: [] }));
+  });
+  await new Promise((resolve) => down.listen(0, '127.0.0.1', resolve));
+  try {
+    await withServer(
+      async (base) => {
+        const res = await fetch(`${base}/api/status`);
+        assert.equal(res.status, 503);
+        assert.equal((await res.json()).status, 'down');
+      },
+      { backendUrl: `http://127.0.0.1:${down.address().port}` }
+    );
+  } finally {
+    down.close();
+  }
+});
+
 test('backend status codes and error bodies pass through', () =>
   withServer(async (base) => {
     const res = await fetch(`${base}/api/boards/search?sources=remotive&sort=evil`);
@@ -127,7 +157,7 @@ test('a backend that is down returns a generic 502', () =>
 
 test('pages are served without .html extensions; the LinkedIn tab is gone', () =>
   withServer(async (base) => {
-    for (const p of ['/', '/about']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
+    for (const p of ['/', '/about', '/status']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
     assert.equal((await fetch(`${base}/linkedin`)).status, 404);
   }));
 
