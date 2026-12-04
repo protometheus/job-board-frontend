@@ -3,8 +3,6 @@
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
-const { createJobsRouter } = require('./routes/jobs');
-const { createSearchesRouter } = require('./routes/searches');
 const { createBoardsRouter } = require('./routes/boards');
 const { createCacheRouter } = require('./routes/cache');
 const { createLocalOnlyGuard } = require('./localOnly');
@@ -13,11 +11,11 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
 /**
  * Build the Express app. Dependencies are injected so the app can be tested
- * without touching real data or launching Chrome.
+ * without touching real data or the network.
  *
- * @param {{ store: object, searchService: object, boardSearch: object, cache: object, port: number, maxResults: number }} deps
+ * @param {{ boardSearch: object, cache: object, port: number }} deps
  */
-function createApp({ store, searchService, boardSearch, cache, port, maxResults }) {
+function createApp({ boardSearch, cache, port }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -44,8 +42,6 @@ function createApp({ store, searchService, boardSearch, cache, port, maxResults 
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
-  app.use('/api/jobs', createJobsRouter(store, { maxResults }));
-  app.use('/api/searches', createSearchesRouter(searchService));
   app.use('/api/boards', createBoardsRouter(boardSearch));
   app.use('/api/cache', createCacheRouter(cache));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));

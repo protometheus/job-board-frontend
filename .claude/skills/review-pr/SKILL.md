@@ -33,7 +33,7 @@ Work through these in order. Skip what clearly doesn't apply.
 - Cache keys: if cached filtering or ranking changed, was `SEARCH_CACHE_VERSION` or a provider's `cacheVersion` bumped?
 
 **Architecture (CLAUDE.md)**
-- Layering: routes → services → providers, scraper or stores.
+- Layering: routes → services → providers or stores.
 - Each policy lives in one place only: `usOnly.js`, `techRoles.js`, `relevance.js`, `reposts.js`, `boardSearch.js`.
 - Cache, then shape: the age filter, cap, sort and paging happen after the cache.
 - Dependency injection. Config is read only in `config.js`. SQL lives only in `db.js`.
@@ -41,20 +41,19 @@ Work through these in order. Skip what clearly doesn't apply.
 - New packages are justified. Node 24 only, with `.nvmrc`, `engines` and CI in sync.
 
 **Security (CLAUDE.md)**
-- `localOnly.js` still guards every route. No CORS headers. No GET that acts on the LinkedIn account.
+- `localOnly.js` still guards every route. No CORS headers. No GET request that changes state.
 - Outbound requests go only through `boards/http.js`, to allowlisted hosts, with no host built from user input.
 - Third-party data is sanitized on the server (`normalizeBoardJob` / `htmlToText`, `https:` URLs only).
 - Frontend: `textContent` / `createElement` only, no `innerHTML`, no inline script or style. The CSP is untouched.
 - Input is validated at the boundary: bounded strings, allowlists, integer pages.
 - SQL uses only prepared statements with bound parameters.
 - No secrets or personal data: `.env`, `.auth/`, `data/*.json`, `data/*.db` aren't staged or committed. Check `git status`.
-- LinkedIn: no increase in scraping volume, no automated sign-in, one scrape at a time.
 
 **Source terms**
 - Every board is credited and linked to its original posting. No board logos. Each provider's TTL is respected; Remotive keeps 12 h.
 
 **Tests**
-- New behavior has a test, and tests stay hermetic (no network, no Chrome, no real data).
+- New behavior has a test, and tests stay hermetic (no network, no real data).
 - If the change meets the **large change** rule (CLAUDE.md → Testing defaults) and `run-tests` hasn't been run since the last edit, invoke the `run-tests` skill now.
 
 **Docs**
