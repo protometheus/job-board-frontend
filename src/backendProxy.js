@@ -14,7 +14,14 @@ const ROUTES = [
   { method: 'GET', path: '/boards' },
   { method: 'GET', path: '/boards/search' },
   { method: 'POST', path: '/cache/clear' },
+  { method: 'GET', path: '/resume' },
+  { method: 'PUT', path: '/resume' },
+  { method: 'DELETE', path: '/resume' },
 ];
+
+/** Body-size limits: 10 kB everywhere, except a resume upload (a base64 file of at most 2 MB). */
+const BODY_LIMIT = '10kb';
+const RESUME_BODY_LIMIT = '3mb';
 
 const FORWARDED_HEADERS = ['content-type', 'origin', 'accept'];
 const TIMEOUT_MS = 100_000; // a cold search fans out to 15 boards
@@ -38,7 +45,7 @@ function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => cons
           method: route.method,
           headers,
           // express.json() has already parsed and size-limited the body.
-          body: route.method === 'POST' ? JSON.stringify(req.body ?? {}) : undefined,
+          body: route.method === 'GET' ? undefined : JSON.stringify(req.body ?? {}),
           redirect: 'error',
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
@@ -54,4 +61,4 @@ function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => cons
   return router;
 }
 
-module.exports = { createBackendProxy, ROUTES };
+module.exports = { createBackendProxy, ROUTES, BODY_LIMIT, RESUME_BODY_LIMIT };

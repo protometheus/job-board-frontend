@@ -2,6 +2,8 @@
 
 A local, personal job search web app. It searches public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly tech** jobs. There is no limit on results: 25 show at first and **Load more jobs** adds more, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
 
+On the **Resume** page you can upload your resume (`.docx`, `.txt` or `.md`). The backend reads the skills in it, and every job card then shows a **match ring**: it fills up and turns from red through amber to green as the job's skills match yours (gray when the job lists too few skills to judge). Hover over it for the 0–100 score and the skills you have or are missing. Only the skills found are saved, never the file or its text.
+
 Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 
 **Two parts:**
@@ -91,11 +93,14 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 | Method | Path | Description |
 | ------ | ---- | ----------- |
 | GET | `/api/boards` | The selectable job boards |
-| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ count, jobs, total, page, pageSize, hasMore, sort, maxAge, nearMaxCount, sources, cached, searchedAt }`: `total` is the jobs loaded so far, and `hasMore` says whether **Load more** can add more. Each job includes `applyUrl` (https: a direct application link when found, else the board's apply page, else the posting URL; shown as the **Apply** button), `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
+| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ count, jobs, total, page, pageSize, hasMore, sort, maxAge, nearMaxCount, sources, cached, searchedAt }`: `total` is the jobs loaded so far, and `hasMore` says whether **Load more** can add more. Each job includes `applyUrl` (https: a direct application link when found, else the board's apply page, else the posting URL; shown as the **Apply** button), `ageDays`, `nearMaxAge`, `repostCount`, `lastRepostedAt` and `match` (`{ score, matched, missing }` against the saved resume, or `null`) |
+| GET | `/api/resume` | The saved resume interpretation (skills by category, roles, experience), or 404 when none |
+| PUT | `/api/resume` | Upload a resume: JSON `{ filename, contentBase64 }`, at most 2 MB (the only route allowed a body over 10 kB: 3 MB). Same-origin only. Returns the interpretation |
+| DELETE | `/api/resume` | Delete the saved interpretation. JSON body `{}`. Same-origin only. Returns `{ deleted }` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
 | GET | `/healthz` | Health check of the web app itself (not forwarded) |
 
-Requests must use `127.0.0.1` or `localhost` as the host, and POST requests must come from the app's own page. The web app checks this before forwarding, and the backend checks it again.
+Requests must use `127.0.0.1` or `localhost` as the host, and POST, PUT and DELETE requests must come from the app's own page. The web app checks this before forwarding, and the backend checks it again.
 
 ## Tests
 

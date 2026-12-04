@@ -14,6 +14,11 @@
   --info-bg: #e8f0fe;
   --info-text: #174ea6;
   --info-ring: #c6dafc;
+  --match-strong: #188038;
+  --match-good: #7cb342;
+  --match-fair: #e8a200;
+  --match-low: #d93025;
+  --match-none: #9aa0a6;
   --radius: 8px;
   color-scheme: light;
 }
@@ -34,6 +39,11 @@
     --info-bg: #17263a;
     --info-text: #8ab4f8;
     --info-ring: #1f3b5c;
+    --match-strong: #34a853;
+    --match-good: #9ccc65;
+    --match-fair: #fbbc04;
+    --match-low: #f28b82;
+    --match-none: #6f757c;
     color-scheme: dark;
   }
 }
@@ -174,7 +184,8 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   cursor: help;
 }
 /* Tooltip only where there's text (the status-line icon has none). Anchored left: the icon leads the title. */
-.warn-icon[data-tip]::after {
+.warn-icon[data-tip]::after,
+.match-icon[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 8px);
@@ -196,7 +207,48 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
   z-index: 10;
 }
 .warn-icon[data-tip]:hover::after,
-.job-card:focus-visible .warn-icon[data-tip]::after { opacity: 1; }
+.match-icon[data-tip]:hover::after,
+.job-card:focus-visible .warn-icon[data-tip]::after,
+.job-card:focus-visible .match-icon[data-tip]::after { opacity: 1; }
+
+/* Resume match ring: fill = score, color = band. Colors come from classes (the CSP allows no inline styles). */
+.match-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  cursor: help;
+  color: var(--match-none);
+}
+.match-icon svg { display: block; }
+.match-track { fill: none; stroke: var(--border); stroke-width: 3; }
+.match-fill { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.match-strong { color: var(--match-strong); }
+.match-good { color: var(--match-good); }
+.match-fair { color: var(--match-fair); }
+.match-low { color: var(--match-low); }
+.match-none .match-track { stroke: var(--match-none); stroke-dasharray: 2 2.4; }
+
+/* Resume page */
+.resume-page { max-width: 760px; padding-block: 24px 32px; }
+.muted { color: var(--muted); }
+.resume-upload { display: flex; flex-direction: column; gap: 8px; margin-block: 20px 8px; }
+.resume-upload label { font-weight: 600; }
+.resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; }
+.resume-profile h2 { margin-top: 0; }
+.resume-profile h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
+.resume-profile dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+.resume-profile dt { color: var(--muted); }
+.resume-profile dd { margin: 0; }
+.resume-profile .actions { margin-top: 16px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: 13px; }
+.legend h2 { font-size: 16px; }
+.legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.legend-list li { display: flex; align-items: center; }
 
 /* Flagged cards: amber edge and tint so they stand out while scanning the list. */
 .job-card.has-warning {

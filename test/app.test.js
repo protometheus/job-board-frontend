@@ -104,6 +104,41 @@ test('POST /api/cache/clear: guarded here, then forwarded with Origin and JSON b
     assert.equal(fwd.body, '{}');
   }));
 
+test('/api/resume: GET, PUT and DELETE are forwarded; PUT and DELETE are guarded and keep their JSON bodies', () =>
+  withServer(async (base, backend) => {
+    const json = { 'Content-Type': 'application/json', Origin: base };
+    const upload = JSON.stringify({ filename: 'cv.txt', contentBase64: Buffer.from('Go and Python').toString('base64') });
+    assert.equal((await fetch(`${base}/api/resume`, { method: 'PUT', headers: { ...json, Origin: 'https://evil.example' }, body: upload })).status, 403);
+    assert.equal((await fetch(`${base}/api/resume`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
+    assert.equal(backend.requests.length, 0, 'cross-site resume changes never reach the backend');
+
+    assert.equal((await fetch(`${base}/api/resume`)).status, 200);
+    assert.equal((await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: upload })).status, 200);
+    assert.equal((await fetch(`${base}/api/resume`, { method: 'DELETE', headers: json, body: '{}' })).status, 200);
+    assert.deepEqual(backend.requests.map((r) => [r.method, r.url]), [['GET', '/api/resume'], ['PUT', '/api/resume'], ['DELETE', '/api/resume']]);
+    assert.equal(backend.requests[0].body, '', 'GET sends no body');
+    assert.deepEqual(JSON.parse(backend.requests[1].body), JSON.parse(upload));
+    assert.equal(backend.requests[1].headers.origin, base);
+    assert.equal(backend.requests[2].body, '{}');
+  }));
+
+test('a resume upload may be up to 3 MB; every other route keeps the 10 kB limit', () =>
+  withServer(async (base, backend) => {
+    const json = { 'Content-Type': 'application/json', Origin: base };
+    const body = (n) => JSON.stringify({ filename: 'cv.docx', contentBase64: 'A'.repeat(n) });
+    const twoMbFile = Math.ceil((2 * 1024 * 1024 * 4) / 3);
+    const ok = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(twoMbFile) });
+    assert.equal(ok.status, 200);
+    assert.equal(JSON.parse(backend.requests[0].body).contentBase64.length, twoMbFile, 'forwarded intact');
+
+    const big = await fetch(`${base}/api/resume`, { method: 'PUT', headers: json, body: body(3 * 1024 * 1024) });
+    assert.equal(big.status, 413);
+    assert.deepEqual(await big.json(), { error: 'Request body too large' });
+    const clear = await fetch(`${base}/api/cache/clear`, { method: 'POST', headers: json, body: JSON.stringify({ pad: 'x'.repeat(11 * 1024) }) });
+    assert.equal(clear.status, 413);
+    assert.equal(backend.requests.length, 1, 'oversized bodies never reach the backend');
+  }));
+
 test('only allowlisted API routes are forwarded', () =>
   withServer(async (base, backend) => {
     for (const p of ['/api/jobs', '/api/searches', '/api/cache']) {
@@ -136,7 +171,7 @@ test('a backend that is down returns a generic 502', () =>
 
 test('pages are served without .html extensions; the LinkedIn tab is gone', () =>
   withServer(async (base) => {
-    for (const p of ['/', '/about']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
+    for (const p of ['/', '/about', '/resume']) assert.equal((await fetch(`${base}${p}`)).status, 200, p);
     assert.equal((await fetch(`${base}/linkedin`)).status, 404);
   }));
 

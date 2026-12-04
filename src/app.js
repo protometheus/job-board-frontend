@@ -3,7 +3,7 @@
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
-const { createBackendProxy } = require('./backendProxy');
+const { createBackendProxy, BODY_LIMIT, RESUME_BODY_LIMIT } = require('./backendProxy');
 const { createLocalOnlyGuard } = require('./localOnly');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -38,7 +38,9 @@ function createApp({ backendUrl, port, fetchImpl }) {
   );
 
   app.use(createLocalOnlyGuard({ port }));
-  app.use(express.json({ limit: '10kb' }));
+  // The resume upload gets the larger limit first; a body parsed there is skipped by the general parser.
+  app.use('/api/resume', express.json({ limit: RESUME_BODY_LIMIT }));
+  app.use(express.json({ limit: BODY_LIMIT }));
 
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api', createBackendProxy({ backendUrl, fetchImpl }));
@@ -54,8 +56,9 @@ function createApp({ backendUrl, port, fetchImpl }) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
     console.error('[error]', err.message);
-    const status = err.type === 'entity.parse.failed' ? 400 : 500;
-    res.status(status).json({ error: status === 400 ? 'Invalid JSON' : 'Internal server error' });
+    const known = { 'entity.parse.failed': [400, 'Invalid JSON'], 'entity.too.large': [413, 'Request body too large'] };
+    const [status, message] = known[err.type] || [500, 'Internal server error'];
+    res.status(status).json({ error: message });
   });
 
   return app;
