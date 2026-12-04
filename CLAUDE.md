@@ -23,6 +23,35 @@ Layout:
 
 Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm test`. **Node 24 only.** `.nvmrc` is the single source of truth. It's enforced by `engines` ("24.x") with `engine-strict` in `.npmrc`, by a startup check in `src/nodeVersion.js` (run from `config.js`), and by CI, which reads `.nvmrc`. To change the version, update all four together; don't add support for other majors.
 
+## Testing defaults
+
+These are the user's settings for this project. Change them only when the user asks.
+
+- **Run tests automatically after changes: no.** Don't run the test suite after each edit, before committing, or before opening a PR. Run tests only when:
+  - the user invokes `/run-tests` (`.claude/skills/run-tests/`),
+  - the user explicitly asks for a test run, or
+  - a change is **large** (next rule).
+- **Large changes: invoke the `run-tests` skill once, when the change is finished.** Run it after the last edit and before reporting the work as done, committing or opening a PR. Never run it after each edit along the way. Measure the whole change, working tree plus branch versus `main` (`git diff --numstat main...HEAD` and `git diff --numstat`). A change is large if **any** of these is true:
+  1. it changes **3 or more source files** (`src/`, `scraper/`, `public/js/`), counting new and deleted files;
+  2. it adds or changes **150 or more lines** in source files, excluding `test/`, docs and CSS;
+  3. it touches a **policy or core module**: `src/boards/boardSearch.js`, `usOnly.js`, `techRoles.js`, `relevance.js`, `reposts.js`, `normalize.js`, `http.js`, `src/db.js`, `src/localOnly.js`, `src/app.js`, `src/config.js`, or anything in `scraper/`;
+  4. it **adds or removes a job board provider**, or changes `package.json` / `package-lock.json`, `.nvmrc`, `.npmrc` or `.github/workflows/`;
+  5. it **moves or renames** source files (a refactor).
+
+  Everything else counts as small and gets no test run: docs-only edits, CSS or copy tweaks, or a fix of about 30 lines or fewer in one non-core file.
+  - Pass `--live` too when the change touches providers or the filter pipeline (rules 3–4 for `src/boards/`) and the server is already running. Don't start the server just for this.
+  - In the report, say which rule triggered the run, e.g. "Ran tests: large change (rule 3, `techRoles.js`)".
+- **Still write tests.** New behavior gets a test (rule 12 below), even when the tests aren't run.
+- **CI still runs the suite on every PR and merge.** Report CI results when you open or merge a PR.
+
+## Reviews
+
+- **Invoke the `review-pr` skill (`.claude/skills/review-pr/`) on every change, once it's finished.** Run it after the last edit and before committing, opening a PR, or reporting the work as done. Any size of change counts. For a docs-only change the review is quick, but it still runs.
+- **Order:** finish the edits → `run-tests` if the change is large → `review-pr` → commit / PR. If the review fixes must-fix issues, they're part of the same change. Re-apply the large-change rule to the result.
+- **If a PR already exists,** the review is posted on it as one comment (marker `<!-- claude-review -->`), which later reviews update in place.
+- **The review never merges.** Merging still needs the user's request.
+- **The user can review any PR on demand** with `/review-pr <number>`.
+
 ## Architecture rules
 
 1. **Layered flow: routes → service → providers/scraper/store.** Routes only validate input and shape responses. Services (`boardSearch.js`, `searchService.js`) coordinate. Providers, the scraper and the stores do the I/O. Nothing skips a layer.
@@ -50,7 +79,7 @@ Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm tes
 9. **Selectors are isolated.** LinkedIn DOM selectors and URL formats live only in `scraper/selectors.js`, and browser launch logic only in `scraper/browser.js`.
 10. **Small modules, small functions.** Prefer a new module over growing a file past ~200 lines. No dead code or commented-out code.
 11. **Minimal dependencies.** Prefer the Node standard library (`node:sqlite`, `fetch`, `node:test`). Justify every new package.
-12. **Tests accompany changes.** New behavior gets a test. Run `npm test` before committing. CI (`.github/workflows/tests.yml`) runs the suite on Node 24 (from `.nvmrc`) for every PR, including drafts, and on merges to `main`, and posts a summary comment on the PR. Tests must stay hermetic: no network, no Chrome, no real data files.
+12. **Tests accompany changes.** New behavior gets a test (write it with the change). See **Testing defaults** below for when to *run* tests. CI (`.github/workflows/tests.yml`) runs the suite on Node 24 (from `.nvmrc`) for every PR, including drafts, and on merges to `main`, and posts a summary comment on the PR. Tests must stay hermetic: no network, no Chrome, no real data files.
 
 ## Security rules
 
