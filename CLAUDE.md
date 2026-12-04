@@ -14,7 +14,7 @@ Layout:
 - `src/` — Express server
   - `routes/` — HTTP only: validate input and shape responses
   - `boards/` — job board search: `providers/` (`index.js` lists the boards; `apiBoards.js`, `rssBoards.js`, `hackerNews.js`; shared `helpers.js` incl. the `rssBoard()` factory), `boardSearch.js` (filter, rank, merge, paginate), `usOnly.js` (US-eligibility policy), `normalize.js` (sanitizing), `http.js` (the only outbound HTTP), `rss.js`
-  - `db.js` — SQLite memo cache (`node:sqlite`, `data/cache.db`)
+  - `db.js` — SQLite (`node:sqlite`, `data/cache.db`): the memo cache, plus the persistent posting history used for repost detection
   - `searchService.js` + `jobStore.js` — LinkedIn search queue and JSON store
   - `localOnly.js` — Host/Origin guard
 - `scraper/` — LinkedIn scraping (`scrape.js`), used by the server and the CLI (`index.js`). It drives the user's installed Chrome via `playwright-core`
@@ -37,6 +37,7 @@ Commands: `npm start`, `npm run dev`, `npm run scrape`, `npm run seed`, `npm tes
    - US-only eligibility: `usOnly.js`
    - Tech-only roles: `techRoles.js`. When adjusting it, calibrate against live board titles and add the case to `test/techRoles.test.js`.
    - Keyword matching, synonyms and scoring: `relevance.js`
+   - Duplicate collapsing and repost detection (same title + company, posts more than 2 days apart): `reposts.js`. The posting history (`createPostingHistory` in `db.js`) is separate from the cache. It is **not** cleared on startup or by Refresh, and only rows older than 180 days are purged.
    - Remote-friendly rule and the filter/rank pipeline: `boardSearch.js`
    - Result caps: `config.boards.maxResults` = 250 and `config.search.maxResults` = 100 (LinkedIn)
 

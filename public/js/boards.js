@@ -38,6 +38,12 @@
       job.nearMaxAge
         ? `Posted ${ageText(job)}, near your "${maxAgeLabel()}" limit. It may already be filled or closed.`
         : null,
+    // Blue "!" for jobs posted on more than one occasion (reposts are counted server-side).
+    noticeOf: (job) => {
+      if (!(job.repostCount > 0)) return null;
+      const last = new Date(job.lastRepostedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      return `Reposted ${job.repostCount} time${job.repostCount === 1 ? '' : 's'} · last reposted ${last}`;
+    },
     detailRows: (job) => [
       ['Company', job.company],
       ['Location', job.location],

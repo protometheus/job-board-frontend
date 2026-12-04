@@ -41,6 +41,10 @@ None need an account or API key. Every listing credits its board and links to th
   - Results are ranked best-first (exact phrase in the title, then all words in the title, then partial matches), and the boards are interleaved so no single board dominates.
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
 - **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the **oldest third** of the chosen window (e.g. 20+ days with "Past month", about 5 days with "Past week") are highlighted with an amber card edge and tint and a leading **!**. Hover over the **!** (or focus the card) for details. The status line shows how many results are near the limit across all pages.
+- **Reposted jobs:**
+  - **How it decides:** the same title at the same company is treated as one job. If it was posted again more than 2 days after an earlier posting, it counts as a repost. Appearing on several boards within a day or two is a cross-listing, not a repost.
+  - **What you see:** one result per job, using the newest posting. A blue **!** marks reposted jobs. Hovering over it shows the repost count and the last repost date, e.g. "Reposted 2 times · last reposted Nov 30, 2026".
+  - **Posting history:** reposts are counted against a history of every posting seen. It persists across restarts and Refresh and keeps 180 days. Boards drop old listings, so detection gets better the longer the app runs.
 
 **Caching (SQLite, `data/cache.db`):**
 - Each board response is cached per its TTL, and each full search for 15 minutes.

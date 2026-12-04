@@ -29,18 +29,26 @@ window.JobUI = (() => {
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString();
   }
 
-  /** Small "!" badge with a hover/focus tooltip (pure CSS, text via data-tip). */
-  function warningIcon(tip) {
-    return el('span', { class: 'warn-icon', role: 'img', 'aria-label': tip, 'data-tip': tip, text: '!' });
+  /**
+   * Small "!" badge with a hover/focus tooltip (pure CSS, text via data-tip).
+   * variant 'warn' is amber (needs attention); 'info' is blue (good to know).
+   */
+  function warningIcon(tip, variant = 'warn') {
+    const cls = variant === 'info' ? 'warn-icon info' : 'warn-icon';
+    return el('span', { class: cls, role: 'img', 'aria-label': tip, 'data-tip': tip, text: '!' });
   }
 
   /**
    * Wire a results list + detail panel.
    * @param {{ list: HTMLElement, detail: HTMLElement, metaOf: (job) => string,
    *           detailRows: (job) => [string, string][], linkOf: (job) => { href: string, label: string } | null,
-   *           warningOf?: (job) => string | null, subMetaOf?: (job) => string }} opts
+   *           warningOf?: (job) => string | null, noticeOf?: (job) => string | null,
+   *           subMetaOf?: (job) => string }} opts
+   *   warningOf → amber icon + highlighted card; noticeOf → blue icon only.
    */
-  function createResultsView({ list, detail, metaOf, detailRows, linkOf, warningOf = () => null, subMetaOf = () => '' }) {
+  function createResultsView({
+    list, detail, metaOf, detailRows, linkOf, warningOf = () => null, noticeOf = () => null, subMetaOf = () => '',
+  }) {
     function renderDetail(job) {
       detail.replaceChildren();
       const dl = el('dl');
@@ -50,6 +58,10 @@ window.JobUI = (() => {
       detail.append(el('h2', { text: job.title }));
       const warning = warningOf(job);
       if (warning) detail.append(el('p', { class: 'warn-note' }, [warningIcon(warning), document.createTextNode(` ${warning}`)]));
+      const notice = noticeOf(job);
+      if (notice) {
+        detail.append(el('p', { class: 'warn-note info' }, [warningIcon(notice, 'info'), document.createTextNode(` ${notice}`)]));
+      }
       detail.append(dl);
       const link = linkOf(job);
       if (link) {
@@ -73,8 +85,12 @@ window.JobUI = (() => {
       detail.hidden = true;
       for (const job of jobs) {
         const warning = warningOf(job);
-        // The icon leads the title so it's visible at a glance, even on long titles.
-        const title = el('div', { class: 'job-title' }, warning ? [warningIcon(warning)] : []);
+        const notice = noticeOf(job);
+        // Icons lead the title so they're visible at a glance, even on long titles.
+        const icons = [];
+        if (warning) icons.push(warningIcon(warning));
+        if (notice) icons.push(warningIcon(notice, 'info'));
+        const title = el('div', { class: icons.length ? 'job-title has-icons' : 'job-title' }, icons);
         title.append(document.createTextNode(job.title));
         const children = [title, el('div', { class: 'job-meta', text: metaOf(job) })];
         const sub = subMetaOf(job);

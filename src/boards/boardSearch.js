@@ -15,9 +15,10 @@
 const { isUsLocation, isUsAlias, isNationwideUs } = require('./usOnly');
 const { isTechJob } = require('./techRoles');
 const { buildQuery, relevance } = require('./relevance');
+const { recordPostings, collapseReposts } = require('./reposts');
 
 const SEARCH_TTL_MS = 15 * 60_000;
-const SEARCH_CACHE_VERSION = 8; // bump when filtering/ranking logic changes
+const SEARCH_CACHE_VERSION = 9; // bump when filtering/ranking logic changes
 const MAX_STORED = 1000; // jobs kept per cached search, before the age filter and cap
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -81,16 +82,6 @@ function interleave(lists) {
   return out;
 }
 
-/** De-duplicate by URL and by title+company (boards repost the same job under new URLs). */
-function dedupe(jobs) {
-  const seen = new Set();
-  return jobs.filter((job) => {
-    const keys = [job.url, `${job.title}|${job.company}`.toLowerCase()];
-    if (keys.some((k) => seen.has(k))) return false;
-    keys.forEach((k) => seen.add(k));
-    return true;
-  });
-}
 
 function toPublicJob({ searchText, ...job }) {
   return job;
@@ -100,7 +91,7 @@ function toPublicJob({ searchText, ...job }) {
  * @param {{ providers: object[], cache: object, fetchJson: Function, fetchText: Function,
  *           maxResults: number, pageSize: number }} deps
  */
-function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults, pageSize, now = Date.now }) {
+function createBoardSearch({ providers, cache, history = null, fetchJson, fetchText, maxResults, pageSize, now = Date.now }) {
   const byId = new Map(providers.map((p) => [p.id, p]));
 
   async function fetchProvider(provider, keywords) {
@@ -111,10 +102,11 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
   }
 
   function rank(jobs, query, location) {
-    return jobs
-      .filter(
-        (job) => isUsLocation(job.location) && isRemoteFriendly(job) && isTechJob(job) && matchesLocation(job, location)
-      )
+    const eligible = jobs.filter((job) => isUsLocation(job.location) && isRemoteFriendly(job) && isTechJob(job));
+    // Remember every eligible posting (not just keyword matches) so reposts are spotted on later searches.
+    recordPostings(history, eligible);
+    return eligible
+      .filter((job) => matchesLocation(job, location))
       .map((job) => ({ job, score: relevance(job, query) }))
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score) // stable: the board's own order breaks ties
@@ -141,7 +133,7 @@ function createBoardSearch({ providers, cache, fetchJson, fetchText, maxResults,
     });
 
     // Not capped at maxResults yet: the age filter runs after the cache, then the cap.
-    const jobs = dedupe(interleave(lists)).slice(0, MAX_STORED).map(toPublicJob);
+    const jobs = collapseReposts(interleave(lists), history).slice(0, MAX_STORED).map(toPublicJob);
     return { jobs, sources: sourceInfo };
   }
 
@@ -216,7 +208,6 @@ module.exports = {
   matchesLocation,
   interleave,
   relevance,
-  dedupe,
   isRemoteFriendly,
   withAge,
   SORT_KEYS,

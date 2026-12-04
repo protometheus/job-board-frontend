@@ -18,8 +18,25 @@ test('excludes non-computer engineering and technician roles', () => {
     'Quality Assurance Technician',
     'Pharmacy Technician',
     'Field Service Engineer',
+    'Civil Structural Forensic Engineer', // field word a few words before the role
+    'Civil/Structural Forensic Engineering',
+    'Electrical Systems Engineer',
+    'Professional Engineer Civil', // field word after the role
+    'Underground Transmission Engineer - U.S. Remote',
+    'Engineer - Mechanical',
   ]) {
     assert.equal(tech(title), false, title);
+  }
+});
+
+test('a non-computer field word does not exclude clearly computer roles', () => {
+  for (const title of [
+    'Process Automation Software Engineer',
+    'Energy Data Engineer',
+    'Manufacturing Systems Developer',
+    'Software Engineer, Distribution Platform',
+  ]) {
+    assert.equal(tech(title), true, title);
   }
 });
 

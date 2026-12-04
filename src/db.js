@@ -86,4 +86,58 @@ function createCache(dbPath, { now = Date.now } = {}) {
   return { get, set, memoize, purgeExpired, clear, close: () => db.close() };
 }
 
-module.exports = { createCache };
+/**
+ * Persistent posting history (unlike the cache, it is NOT cleared on startup
+ * or by Refresh). Board feeds only show recent jobs, so remembering when each
+ * job (title + company) was posted is what lets us notice reposts over time.
+ *
+ * Shares the cache's database file; only `posting_history` is touched here.
+ * @param {string} dbPath file path, or ':memory:' for tests
+ */
+function createPostingHistory(dbPath, { now = Date.now, retentionDays = 180 } = {}) {
+  if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const db = new DatabaseSync(dbPath);
+  if (dbPath !== ':memory:') fs.chmodSync(dbPath, 0o600);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS posting_history (
+      job_key    TEXT    NOT NULL,
+      url        TEXT    NOT NULL,
+      posted_at  INTEGER NOT NULL,
+      first_seen INTEGER NOT NULL,
+      PRIMARY KEY (job_key, url)
+    );
+  `);
+
+  const insertStmt = db.prepare(
+    'INSERT OR IGNORE INTO posting_history (job_key, url, posted_at, first_seen) VALUES (?, ?, ?, ?)'
+  );
+  const datesStmt = db.prepare('SELECT posted_at FROM posting_history WHERE job_key = ?');
+  const purgeStmt = db.prepare('DELETE FROM posting_history WHERE posted_at < ?');
+
+  /** @param {{ key: string, url: string, postedAtMs: number }[]} postings */
+  function record(postings) {
+    const t = now();
+    db.exec('BEGIN');
+    try {
+      for (const p of postings) insertStmt.run(p.key, p.url, p.postedAtMs, t);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+
+  /** Every recorded posting time (ms) for a job key. */
+  function postedTimes(key) {
+    return datesStmt.all(key).map((row) => Number(row.posted_at));
+  }
+
+  function purgeOld() {
+    return Number(purgeStmt.run(now() - retentionDays * 24 * 60 * 60_000).changes);
+  }
+
+  return { record, postedTimes, purgeOld, close: () => db.close() };
+}
+
+module.exports = { createCache, createPostingHistory };
