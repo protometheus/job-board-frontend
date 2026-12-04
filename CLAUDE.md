@@ -51,6 +51,16 @@ These are the user's settings for this project. Change them only when the user a
 - **The review never merges.** Merging still needs the user's request.
 - **The user can review any PR on demand** with `/review-pr <number>`.
 
+## Cross-repo changes
+
+When a finished change here alters the API contract with `claude-poc-backend`, start the **`contract-sync`** agent (`.claude/agents/contract-sync.md`) **in the background**. That covers a route, method, parameter, request body, response field, status code or error shape.
+
+- Give it the source repo, the branch or PR number, and what changed.
+- It makes the matching change in `claude-poc-backend` in its own worktree, tests and reviews it under that repo's rules, and opens the PR.
+- It merges the PR once CI passes, the review has no must-fix findings, and the merge order allows it. The side that adds merges first.
+- It never merges the source PR unless the user asked for that.
+- Changes that don't touch the contract need no agent.
+
 ## Architecture rules
 
 1. **This repo is the frontend and a thin proxy.** The Express server serves `public/`, applies the security headers and the local-only guard, and forwards API calls. It holds no job data and no business rules, and it never calls a job board itself.
