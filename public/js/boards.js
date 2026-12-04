@@ -1,7 +1,9 @@
 'use strict';
 
 // Job Boards tab: searches public job board APIs (US-only, remote-friendly).
-// The server caches each search; sorting, paging and the age filter re-read it.
+// The server caches each search; sorting and the age filter re-read it. There is
+// no total cap: "Load more" asks for the next page, and the server reads more
+// from the boards only when the loaded jobs run out.
 // "Refresh" empties that cache and searches again for fresh results.
 
 (() => {
@@ -13,7 +15,8 @@
   const boardsLabel = document.getElementById('boards-label');
   const statusEl = document.getElementById('status');
   const refreshButton = document.getElementById('refresh');
-  const pager = document.querySelector('.pager');
+  const loadMoreBox = document.getElementById('load-more');
+  const loadMoreButton = loadMoreBox.querySelector('button');
 
   function ageText(job) {
     if (job.ageDays === null || job.ageDays === undefined) return '';
@@ -69,7 +72,7 @@
     return checkboxes().filter((c) => c.checked).map((c) => c.value);
   }
 
-  /** Dropdown button text: "All job boards (15)", "3 of 15 job boards", or the single board's name. */
+  /** Dropdown button text: "All job boards (5)", "3 of 5 job boards", or the single board's name. */
   function updateBoardsLabel() {
     const boxes = checkboxes();
     const selected = boxes.filter((c) => c.checked);
@@ -97,16 +100,10 @@
     }
   }
 
-  function renderPager({ page, pages, total }) {
-    pager.hidden = total === 0 || pages <= 1;
-    pager.querySelector('[data-page="prev"]').disabled = page <= 1;
-    pager.querySelector('[data-page="next"]').disabled = page >= pages;
-    pager.querySelector('.page-info').textContent = `${page} / ${pages}`;
-  }
-
   function setBusy(busy) {
     form.setAttribute('aria-busy', String(busy));
     refreshButton.disabled = busy;
+    loadMoreButton.disabled = busy;
   }
 
   async function load(page = 1) {
@@ -118,7 +115,8 @@
       maxAge: form.elements.maxAge.value,
       page: String(page),
     });
-    statusEl.textContent = 'Searching…';
+    const more = page > 1;
+    statusEl.textContent = more ? 'Loading more…' : 'Searching…';
     setBusy(true);
     try {
       const res = await fetch(`/api/boards/search?${params}`);
@@ -126,16 +124,17 @@
       if (seq !== requestSeq) return;
       if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
 
+      // A clamped page (nothing new was found) adds nothing, so nothing repeats.
+      if (!more || body.page === page) view.render(body.jobs, { append: more });
       currentPage = body.page;
-      view.render(body.jobs);
       renderBoardCounts(body.sources);
-      renderPager(body);
+      loadMoreBox.hidden = !body.hasMore;
       if (body.total === 0) {
         statusEl.textContent = `No jobs posted in the ${maxAgeLabel()}. Try a longer window, broader keywords or more boards.`;
       } else {
-        const parts = [`${body.total} jobs`];
-        if (body.pages > 1) parts.push(`page ${body.page} of ${body.pages}`);
-        statusEl.replaceChildren(document.createTextNode(parts.join(' · ')));
+        const shown = Math.min(body.page * body.pageSize, body.total);
+        const text = `Showing ${shown} of ${body.total}${body.hasMore ? '+' : ''} jobs`;
+        statusEl.replaceChildren(document.createTextNode(text));
         if (body.nearMaxCount > 0) {
           statusEl.append(
             document.createTextNode(' · '),
@@ -146,7 +145,6 @@
           );
         }
       }
-      if (page !== 1) window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (seq !== requestSeq) return;
       statusEl.textContent = `Search failed: ${err.message}`;
@@ -239,8 +237,7 @@
   form.elements.maxAge.addEventListener('change', () => load(1));
   form.elements.sort.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
-  pager.querySelector('[data-page="prev"]').addEventListener('click', () => load(currentPage - 1));
-  pager.querySelector('[data-page="next"]').addEventListener('click', () => load(currentPage + 1));
+  loadMoreButton.addEventListener('click', () => load(currentPage + 1));
 
   // Initial search on landing.
   loadBoards()

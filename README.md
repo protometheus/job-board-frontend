@@ -1,6 +1,6 @@
 # Job Board
 
-A local, personal job search web app. It searches 15 public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly tech** jobs. You get up to 250 results, 25 per page, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
+A local, personal job search web app. It searches public job boards at once (pick which ones in the **job boards dropdown**) and shows **US-eligible, remote-friendly tech** jobs. There is no limit on results: 25 show at first and **Load more jobs** adds more, each with the full description from the original board. It searches automatically when you open the page, and again on every search you enter.
 
 Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 
@@ -12,29 +12,24 @@ Both must be running.
 
 ## Job boards
 
-| Board | Source | US filtering | Cached for |
+| Board | Source (one batch =) | US filtering | Cached for |
 | ----- | ------ | ------------ | ---------- |
-| [Remotive](https://remotive.com) | JSON API (search) | Local | 12 h (Remotive asks for ≤4 requests/day) |
-| [Remote OK](https://remoteok.com) | JSON API (latest feed) | Local | 1 h |
-| [Himalayas](https://himalayas.app) | JSON API (search, `country=US`, 5 pages) | Board + local | 1 h |
-| [Jobicy](https://jobicy.com) | JSON API (search, `geo=usa`) | Board + local | 1 h |
-| [We Work Remotely](https://weworkremotely.com) | RSS feed (region field) | Local | 1 h |
-| [Working Nomads](https://www.workingnomads.com) | JSON API (latest feed) | Local | 1 h |
-| [Jobspresso](https://jobspresso.co) | RSS feed (location in feed) | Local | 1 h |
-| [HN: Who is hiring?](https://news.ycombinator.com) | Algolia HN API (latest monthly thread) | Local (parsed from each post's first line) | 6 h |
-| [Real Work From Anywhere](https://www.realworkfromanywhere.com) | RSS feed | Local (from description) | 1 h |
-| [Remote First Jobs](https://remotefirstjobs.com) | RSS feed | Local (from description) | 1 h |
-| [NoDesk](https://nodesk.co) | RSS feed | Local (from title/description) | 1 h |
-| [Remote Woman](https://remotewoman.com) | RSS feed | Local (from description) | 1 h |
-| [LaraJobs](https://larajobs.com) | RSS feed (location field) | Local | 1 h |
-| [Cryptocurrency Jobs](https://cryptocurrencyjobs.co) | RSS feed | Local (from title/description) | 1 h |
-| [Dribbble Jobs](https://dribbble.com/jobs) | RSS feed (location in title) | Local | 1 h |
+| [Remote OK](https://remoteok.com) | JSON API, latest feed (the whole feed) | Local | 1 h |
+| [Himalayas](https://himalayas.app) | JSON API, search with `country=US` (one page of 20) | Board + local | 1 h |
+| [Jobicy](https://jobicy.com) | JSON API, `geo=usa` (one tech industry: dev, engineering, data science, devops) | Board + local | 1 h |
+| [We Work Remotely](https://weworkremotely.com) | RSS (one tech category feed: full-stack, devops, front-end, back-end) | Local | 1 h |
+| [HN: Who is hiring?](https://news.ycombinator.com) | Algolia HN API, latest monthly thread (the whole thread) | Local (parsed from each post's first line) | 6 h |
 
-None need an account or API key. Every listing credits its board and links to the original posting, as their terms require. How many jobs each board contributes varies: smaller feeds (NoDesk, LaraJobs, Remote Woman) often have only a few US-eligible jobs at a time.
+None need an account or API key. Every listing credits its board and links to the original posting, as their terms require.
+
+**Which boards are included:** a board must be public, reputable and safe (an official API or feed, no scraping), with clear listings, and must regularly yield at least 10 US-eligible, remote, tech jobs with descriptions. Boards that fell below this were removed: Remotive, Working Nomads, Jobspresso, Real Work From Anywhere, Remote First Jobs, NoDesk, Remote Woman, Cryptocurrency Jobs, Dribbble Jobs, and LaraJobs (its feed is gone). The backend's CLAUDE.md has the full criteria.
+
+**Batches:** boards are never read all at once. The first search reads one batch from each board. **Load more jobs** shows the next 25; when the loaded jobs run out, the backend reads the next batch only from the boards that have more.
 
 **Filters applied to every result:**
 - **US only:** the job's location must explicitly include the US ("USA Only", "United States", "Canada, USA", "North America", a US state such as "Maine" or "Austin, TX", …). Jobs listed only as "Worldwide" or "Anywhere" are excluded. For boards with no location field, eligibility comes from an explicit phrase in the description ("Remote (US)", "US-based", "Location: …", "must reside in the United States"); jobs without one are excluded, never guessed.
 - **Remote-friendly:** Remote or Hybrid only. Jobs whose title says on-site or in-office only are dropped.
+- **Has a description:** jobs without a real description are excluded.
 - **Tech roles only:** the tab is for computer/tech jobs. Non-computer engineering and technician roles ("Director of Chemical Engineering", "HVAC Technician", manufacturing QA) are excluded, and so are non-technical roles even at tech companies (sales, account management, recruiting, customer success, marketing, clinical, legal, finance). Computer-related hardware roles (embedded, firmware, FPGA) count as tech.
 - **Relevance:**
   - Keywords match whole words, with plurals and other endings: "engineer" finds "engineering", but "java" doesn't match "javascript".
@@ -43,15 +38,15 @@ None need an account or API key. Every listing credits its board and links to th
   - In a multi-word search, at least one word must appear in the job's title.
   - Results are ranked best-first (exact phrase in the title, then all words in the title, then partial matches), and the boards are interleaved so no single board dominates.
 - **Location box:** narrows within the US (e.g. "California"). Remote jobs open to the whole US always match.
-- **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the **oldest third** of the chosen window (e.g. 20+ days with "Past month", about 5 days with "Past week") are highlighted with an amber card edge and tint and a leading **!**. Hover over the **!** (or focus the card) for details. The status line shows how many results are near the limit across all pages.
+- **Posted within** (default **1 month**; options 24 hours, 3 days, 1 week, 2 weeks, 1 month, 3 months, any time): hides older postings. Jobs with no posting date are shown only under "Any time". Jobs in the **oldest third** of the chosen window (e.g. 20+ days with "Past month", about 5 days with "Past week") are highlighted with an amber card edge and tint and a leading **!**. Hover over the **!** (or focus the card) for details. The status line shows how many loaded results are near the limit.
 - **Reposted jobs:**
   - **How it decides:** the same title at the same company is treated as one job. If it was posted again more than 2 days after an earlier posting, it counts as a repost. Appearing on several boards within a day or two is a cross-listing, not a repost.
   - **What you see:** one result per job, using the newest posting. A blue **!** marks reposted jobs. Hovering over it shows the repost count and the last repost date, e.g. "Reposted 2 times · last reposted Nov 30, 2026".
   - **Posting history:** reposts are counted against a history of every posting seen. It persists across restarts and Refresh and keeps 180 days. Boards drop old listings, so detection gets better the longer the app runs.
 
 **Caching** (SQLite, in the backend):
-- Each board response is cached per its TTL, and each full search for 15 minutes.
-- Paging, re-sorting and changing the age filter reuse the cached search and never call the boards again.
+- Each board batch is cached per its TTL, and each search's loaded jobs for 15 minutes.
+- Re-sorting and changing the age filter reuse the loaded jobs and never call the boards again. **Load more** calls them only when the loaded jobs run out.
 - The cache is **emptied every time the server starts**, and the **↻ Refresh** button empties it on demand and searches again.
 - The UI doesn't show cache details.
 
@@ -85,7 +80,7 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 | Method | Path | Description |
 | ------ | ---- | ----------- |
 | GET | `/api/boards` | The selectable job boards |
-| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, nearMaxCount, sources, cached }`. Each job includes `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
+| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ count, jobs, total, page, pageSize, hasMore, sort, maxAge, nearMaxCount, sources, cached, searchedAt }`: `total` is the jobs loaded so far, and `hasMore` says whether **Load more** can add more. Each job includes `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
 | GET | `/healthz` | Health check of the web app itself (not forwarded) |
 

@@ -4,7 +4,7 @@ Guidance for Claude (and humans) working in this repository.
 
 ## What this project is
 
-A **local-only** personal job search web app. Its **Job Boards** page (`/`) searches 15 public job boards (selectable in a dropdown checklist) and shows **only US-eligible, remote-friendly tech** jobs, up to 250 per search, 25 per page, with descriptions.
+A **local-only** personal job search web app. Its **Job Boards** page (`/`) searches public job boards (selectable in a dropdown checklist) and shows **only US-eligible, remote-friendly tech** jobs that have descriptions. There is no total cap: 25 show at first, and **Load more** asks the backend for the next page, which it reads from the boards in batches.
 
 This repo is the **web app**: the static frontend plus a small Express server that serves it and **proxies the Job Boards API** to the Go backend in the **`claude-poc-backend`** repo, which runs on `127.0.0.1:8080`.
 
