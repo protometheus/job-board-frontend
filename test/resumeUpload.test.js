@@ -69,7 +69,7 @@ test('the button opens the picker; choosing a file uploads it and relabels the b
   const statuses = [];
   let uploaded = null;
   api.attach({ button, input, onStatus: (t) => statuses.push(t), onUploaded: (r) => { uploaded = r; } });
-  assert.equal(input.attrs.accept, '.docx,.txt,.md');
+  assert.equal(input.attrs.accept, '.pdf,.docx,.txt,.md');
 
   listeners['button:click']();
   assert.equal(input.clicks, 1);
