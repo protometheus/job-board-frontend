@@ -4,6 +4,12 @@ A local, personal job search web app. It searches 15 public job boards at once (
 
 Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 
+**Two parts:**
+- **This repo (`claude-poc`):** the web app. Express serves the page and forwards its API calls to the backend.
+- **[`claude-poc-backend`](https://github.com/protometheus/claude-poc-backend):** the Go service that does the job search (boards, filters, ranking, caching, reposts) on `127.0.0.1:8080`.
+
+Both must be running.
+
 ## Job boards
 
 | Board | Source | US filtering | Cached for |
@@ -43,7 +49,7 @@ None need an account or API key. Every listing credits its board and links to th
   - **What you see:** one result per job, using the newest posting. A blue **!** marks reposted jobs. Hovering over it shows the repost count and the last repost date, e.g. "Reposted 2 times · last reposted Nov 30, 2026".
   - **Posting history:** reposts are counted against a history of every posting seen. It persists across restarts and Refresh and keeps 180 days. Boards drop old listings, so detection gets better the longer the app runs.
 
-**Caching (SQLite, `data/cache.db`):**
+**Caching** (SQLite, in the backend):
 - Each board response is cached per its TTL, and each full search for 15 minutes.
 - Paging, re-sorting and changing the age filter reuse the cached search and never call the boards again.
 - The cache is **emptied every time the server starts**, and the **↻ Refresh** button empties it on demand and searches again.
@@ -52,25 +58,36 @@ None need an account or API key. Every listing credits its board and links to th
 ## Requirements
 
 - Node.js **24** only. The version is pinned in `.nvmrc`, so run `nvm install && nvm use` in the project folder. `npm install` refuses other versions (`engine-strict`), and the app exits at startup on any other major version.
+- The Go backend, `claude-poc-backend` (needs Go; see its README).
 
 ## Setup and run
 
+Start the backend first, then the web app, in two terminals:
+
 ```bash
+# Terminal 1: the Job Boards API (claude-poc-backend)
+cd ../claude-poc-backend && go run ./cmd/jobboard     # → http://127.0.0.1:8080
+
+# Terminal 2: the web app (this repo)
 npm install
-cp .env.example .env   # optional: port and result limits
+cp .env.example .env   # optional: port and BACKEND_URL
 npm start              # → http://127.0.0.1:3000
 ```
 
+If the backend isn't running, searches show "The job search service is unavailable".
+
 ## API
+
+The web app forwards these routes to the backend and nothing else; any other `/api` path returns 404. See the backend README for the full contract.
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
 | GET | `/api/boards` | The selectable job boards |
-| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, sources, cached }`. Each job includes `ageDays` and `nearMaxAge` |
+| GET | `/api/boards/search` | Job board search. Query: `q`, `location`, `sources` (comma-separated board ids), `sort` (`relevance`/`newest`/`title`/`company`), `page`, `maxAge` (`1`/`3`/`7`/`14`/`30`/`90` days or `any`; default `30`). Returns `{ jobs, total, page, pages, pageSize, maxAge, nearMaxCount, sources, cached }`. Each job includes `ageDays`, `nearMaxAge`, `repostCount` and `lastRepostedAt` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |
-| GET | `/healthz` | Health check |
+| GET | `/healthz` | Health check of the web app itself (not forwarded) |
 
-Requests must use `127.0.0.1` or `localhost` as the host. POST requests must come from the app's own page.
+Requests must use `127.0.0.1` or `localhost` as the host, and POST requests must come from the app's own page. The web app checks this before forwarding, and the backend checks it again.
 
 ## Tests
 
@@ -78,7 +95,7 @@ Requests must use `127.0.0.1` or `localhost` as the host. POST requests must com
 npm test
 ```
 
-The tests use fixtures, fakes and in-memory SQLite. They make no network calls.
+The tests run the app against a fake backend on `127.0.0.1` and make no other network calls. The job search logic is tested in `claude-poc-backend`.
 
 **CI:** `.github/workflows/tests.yml` runs the tests on Node 24 (read from `.nvmrc`):
 - on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
@@ -88,6 +105,7 @@ Results appear as a summary on the Actions run page. On PRs they're also posted 
 
 ## Troubleshooting
 
-- **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search.
+- **"The job search service is unavailable"**: the backend isn't running, or `BACKEND_URL` points to the wrong port. Start `claude-poc-backend` (`go run ./cmd/jobboard`).
+- **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search. LaraJobs' feed currently returns 404.
 
 See [CLAUDE.md](./CLAUDE.md) for architecture and security rules.

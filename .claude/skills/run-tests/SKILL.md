@@ -68,16 +68,22 @@ List any changed or new files under `src/` or `public/js/` with no matching test
 
 ## 5. Live smoke test (only with `--live`)
 
-Only when `--live` is given. This contacts the public job boards, so keep it to the checks below.
+Only when `--live` is given. This goes through the proxy to the Go backend, which contacts the public job boards, so keep it to the checks below.
 
-1. Check the server is running: `curl -sf http://127.0.0.1:3000/healthz`. If it isn't, ask the user before starting it (`nvm use && npm start` in the background).
-2. `GET /api/boards`: note how many boards there are.
-3. Run one search across all boards: `GET /api/boards/search?q=software%20engineer&sources=<all ids>`. Then check every returned job against the policies:
-   - `isUsLocation(job.location)` from `src/boards/usOnly.js` is true,
-   - `workplaceType` is Remote or Hybrid,
-   - `isTechJob(job)` from `src/boards/techRoles.js` is true,
-   - each URL is `https:`.
-4. Report the job count, each board's count or error, and any job that breaks a policy, with its title.
+1. Check both services are running:
+   - `curl -sf http://127.0.0.1:3000/healthz` (this app),
+   - `curl -sf http://127.0.0.1:8080/healthz` (`claude-poc-backend`).
+
+   If either isn't running, ask the user before starting it: `nvm use && npm start` here, and `go run ./cmd/jobboard` in the backend repo, both in the background.
+2. Through the proxy (port 3000), call `GET /api/boards`: note how many boards there are (expect 15).
+3. Run one search across all boards: `GET /api/boards/search?q=software%20engineer&sources=<all ids>`. Check that:
+   - every job's URL is `https:`,
+   - every `workplaceType` is Remote or Hybrid,
+   - the response has the fields the frontend uses (`jobs`, `total`, `pages`, `nearMaxCount`, `sources`).
+
+   The US and tech policies are the backend's; its own tests and `--live` check cover them.
+4. Check the guard: `POST /api/cache/clear` with a foreign `Origin` gets 403 and never reaches the backend.
+5. Report the job count, each board's count or error, and any job that breaks a check, with its title.
 
 
 ## 6. Report

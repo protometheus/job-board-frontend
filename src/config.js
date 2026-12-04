@@ -16,6 +16,20 @@ function toInt(value, fallback, { min, max }) {
   return Math.min(Math.max(n, min), max);
 }
 
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/**
+ * The Go backend must be on this machine: the app is local-only, and the
+ * proxy must never be pointed at a remote host.
+ */
+function loopbackUrl(value, fallback) {
+  const url = new URL(value || fallback);
+  if (!['http:', 'https:'].includes(url.protocol) || !LOOPBACK_HOSTS.has(url.hostname)) {
+    throw new Error(`BACKEND_URL must be an http(s) URL on 127.0.0.1 or localhost (got ${url.origin})`);
+  }
+  return url.origin;
+}
+
 /**
  * Central, validated configuration. Every other module reads settings from
  * here instead of touching process.env directly.
@@ -24,12 +38,8 @@ const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
   port: toInt(process.env.PORT, 3000, { min: 1, max: 65535 }),
-  cacheDbFile: path.join(ROOT_DIR, 'data', 'cache.db'),
-  boards: Object.freeze({
-    // Max jobs per job-board search (all pages together) and jobs per page.
-    maxResults: toInt(process.env.BOARDS_MAX_RESULTS, 250, { min: 1, max: 250 }),
-    pageSize: toInt(process.env.BOARDS_PAGE_SIZE, 25, { min: 5, max: 100 }),
-  }),
+  // The Job Boards API (claude-poc-backend, Go).
+  backendUrl: loopbackUrl(process.env.BACKEND_URL, 'http://127.0.0.1:8080'),
 });
 
-module.exports = { config };
+module.exports = { config, loopbackUrl };
