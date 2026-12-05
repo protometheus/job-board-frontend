@@ -40,13 +40,15 @@ window.JobStatusLine = (() => {
       statusEl.textContent = `Showing ${shown} of ${body.total}${body.hasMore ? '+' : ''} jobs${hidden}`;
     }
 
+    /** Saved / Applied / Hidden come from this browser, so search filters don't narrow them: say so. */
     function tracked(label, count) {
-      statusEl.textContent = count
+      const text = count
         ? `${count} ${label} job${count === 1 ? '' : 's'}, newest first. Postings may have closed since.`
         : `No ${label} jobs yet. Open a job and use its buttons (or press s, a or h) to track it.`;
+      statusEl.textContent = filters.count() ? `${text} Filters apply to search results, not to ${label} jobs.` : text;
     }
 
-    return { results, tracked, text: (t) => { statusEl.textContent = t; } };
+    return { results, tracked };
   }
 
   return { create };

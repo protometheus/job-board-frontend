@@ -187,6 +187,7 @@
   for (const select of [maxAgeSelect, sortSelect, viewSelect]) select.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
+  window.JobDropdowns.attach();
   window.JobKeyboard.attach({ view, search: form.elements.q, onTrack: (job, state) => tracking.toggle(job, state, onTracked) });
   window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
   // Uploading a resume re-scores the results: reload them with match rings.
