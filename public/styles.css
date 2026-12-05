@@ -272,6 +272,9 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .job-card.has-warning .job-title, .job-title.has-icons { display: flex; align-items: center; }
 .job-card.has-warning .job-submeta { color: var(--warn-text); }
 
+/* The hidden attribute must win over component display rules (e.g. .warn-note's flex). */
+[hidden] { display: none !important; }
+
 .warn-note {
   display: flex;
   align-items: flex-start;
