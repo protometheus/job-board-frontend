@@ -89,3 +89,10 @@ test('the Resume page has the ATS cards and loads the module before resume.js', 
   assert.match(html, /Keywords identified/);
   assert.ok(html.indexOf('/js/atsReport.js') < html.indexOf('/js/resume.js'));
 });
+
+test('the hidden attribute wins over display rules, so the stale note can be hidden', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/styles.css'), 'utf8');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+  const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
+  assert.match(html, /id="resume-stale" class="warn-note" hidden/);
+});
