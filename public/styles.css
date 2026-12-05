@@ -245,6 +245,20 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .resume-profile .actions { margin-top: 16px; }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: 13px; }
+.chip-missing { background: var(--bg); color: var(--muted); border: 1px dashed var(--border); }
+.ats-score { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
+.ats-score .match-icon svg { width: 40px; height: 40px; }
+.ats-score-value { font-size: 24px; font-weight: 700; }
+.ats-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ats-check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); }
+.ats-check p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.ats-badge { flex: none; min-width: 64px; text-align: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
+.ats-pass .ats-badge { background: var(--match-strong); }
+.ats-warn .ats-badge { background: var(--match-fair); color: #1c1e21; }
+.ats-fail .ats-badge { background: var(--match-low); }
+.ats-fail { border-color: var(--match-low); }
+.ats-missing { color: var(--match-low); }
+.ats-text { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 13px; line-height: 1.45; }
 .legend h2 { font-size: 16px; }
 .legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .legend-list li { display: flex; align-items: center; }
