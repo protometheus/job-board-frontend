@@ -116,6 +116,8 @@ The tests run the app against a fake backend on `127.0.0.1` and make no other ne
 
 Results appear as a summary on the Actions run page. On PRs they're also posted as a single comment, which later runs update in place.
 
+**Claude review:** `.github/workflows/claude-review.yml` reviews every new PR with the `review-pr` skill: a summary comment plus inline highlights of the key parts. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repo secret.
+
 ## Troubleshooting
 
 - **"The job search service is unavailable"**: the backend isn't running, or `BACKEND_URL` points to the wrong port. Start `claude-poc-backend` (`go run ./cmd/jobboard`).
