@@ -138,6 +138,29 @@ test('/api/resume/target: PUT is forwarded with its JSON body, guarded, and keep
     assert.equal((await fetch(`${base}/api/resume/target`)).status, 404, 'GET is not allowlisted');
   }));
 
+test('skill corrections: GET /api/skills and PUT /api/resume/skills are forwarded; the PUT is guarded', () =>
+  withServer(async (base, backend) => {
+    const json = { 'Content-Type': 'application/json', Origin: base };
+    const body = JSON.stringify({ add: ['Kubernetes'], remove: ['Java'] });
+    assert.equal((await fetch(`${base}/api/resume/skills`, { method: 'PUT', headers: { ...json, Origin: 'https://evil.example' }, body })).status, 403);
+    assert.equal(backend.requests.length, 0);
+    assert.equal((await fetch(`${base}/api/skills`)).status, 200);
+    assert.equal((await fetch(`${base}/api/resume/skills`, { method: 'PUT', headers: json, body })).status, 200);
+    assert.deepEqual(backend.requests.map((r) => [r.method, r.url]), [['GET', '/api/skills'], ['PUT', '/api/resume/skills']]);
+    assert.deepEqual(JSON.parse(backend.requests[1].body), { add: ['Kubernetes'], remove: ['Java'] });
+    assert.equal((await fetch(`${base}/api/resume/skills`)).status, 404, 'GET is not allowlisted');
+  }));
+
+test('search filters pass through to the backend in the query string', () =>
+  withServer(async (base, backend) => {
+    const res = await fetch(`${base}/api/boards/search?sources=remotive&remote=full&salary=listed&level=senior,staff&exclude=Acme%2CGlobex`);
+    assert.equal(res.status, 200);
+    const forwarded = new URL(backend.requests[0].url, 'http://x').searchParams;
+    assert.equal(forwarded.get('remote'), 'full');
+    assert.equal(forwarded.get('level'), 'senior,staff');
+    assert.equal(forwarded.get('exclude'), 'Acme,Globex');
+  }));
+
 test('a resume upload may be up to 14 MB (a 10 MB file); every other route keeps the 10 kB limit', () =>
   withServer(async (base, backend) => {
     const json = { 'Content-Type': 'application/json', Origin: base };
@@ -243,8 +266,8 @@ test('the job detail shows an Apply button next to the required "View on" link',
   assert.deepEqual(unsafe.map((a) => a.text), ['View on Remotive']);
 });
 
-test('boards.js wires applyUrl through isHttpsUrl', async () => {
-  const src = fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8');
+test('jobCards.js wires applyUrl through isHttpsUrl', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '../public/js/jobCards.js'), 'utf8');
   assert.match(src, /isHttpsUrl\(job\.applyUrl\)/);
 });
 

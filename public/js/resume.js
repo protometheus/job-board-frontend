@@ -5,7 +5,7 @@
 // and its ATS report (js/atsReport.js), delete it.
 
 (() => {
-  const { el, formatDate, matchIcon } = window.JobUI;
+  const { el, formatDate } = window.JobUI;
   const resumeUpload = window.JobResumeUpload;
   const ats = window.JobATS;
 
@@ -19,6 +19,12 @@
   const targetCard = document.getElementById('target-card');
   const targetInput = document.getElementById('target-role');
   const targetButton = document.getElementById('target-update');
+  const nav = document.getElementById('report-nav');
+  const setStatus = (text) => { statusEl.textContent = text; };
+  const editor = window.JobSkillEditor.create({
+    form: document.getElementById('skill-add'), datalist: document.getElementById('skill-catalog'),
+    onSaved: (r) => render(r), onStatus: setStatus,
+  });
   const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
 
   async function responseError(res) {
@@ -33,6 +39,7 @@
 
   function render(r) {
     resumeUpload.setLabel(uploadButton, Boolean(r));
+    window.JobResumeNav.render(nav, r);
     // The target can change without a re-upload once a resume is saved.
     targetButton.hidden = !r;
     if (r && r.target && !targetInput.value) targetInput.value = r.target.title;
@@ -60,11 +67,10 @@
     for (const category of r.categories) {
       const skills = r.skills.filter((s) => s.category === category);
       if (!skills.length) continue;
-      const chips = skills.map((s) =>
-        el('li', { class: 'chip', title: `Mentioned ${s.mentions} time${s.mentions === 1 ? '' : 's'}`, text: s.name })
-      );
+      const chips = skills.map(editor.chip);
       skillsEl.append(el('h3', { text: category }), el('ul', { class: 'chips' }, chips));
     }
+    editor.setSkills(r.skills);
     profileEl.hidden = false;
   }
 
@@ -75,19 +81,6 @@
     if (!report) return;
     ats.renderReport(document.getElementById('ats-report'), report);
     ats.renderView(document.getElementById('ats-view'), report, r.parsedText);
-  }
-
-  function renderLegend() {
-    const bands = [
-      [90, 'Strong match (80–100)'],
-      [70, 'Good match (60–79)'],
-      [50, 'Fair match (40–59)'],
-      [20, 'Low match (0–39)'],
-      [null, 'Not enough skills listed in the job to score'],
-    ];
-    document.getElementById('match-legend').replaceChildren(
-      ...bands.map(([score, label]) => el('li', {}, [matchIcon(score, label), document.createTextNode(label)]))
-    );
   }
 
   async function load() {
@@ -141,6 +134,7 @@
   resumeUpload.attach({
     button: uploadButton,
     input: document.getElementById('resume-upload-file'),
+    dropZone: document.getElementById('drop-zone'),
     targetInput: document.getElementById('target-role'),
     onStatus: (text) => {
       statusEl.textContent = text;
@@ -155,9 +149,15 @@
   targetInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !targetButton.hidden) retarget();
   });
-  renderLegend();
-  load().catch((err) => {
-    statusEl.textContent =
-      err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load your resume: ${err.message}`;
-  });
+  window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
+  load()
+    .then(() => {
+      // Cards are hidden until the resume loads, so a link like /resume#target-card scrolls only now.
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (target && !target.hidden) target.scrollIntoView({ block: 'start' });
+    })
+    .catch((err) => {
+      statusEl.textContent =
+        err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load your resume: ${err.message}`;
+    });
 })();

@@ -125,11 +125,22 @@ window.JobResultsView = (() => {
       if (redrawDetail && openKey === keyOf(job)) renderDetail(job);
     }
 
+    /** Placeholder cards while a new search loads, so the list doesn't jump. */
+    function showLoading(count = 5) {
+      list.replaceChildren(...Array.from({ length: count }, () =>
+        el('li', { class: 'skeleton', 'aria-hidden': 'true' }, [el('div', { class: 'skeleton-line wide' }), el('div', { class: 'skeleton-line' })])
+      ));
+      cards.clear();
+      jobsShown = [];
+      openKey = null;
+      detail.hidden = true;
+    }
+
     /** The jobs in list order, for keyboard navigation. */
     const jobs = () => jobsShown;
     const openJob = () => jobsShown.find((j) => keyOf(j) === openKey) || null;
 
-    return { render, refresh, open, jobs, openJob, cardOf: (job) => cards.get(keyOf(job)) };
+    return { render, refresh, open, jobs, openJob, showLoading, cardOf: (job) => cards.get(keyOf(job)) };
   }
 
   return { create, keyOf };

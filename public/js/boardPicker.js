@@ -13,10 +13,11 @@ window.JobBoardPicker = (() => {
   }
 
   /**
-   * @param {{ dropdown: HTMLDetailsElement, box: HTMLElement, label: HTMLElement, onChange: () => void }} opts
+   * @param {{ dropdown: HTMLDetailsElement, box: HTMLElement, label: HTMLElement, onChange: () => void, onRetry?: () => void }} opts
    *   onChange runs shortly after the last checkbox change, so ticking several boards runs one search.
+   *   onRetry runs from an unavailable board's "Retry" (a refresh: boards are cached together).
    */
-  function create({ dropdown, box, label, onChange }) {
+  function create({ dropdown, box, label, onChange, onRetry = () => {} }) {
     const checkboxes = () => [...box.querySelectorAll('input[type="checkbox"]')];
     const all = () => checkboxes().map((c) => c.value);
     const selected = () => checkboxes().filter((c) => c.checked).map((c) => c.value);
@@ -55,6 +56,14 @@ window.JobBoardPicker = (() => {
         const s = byId.get(badge.dataset.board);
         badge.classList.toggle('error', Boolean(s && s.error));
         badge.textContent = !s ? '' : s.error ? 'unavailable' : String(s.count);
+        if (s && s.error) {
+          const retry = el('button', { type: 'button', class: 'link-button retry', text: 'Retry', title: 'Refresh every board, retrying this one' });
+          retry.addEventListener('click', (event) => {
+            event.preventDefault(); // don't toggle the board's checkbox
+            onRetry();
+          });
+          badge.append(' ', retry);
+        }
       }
     }
 
