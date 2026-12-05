@@ -101,7 +101,7 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 | GET | `/api/resume` | The saved resume interpretation (skills by category, roles, experience, and the `ats` report), or 404 when none. `parsedText` is `null` and contact values are empty here |
 | PUT | `/api/resume` | Upload a resume: JSON `{ filename, contentBase64, targetRole? }` (`targetRole`: optional job title, at most 100 characters; the response then has a `target` fit report), at most 10 MB (the only route allowed a body over 10 kB: 14 MB). Same-origin only. Returns the interpretation, plus the one-time `parsedText` and contact values (never stored) |
 | PUT | `/api/resume/target` | Change the target job without re-uploading: JSON `{ targetRole }` (`""` clears it; 10 kB limit). Same-origin only. Returns the interpretation with the new `target`, or 404 without a resume |
-| PUT | `/api/resume/skills` | Correct the saved skills: JSON `{ add?, remove? }` with catalog names. Same-origin only. Returns the interpretation (target fit rescored) |
+| PUT | `/api/resume/skills` | Correct the saved skills: JSON `{ add?, remove? }` with catalog names. Same-origin only. Re-runs the ATS report's skill keywords check and score, and the target fit. Returns the interpretation |
 | GET | `/api/skills` | The skill catalog, for the Resume tab's **Add skill** suggestions |
 | DELETE | `/api/resume` | Delete the saved interpretation. JSON body `{}`. Same-origin only. Returns `{ deleted }` |
 | POST | `/api/cache/clear` | Empty the job board cache (the Refresh button). JSON body `{}`. Same-origin requests only. Returns `{ cleared }` |

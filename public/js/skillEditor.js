@@ -106,7 +106,7 @@ window.JobSkillEditor = (() => {
     });
 
     loadCatalog();
-    return { chip, setSkills };
+    return { chip, setSkills, clearStatus: () => say('') };
   }
 
   return { create, suggestions, doneText };
