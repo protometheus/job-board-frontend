@@ -99,7 +99,16 @@
       }));
     } else {
       children.push(el('p', { class: 'muted', text: 'This is the plain text an ATS extracts, in the order it reads it. Anything missing here is invisible to it.' }));
-      children.push(el('pre', { class: 'ats-text', tabindex: '0', text: parsedText }));
+      const copy = el('button', { type: 'button', class: 'secondary copy-button', text: 'Copy text' });
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(parsedText);
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = 'Copy failed: select the text instead';
+        }
+      });
+      children.push(copy, el('pre', { class: 'ats-text', tabindex: '0', text: parsedText }));
     }
     container.replaceChildren(...children);
   }

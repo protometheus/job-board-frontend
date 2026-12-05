@@ -69,7 +69,11 @@ a { color: var(--accent); }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: inline-flex; align-items: center; text-decoration: none; }
-.brand img { display: block; height: 28px; width: auto; }
+/* OWEISIA logo, inline SVG styled here (the CSP allows no inline styles). The O is a match ring. */
+.logo { display: block; height: 28px; width: auto; }
+.logo-ring { fill: none; stroke: var(--accent); stroke-width: 3.4; }
+.logo-fill { fill: none; stroke: var(--match-strong); stroke-width: 3.4; stroke-linecap: round; }
+.logo-glyph { fill: none; stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .tabs { display: flex; gap: 4px; align-self: stretch; }
 .tabs a {
   display: flex;
@@ -411,3 +415,55 @@ mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0
 mark.skill-have { background: color-mix(in srgb, var(--match-strong) 22%, transparent); }
 mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transparent); }
 .highlight-key { font-size: 12px; margin: 0 0 8px; }
+
+/* More filters menu and the chips for filters that are on. */
+.filters-menu { min-width: 260px; }
+.filters-menu fieldset { border: none; margin: 0 0 10px; padding: 0; }
+.filters-menu legend, .filters-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; padding: 0; }
+.filters-menu input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; margin: 4px 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.active-filters { margin: -6px 0 12px; align-items: center; }
+.chip-filter, .chip:has(.chip-remove) { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; }
+.chip-remove { background: none; border: none; padding: 0 4px; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; border-radius: 50%; }
+.chip-remove:hover, .chip-remove:focus-visible { background: color-mix(in srgb, currentColor 15%, transparent); filter: none; }
+.check .retry { font-size: 12px; }
+
+/* Placeholder cards while a search loads. */
+.skeleton { list-style: none; padding: 14px 16px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.skeleton-line { height: 10px; width: 45%; margin: 6px 0; border-radius: 4px; background: var(--border); animation: pulse 1.2s ease-in-out infinite; }
+.skeleton-line.wide { width: 70%; height: 14px; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
+
+/* Match legend, most-wanted missing skills and keyboard hint on the Job Boards tab. */
+.match-key { margin: -4px 0 12px; font-size: 13px; }
+.match-key summary { cursor: pointer; color: var(--accent); width: max-content; }
+.match-key .legend-list { margin-top: 8px; }
+.skill-gaps { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; margin-bottom: 14px; }
+.skill-gaps h2 { font-size: 14px; margin: 2px 0 8px; }
+.skill-gaps p { font-size: 13px; margin: 8px 0 0; }
+.shortcuts { font-size: 12px; margin-top: 18px; }
+kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+
+/* Resume tab: drop zone, section nav, skill editing, copy. */
+.drop-zone { padding: 16px; border: 2px dashed var(--border); border-radius: var(--radius); }
+.drop-zone.drag-over { border-color: var(--accent); background: var(--info-bg); }
+.report-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; margin-bottom: 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.report-nav ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; flex: 1; }
+.report-nav a { font-size: 14px; font-weight: 500; text-decoration: none; }
+.nav-score { font-weight: 700; }
+.print-button, .copy-button { font-size: 13px; padding: 5px 10px; }
+.copy-button { margin-bottom: 8px; }
+.resume-profile { scroll-margin-top: 56px; }
+.skill-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 16px; }
+.skill-add label { font-weight: 600; font-size: 14px; }
+.skill-add input { flex: 0 1 220px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.skill-add button { font-size: 13px; padding: 6px 12px; }
+.skill-add .muted { flex-basis: 100%; font-size: 13px; }
+
+@media print {
+  .site-header .tabs, .site-footer, .target-role, .drop-zone, .report-nav, .skill-add, .chip-remove,
+  .actions, .copy-button, #resume-status, .legend { display: none !important; }
+  body { background: #fff; color: #000; }
+  .resume-profile { break-inside: avoid; border-color: #bbb; }
+  .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }
+}

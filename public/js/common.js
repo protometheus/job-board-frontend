@@ -74,5 +74,17 @@ window.JobUI = (() => {
     return el('span', { class: `match-icon match-${matchBand(score)}`, role: 'img', 'aria-label': tip, 'data-tip': tip }, [ring]);
   }
 
-  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon };
+  /** Fills a list with one ring per match band and what it means (Resume and Job Boards tabs). */
+  function renderMatchLegend(list) {
+    const bands = [
+      [90, 'Strong match (80–100)'],
+      [70, 'Good match (60–79)'],
+      [50, 'Fair match (40–59)'],
+      [20, 'Low match (0–39)'],
+      [null, 'Not enough skills listed in the job to score'],
+    ];
+    list.replaceChildren(...bands.map(([score, text]) => el('li', {}, [matchIcon(score, text), document.createTextNode(text)])));
+  }
+
+  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon, renderMatchLegend };
 })();

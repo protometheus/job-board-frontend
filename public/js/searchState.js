@@ -4,8 +4,11 @@
 // and it can be bookmarked. Defaults are left out to keep the URL short.
 
 window.JobSearchState = (() => {
-  const DEFAULTS = { q: 'software engineer', location: '', maxAge: '30', sort: 'relevance', view: 'all' };
-  const LIMITS = { q: 100, location: 100 };
+  const DEFAULTS = {
+    q: 'software engineer', location: '', maxAge: '30', sort: 'relevance', view: 'all',
+    remote: 'any', salary: 'any', level: '', exclude: '',
+  };
+  const LIMITS = { q: 100, location: 100, level: 40, exclude: 1700 };
 
   /** Search string ("?q=go") for a state; sources are left out when every board is selected. */
   function toSearch(state, allSources) {

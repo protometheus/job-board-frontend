@@ -43,6 +43,12 @@ window.JobTrackingUI = (() => {
       });
     }
 
+    /** Turns a state on, or off when the job already has it (keyboard s / a / h). */
+    function toggle(job, state, onChange) {
+      tracker.set(job, tracker.stateOf(job) === state ? null : state);
+      onChange(job);
+    }
+
     /** "Saved (3)" etc. on the Show menu's options. */
     function updateViewOptions(select) {
       const counts = tracker.counts();
@@ -52,7 +58,7 @@ window.JobTrackingUI = (() => {
       }
     }
 
-    return { badgesOf, cardClassOf, actionsOf, updateViewOptions };
+    return { badgesOf, cardClassOf, actionsOf, toggle, updateViewOptions };
   }
 
   return { create, VIEW_LABELS };

@@ -8,7 +8,9 @@
 window.JobTracker = (() => {
   const KEY = 'jobTracker.v1';
   const STATES = ['saved', 'applied', 'hidden'];
-  const MAX_TRACKED = 500;
+  const MAX_TRACKED = 300;
+  // Descriptions are cut to this length so 300 tracked jobs stay well inside localStorage's ~5 MB.
+  const MAX_DESCRIPTION = 6000;
   const MAX_KEYS = 3000;
   // Kept with a tracked job so the Saved view can show it without a search. Match scores go stale, so they're left out.
   const FIELDS = ['id', 'source', 'sourceName', 'title', 'company', 'location', 'workplaceType', 'postedAt', 'salary', 'url', 'applyUrl', 'description'];
@@ -54,6 +56,7 @@ window.JobTracker = (() => {
       delete data.jobs[key];
       if (STATES.includes(state)) {
         const snapshot = Object.fromEntries(FIELDS.filter((f) => job[f] != null).map((f) => [f, job[f]]));
+        if (typeof snapshot.description === 'string') snapshot.description = snapshot.description.slice(0, MAX_DESCRIPTION);
         data.jobs[key] = { state, at: Date.now(), job: snapshot };
         const keys = Object.keys(data.jobs).sort((a, b) => data.jobs[a].at - data.jobs[b].at);
         for (const old of keys.slice(0, Math.max(0, keys.length - MAX_TRACKED))) delete data.jobs[old];

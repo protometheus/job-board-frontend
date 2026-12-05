@@ -1,16 +1,16 @@
 'use strict';
 
 // Job Boards tab: searches public job board APIs (US-only, remote-friendly).
-// The server caches each search; sorting and the age filter re-read it. There is
-// no total cap: "Load more" asks for the next page, and the server reads more
+// The server caches each search; sorting and filters re-read it. There is no
+// total cap: "Load more" asks for the next page, and the server reads more
 // from the boards only when the loaded jobs run out.
 // "Refresh" empties that cache and searches again for fresh results.
 // The search lives in the URL (js/searchState.js); Saved / Applied / Hidden
-// jobs live on this browser (js/tracker.js).
+// jobs live on this browser (js/tracker.js); cards are set up in js/jobCards.js.
 
 (() => {
-  const { el, isHttpsUrl, formatDate } = window.JobUI;
-  const { matchOf, detailRows: matchRows, load: loadResume } = window.JobMatch;
+  const { el } = window.JobUI;
+  const { load: loadResume } = window.JobMatch;
   const resumeUpload = window.JobResumeUpload;
   const searchState = window.JobSearchState;
   const tracker = window.JobTracker.default();
@@ -23,24 +23,22 @@
   const loadMoreButton = loadMoreBox.querySelector('button');
   const resumeButton = document.getElementById('resume-upload');
   const resumeStatus = document.getElementById('resume-upload-status');
+  const gapsPanel = document.getElementById('skill-gaps');
+  const matchKey = document.getElementById('match-key');
   const { maxAge: maxAgeSelect, sort: sortSelect, view: viewSelect } = form.elements;
+  let hasResume = false;
 
-  function ageText(job) {
-    if (job.ageDays === null || job.ageDays === undefined) return '';
-    if (job.ageDays < 1) return 'today';
-    // Round so 4.7 days reads "5d ago": it should look as close to the limit as it is.
-    return `${Math.round(job.ageDays)}d ago`;
-  }
-
-  function maxAgeLabel() {
-    return maxAgeSelect.options[maxAgeSelect.selectedIndex].text.replace(/^Past /, '').toLowerCase();
-  }
+  const maxAgeLabel = () => maxAgeSelect.options[maxAgeSelect.selectedIndex].text.replace(/^Past /, '').toLowerCase();
 
   const picker = window.JobBoardPicker.create({
     dropdown: document.getElementById('boards-dropdown'),
     box: document.getElementById('sources'),
     label: document.getElementById('boards-label'),
     onChange: () => startSearch(),
+    onRetry: () => refresh(),
+  });
+  const filters = window.JobFilters.create({
+    form, label: document.getElementById('filters-label'), chips: document.getElementById('active-filters'), onChange: () => load(1),
   });
 
   /** After Save / Applied / Hide: redraw the card and the open detail, and the Show menu's counts. */
@@ -49,48 +47,20 @@
     tracking.updateViewOptions(viewSelect);
   }
 
-  const view = window.JobResultsView.create({
-    list: document.getElementById('job-list'),
-    detail: document.getElementById('job-detail'),
-    metaOf: (job) => [job.company, job.location].filter(Boolean).join(' · '),
-    // Everything is remote-friendly, so only call out Hybrid.
-    subMetaOf: (job) =>
-      [job.workplaceType === 'Hybrid' ? 'Hybrid' : '', job.salary, ageText(job), job.sourceName].filter(Boolean).join(' · '),
-    warningOf: (job) =>
-      job.nearMaxAge
-        ? `Posted ${ageText(job)}, near your "${maxAgeLabel()}" limit. It may already be filled or closed.`
-        : null,
-    // Blue "!" for jobs posted on more than one occasion (reposts are counted server-side).
-    noticeOf: (job) => {
-      if (!(job.repostCount > 0)) return null;
-      const last = new Date(job.lastRepostedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      return `Reposted ${job.repostCount} time${job.repostCount === 1 ? '' : 's'} · last reposted ${last}`;
-    },
-    detailRows: (job) => [
-      ['Company', job.company],
-      ['Location', job.location],
-      ['Workplace', job.workplaceType],
-      ['Salary', job.salary],
-      ['Posted', formatDate(job.postedAt)],
-      ['Source', job.sourceName],
-      ...matchRows(job),
-    ],
-    // Tracked jobs are stored without a match score; show no ring rather than "not enough skills".
-    matchOf: (job) => ('match' in job ? matchOf(job) : null),
-    badgesOf: tracking.badgesOf,
-    cardClassOf: tracking.cardClassOf,
-    actionsOf: (job) => tracking.actionsOf(job, onTracked),
-    descriptionOf: (job) => window.JobHighlight.render(job.description, job.match),
-    onOpen: (job) => tracker.markOpened(job),
-    // Boards require a direct link back to the original posting, crediting them by name.
-    applyOf: (job) => (isHttpsUrl(job.applyUrl) ? { href: job.applyUrl, label: 'Apply' } : null),
-    linkOf: (job) => (isHttpsUrl(job.url) ? { href: job.url, label: `View on ${job.sourceName}` } : null),
+  const status = window.JobStatusLine.create({
+    statusEl, maxAgeSelect, filters, picker, maxAgeLabel, rerun: () => startSearch(),
+  });
+
+  const view = window.JobCards.create({
+    list: document.getElementById('job-list'), detail: document.getElementById('job-detail'), tracker, tracking,
+    maxAgeLabel, hasResume: () => hasResume, onTracked, onStatus: (text) => { statusEl.textContent = text; },
   });
 
   // The query is fixed when "Search" is pressed; filter, sort and page changes reuse it.
   let activeQuery = null;
   let currentPage = 1;
   let requestSeq = 0;
+  let hiddenCount = 0;
 
   function setBusy(busy) {
     form.setAttribute('aria-busy', String(busy));
@@ -102,28 +72,22 @@
   function syncUrl() {
     const state = {
       q: form.elements.q.value.trim(), location: form.elements.location.value.trim(),
-      maxAge: maxAgeSelect.value, sort: sortSelect.value, view: viewSelect.value, sources: picker.selected(),
+      maxAge: maxAgeSelect.value, sort: sortSelect.value, view: viewSelect.value, sources: picker.selected(), ...filters.state(),
     };
     history.replaceState(null, '', `${location.pathname}${searchState.toSearch(state, picker.all())}`);
   }
 
-  function statusText(body, hiddenCount) {
-    if (body.total === 0) return `No jobs posted in the ${maxAgeLabel()}. Try a longer window, broader keywords or more boards.`;
-    const shown = Math.min(body.page * body.pageSize, body.total);
-    const hidden = hiddenCount ? ` · ${hiddenCount} hidden` : '';
-    return `Showing ${shown} of ${body.total}${body.hasMore ? '+' : ''} jobs${hidden}`;
-  }
-
-  let hiddenCount = 0;
-
   async function load(page = 1) {
-    if (!activeQuery) return;
     if (viewSelect.value !== 'all') return showTracked();
+    if (!activeQuery) return;
     syncUrl();
     const seq = ++requestSeq; // ignore responses from superseded requests
-    const params = new URLSearchParams({ ...activeQuery, sort: sortSelect.value, maxAge: maxAgeSelect.value, page: String(page) });
+    const params = new URLSearchParams({
+      ...activeQuery, ...filters.params(), sort: sortSelect.value, maxAge: maxAgeSelect.value, page: String(page),
+    });
     const more = page > 1;
     statusEl.textContent = more ? 'Loading more…' : 'Searching…';
+    if (!more) view.showLoading();
     setBusy(true);
     try {
       const res = await fetch(`/api/boards/search?${params}`);
@@ -141,9 +105,11 @@
       currentPage = body.page;
       picker.renderCounts(body.sources);
       loadMoreBox.hidden = !body.hasMore;
-      statusEl.textContent = statusText(body, hiddenCount);
+      window.JobSkillGaps.render(gapsPanel, view.jobs());
+      status.results(body, hiddenCount);
     } catch (err) {
       if (seq !== requestSeq) return;
+      if (!more) view.render([]);
       statusEl.textContent = `Search failed: ${err.message}`;
       console.error(err);
     } finally {
@@ -160,13 +126,12 @@
     const jobs = tracker.list(state);
     view.render(jobs);
     loadMoreBox.hidden = true;
-    const label = window.JobTrackingUI.VIEW_LABELS[state].toLowerCase();
-    statusEl.textContent = jobs.length
-      ? `${jobs.length} ${label} job${jobs.length === 1 ? '' : 's'}, newest first. Postings may have closed since.`
-      : `No ${label} jobs yet. Open a job and use its buttons to track it.`;
+    gapsPanel.hidden = true;
+    status.tracked(window.JobTrackingUI.VIEW_LABELS[state].toLowerCase(), jobs.length);
   }
 
   function startSearch() {
+    if (viewSelect.value !== 'all') return showTracked(); // tracked views need no boards
     const sources = picker.selected();
     if (sources.length === 0) {
       statusEl.textContent = 'Select at least one job board.';
@@ -191,12 +156,15 @@
     }
   }
 
-  /** "Best match" is offered only with a resume; without one it falls back to relevance. */
-  function setMatchSort(hasResume) {
+  /** With a resume: offer "Best match" and show the ring legend; without one, fall back to relevance. */
+  function setResume(has) {
+    hasResume = has;
+    resumeUpload.setLabel(resumeButton, has);
     const option = sortSelect.querySelector('option[value="match"]');
-    option.hidden = !hasResume;
-    option.disabled = !hasResume;
-    if (!hasResume && sortSelect.value === 'match') sortSelect.value = 'relevance';
+    option.hidden = !has;
+    option.disabled = !has;
+    if (!has && sortSelect.value === 'match') sortSelect.value = 'relevance';
+    matchKey.hidden = !has;
   }
 
   /** Restores the search from the URL: form fields now, the boards once they're listed. */
@@ -207,6 +175,7 @@
     for (const [select, value] of [[maxAgeSelect, initial.maxAge], [sortSelect, initial.sort], [viewSelect, initial.view]]) {
       if ([...select.options].some((o) => o.value === value)) select.value = value;
     }
+    filters.apply(initial);
   }
 
   form.addEventListener('submit', (event) => {
@@ -215,11 +184,11 @@
     startSearch();
   });
   // Age, sort and view changes apply immediately.
-  maxAgeSelect.addEventListener('change', () => load(1));
-  sortSelect.addEventListener('change', () => load(1));
-  viewSelect.addEventListener('change', () => load(1));
+  for (const select of [maxAgeSelect, sortSelect, viewSelect]) select.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
+  window.JobKeyboard.attach({ view, search: form.elements.q, onTrack: (job, state) => tracking.toggle(job, state, onTracked) });
+  window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
   // Uploading a resume re-scores the results: reload them with match rings.
   resumeUpload.attach({
     button: resumeButton,
@@ -230,7 +199,7 @@
     },
     onUploaded: async () => {
       resumeStatus.append(' ', el('a', { href: '/resume', text: 'See your skills' }));
-      setMatchSort(await loadResume());
+      setResume(await loadResume());
       load(1);
     },
   });
@@ -241,8 +210,7 @@
   Promise.all([
     picker.load().then(() => picker.select(initial.sources)),
     loadResume().then((has) => {
-      resumeUpload.setLabel(resumeButton, has);
-      setMatchSort(has);
+      setResume(has);
       if (has && initial.sort === 'match') sortSelect.value = 'match';
     }),
   ])

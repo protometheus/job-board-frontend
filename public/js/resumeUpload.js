@@ -41,17 +41,13 @@ window.JobResumeUpload = (() => {
   }
 
   /**
-   * Wires a button to a hidden <input type="file">.
+   * Wires a button to a hidden <input type="file">, and optionally a drop zone.
    * targetInput is optional: a text box with a job title to compare the resume with.
-   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, targetInput?: HTMLInputElement,
+   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, targetInput?: HTMLInputElement, dropZone?: HTMLElement,
    *           onStatus: (text: string) => void, onUploaded: (resume) => void }} opts
    */
-  function attach({ button, input, targetInput, onStatus, onUploaded }) {
-    input.setAttribute('accept', ACCEPT);
-    button.addEventListener('click', () => input.click());
-    input.addEventListener('change', async () => {
-      const file = input.files[0];
-      if (!file) return;
+  function attach({ button, input, targetInput, dropZone, onStatus, onUploaded }) {
+    async function send(file) {
       button.disabled = true;
       onStatus('Reading your resume…');
       try {
@@ -67,8 +63,36 @@ window.JobResumeUpload = (() => {
         button.disabled = false;
         input.value = '';
       }
+    }
+
+    input.setAttribute('accept', ACCEPT);
+    button.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => (input.files[0] ? send(input.files[0]) : undefined));
+    if (dropZone) attachDrop(dropZone, send, onStatus);
+  }
+
+  /** Drag a file onto the zone to upload it; only one file, of an accepted type. */
+  function attachDrop(zone, send, onStatus) {
+    const over = (on) => zone.classList.toggle('drag-over', on);
+    zone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      over(true);
+    });
+    zone.addEventListener('dragleave', (event) => {
+      if (!zone.contains(event.relatedTarget)) over(false);
+    });
+    zone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      over(false);
+      const files = [...event.dataTransfer.files];
+      if (files.length !== 1) return onStatus('Drop one file: your resume.');
+      if (!accepted(files[0].name)) return onStatus('Upload a PDF, Word (.docx), .txt or .md file.');
+      send(files[0]);
     });
   }
 
-  return { MAX_BYTES, toBase64, upload, setLabel, attach };
+  const accepted = (name) => ACCEPT.split(',').some((ext) => name.toLowerCase().endsWith(ext));
+
+  return { MAX_BYTES, toBase64, upload, setLabel, attach, accepted };
 })();

@@ -11,6 +11,7 @@ function fakeDocument() {
   const node = (tag) => ({
     tag, attrs: {}, children: [], textContent: '',
     setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener() {},
     append(...c) { this.children.push(...c); },
     replaceChildren(...c) { this.children = c; },
   });
