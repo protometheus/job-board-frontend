@@ -16,6 +16,7 @@ const ROUTES = [
   { method: 'POST', path: '/cache/clear' },
   { method: 'GET', path: '/resume' },
   { method: 'PUT', path: '/resume' },
+  { method: 'PUT', path: '/resume/target' },
   { method: 'DELETE', path: '/resume' },
 ];
 

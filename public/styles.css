@@ -68,7 +68,8 @@ a { color: var(--accent); }
 
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
-.brand { font-weight: 700; font-size: 18px; text-decoration: none; color: var(--text); }
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
+.brand img { display: block; height: 28px; width: auto; }
 .tabs { display: flex; gap: 4px; align-self: stretch; }
 .tabs a {
   display: flex;
@@ -394,3 +395,19 @@ button:disabled { cursor: progress; }
 pre { background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 6px; overflow-x: auto; }
 
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 13px; padding-block: 16px; }
+
+/* Job tracking: badges after the title, opened and hidden cards, the detail panel's toggles. */
+.badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 2px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.badge-new { background: var(--info-bg); color: var(--info-text); border-color: var(--info-ring); }
+.badge-saved { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); border-color: transparent; }
+.badge-applied { background: color-mix(in srgb, var(--match-strong) 16%, transparent); color: var(--text); border-color: transparent; }
+.job-card.is-opened .job-title { color: color-mix(in srgb, var(--accent) 65%, var(--muted)); }
+.job-card.is-hidden { opacity: 0.5; }
+button.track-button { font-size: 13px; padding: 7px 12px; }
+button.track-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* Resume skills marked in a job description. */
+mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0 2px; }
+mark.skill-have { background: color-mix(in srgb, var(--match-strong) 22%, transparent); }
+mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transparent); }
+.highlight-key { font-size: 12px; margin: 0 0 8px; }

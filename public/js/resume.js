@@ -17,6 +17,8 @@
   const skillsEl = document.getElementById('resume-skills');
   const deleteButton = document.getElementById('resume-delete');
   const targetCard = document.getElementById('target-card');
+  const targetInput = document.getElementById('target-role');
+  const targetButton = document.getElementById('target-update');
   const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
 
   async function responseError(res) {
@@ -31,6 +33,9 @@
 
   function render(r) {
     resumeUpload.setLabel(uploadButton, Boolean(r));
+    // The target can change without a re-upload once a resume is saved.
+    targetButton.hidden = !r;
+    if (r && r.target && !targetInput.value) targetInput.value = r.target.title;
     renderATS(r);
     targetCard.hidden = !(r && r.target);
     if (r && r.target) {
@@ -111,6 +116,28 @@
     }
   }
 
+  /** Scores the saved resume against the target box's title (empty clears it); no re-upload. */
+  async function retarget() {
+    targetButton.disabled = true;
+    statusEl.textContent = 'Updating the fit…';
+    try {
+      const res = await fetch('/api/resume/target', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetRole: targetInput.value.trim() }),
+      });
+      if (!res.ok) throw await responseError(res);
+      const r = await res.json();
+      render(r);
+      statusEl.textContent = r.target ? `Compared with “${r.target.title}”.` : 'Target job cleared.';
+      if (r.target) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      statusEl.textContent = `Update failed: ${err.message}`;
+    } finally {
+      targetButton.disabled = false;
+    }
+  }
+
   resumeUpload.attach({
     button: uploadButton,
     input: document.getElementById('resume-upload-file'),
@@ -124,6 +151,10 @@
     },
   });
   deleteButton.addEventListener('click', remove);
+  targetButton.addEventListener('click', retarget);
+  targetInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !targetButton.hidden) retarget();
+  });
   renderLegend();
   load().catch((err) => {
     statusEl.textContent =

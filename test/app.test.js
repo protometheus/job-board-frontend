@@ -122,6 +122,22 @@ test('/api/resume: GET, PUT and DELETE are forwarded; PUT and DELETE are guarded
     assert.equal(backend.requests[2].body, '{}');
   }));
 
+test('/api/resume/target: PUT is forwarded with its JSON body, guarded, and keeps the 10 kB limit', () =>
+  withServer(async (base, backend) => {
+    const json = { 'Content-Type': 'application/json', Origin: base };
+    const body = JSON.stringify({ targetRole: 'Senior Go Engineer' });
+    assert.equal((await fetch(`${base}/api/resume/target`, { method: 'PUT', headers: { ...json, Origin: 'https://evil.example' }, body })).status, 403);
+    const big = await fetch(`${base}/api/resume/target`, { method: 'PUT', headers: json, body: JSON.stringify({ targetRole: 'x'.repeat(11 * 1024) }) });
+    assert.equal(big.status, 413, 'only the upload itself gets the 14 MB limit');
+    assert.equal(backend.requests.length, 0);
+
+    assert.equal((await fetch(`${base}/api/resume/target`, { method: 'PUT', headers: json, body })).status, 200);
+    assert.deepEqual(backend.requests.map((r) => [r.method, r.url]), [['PUT', '/api/resume/target']]);
+    assert.deepEqual(JSON.parse(backend.requests[0].body), { targetRole: 'Senior Go Engineer' });
+    assert.equal(backend.requests[0].headers.origin, base);
+    assert.equal((await fetch(`${base}/api/resume/target`)).status, 404, 'GET is not allowlisted');
+  }));
+
 test('a resume upload may be up to 14 MB (a 10 MB file); every other route keeps the 10 kB limit', () =>
   withServer(async (base, backend) => {
     const json = { 'Content-Type': 'application/json', Origin: base };
@@ -185,7 +201,7 @@ test('the Job Boards page loads more on demand instead of paging through a cappe
     assert.doesNotMatch(js, /body\.pages/);
   }));
 
-/** Renders one job through public/js/common.js with a minimal fake DOM; returns the detail panel's links. */
+/** Renders one job through public/js/resultsView.js with a minimal fake DOM; returns the detail panel's links. */
 function renderJobLinks(job, applyOf) {
   const node = (tag) => ({
     tag, attrs: {}, childNodes: [], hidden: false, listeners: {},
@@ -198,8 +214,11 @@ function renderJobLinks(job, applyOf) {
   });
   const sandbox = { document: { createElement: node, createTextNode: (t) => ({ text: t }) }, URL };
   sandbox.window = sandbox;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/common.js'), 'utf8'), sandbox);
-  const { createResultsView, isHttpsUrl } = sandbox.window.JobUI;
+  for (const file of ['common.js', 'resultsView.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
+  }
+  const { isHttpsUrl } = sandbox.window.JobUI;
+  const createResultsView = sandbox.window.JobResultsView.create;
   const list = node('ul');
   const detail = node('div');
   createResultsView({

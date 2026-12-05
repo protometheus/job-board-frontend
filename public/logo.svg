@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 32" width="116" height="32" role="img" aria-labelledby="t">
+  <title id="t">OWEISIA</title>
+  <style>
+    .ring { fill: none; stroke: #0a66c2; stroke-width: 3.4; }
+    .fill { fill: none; stroke: #188038; stroke-width: 3.4; stroke-linecap: round; }
+    .glyph { fill: none; stroke: #1c1e21; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .ring { stroke: #4d9be6; }
+      .fill { stroke: #34a853; }
+      .glyph { stroke: #e8eaed; }
+    }
+  </style>
+  <!-- The O is a match ring, like the score rings on job cards: three quarters filled. -->
+  <circle class="ring" cx="11" cy="16" r="8.5"/>
+  <circle class="fill" cx="11" cy="16" r="8.5" stroke-dasharray="40.06 53.41" transform="rotate(-90 11 16)"/>
+  <path class="glyph" d="M25 7.5 29.5 24.5 34 13 38.5 24.5 43 7.5"/>
+  <path class="glyph" d="M60 7.5H49V24.5H60M49 16H57.5"/>
+  <path class="glyph" d="M66 7.5V24.5"/>
+  <path class="glyph" d="M82.5 10.5C81 7.5 72.5 6.8 72.5 11.6 72.5 16.2 83 15.6 83 20.5 83 25.6 73.7 25.4 72.1 22"/>
+  <path class="glyph" d="M89.5 7.5V24.5"/>
+  <path class="glyph" d="M96 24.5 104.5 7.5 113 24.5M99.6 18.2H109.4"/>
+</svg>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resume — Job Board</title>
+  <title>Resume — OWEISIA</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="brand">Job Board</a>
+      <a href="/" class="brand"><img src="/logo.svg" alt="OWEISIA" width="116" height="32"></a>
       <nav class="tabs" aria-label="Main">
         <a href="/">Job Boards</a>
         <a href="/resume" aria-current="page">Resume</a>
@@ -31,7 +31,8 @@
     <div class="target-role">
       <label for="target-role">Target job <span class="muted">(optional)</span></label>
       <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
-      <span class="muted">Enter it before uploading to see how your resume fits the role and what to change.</span>
+      <button type="button" id="target-update" class="secondary" hidden>Update fit</button>
+      <span class="muted">See how your resume fits the role and what to change. Enter it before uploading, or change it any time after and press Update fit.</span>
     </div>
     <div class="resume-upload">
       <button type="button" id="resume-upload">Upload resume</button>
