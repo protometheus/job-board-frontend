@@ -54,3 +54,34 @@ test('skill gaps count each job once and rank by how many jobs miss a skill', ()
   assert.equal(scored, 4);
   assert.deepEqual(top, [{ name: 'AWS', count: 2 }, { name: 'Kubernetes', count: 2 }]);
 });
+
+test('a click outside closes every open dropdown except the one clicked in', () => {
+  const { JobDropdowns } = load('dropdowns.js');
+  const dropdown = (inside) => ({ open: true, contains: (t) => t === inside });
+  const boards = dropdown('boards-checkbox');
+  const filters = dropdown('salary-checkbox');
+  const closed = { open: false, contains: () => false };
+  JobDropdowns.closeOutside([boards, filters, closed], 'salary-checkbox');
+  assert.equal(boards.open, false, 'the other dropdown closes');
+  assert.equal(filters.open, true, 'a click inside keeps its own dropdown open');
+  JobDropdowns.closeOutside([boards, filters, closed], 'page-body');
+  assert.equal(filters.open, false, 'a click outside closes the filters dropdown');
+  assert.equal(closed.open, false);
+});
+
+test('the status line says filters do not narrow tracked jobs', () => {
+  const { JobStatusLine } = load('statusLine.js');
+  const statusEl = {};
+  const make = (count) => JobStatusLine.create({ statusEl, maxAgeSelect: {}, filters: { count: () => count }, picker: {}, maxAgeLabel: () => '', rerun() {} });
+  make(1).tracked('saved', 2);
+  assert.match(statusEl.textContent, /^2 saved jobs.*Filters apply to search results, not to saved jobs\.$/);
+  make(0).tracked('saved', 2);
+  assert.doesNotMatch(statusEl.textContent, /Filters/);
+});
+
+test('every dropdown on the Job Boards page is wired to close on an outside click', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  assert.equal((html.match(/<details class="dropdown"/g) || []).length, 2, 'job boards and More filters');
+  assert.match(html, /<script src="\/js\/dropdowns\.js"><\/script>/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8'), /JobDropdowns\.attach\(\)/);
+});

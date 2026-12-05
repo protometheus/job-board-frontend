@@ -93,16 +93,7 @@ window.JobBoardPicker = (() => {
         changed();
       })
     );
-    // Close the dropdown on outside click or Escape.
-    document.addEventListener('click', (event) => {
-      if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && dropdown.open) {
-        dropdown.open = false;
-        dropdown.querySelector('summary').focus();
-      }
-    });
+    // Closing on an outside click or Escape is shared with the other dropdowns (js/dropdowns.js).
 
     return { load, all, selected, select, renderCounts };
   }

@@ -32,22 +32,26 @@ window.JobSkillEditor = (() => {
     let catalog = [];
     let skills = [];
 
+    /** Sends an edit; resolves to whether it was saved (on failure the caller re-enables its button). */
     async function apply(body, done) {
       try {
         const r = await send(body);
         onSaved(r);
         onStatus(done);
+        return true;
       } catch (err) {
         onStatus(`Could not update skills: ${err.message}`);
+        return false;
       }
     }
 
     /** A skill chip with its remove button. */
     function chip(skill) {
       const remove = el('button', { type: 'button', class: 'chip-remove', 'aria-label': `Remove ${skill.name}`, text: '×' });
-      remove.addEventListener('click', () => {
+      remove.addEventListener('click', async () => {
         remove.disabled = true;
-        apply({ remove: [skill.name] }, `Removed ${skill.name}. Job matches use the updated skills.`);
+        const saved = await apply({ remove: [skill.name] }, `Removed ${skill.name}. Job matches use the updated skills.`);
+        if (!saved) remove.disabled = false;
       });
       const tip = `Mentioned ${skill.mentions} time${skill.mentions === 1 ? '' : 's'}`;
       return el('li', { class: 'chip', title: tip }, [document.createTextNode(skill.name), remove]);
