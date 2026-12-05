@@ -42,10 +42,10 @@ window.JobResumeUpload = (() => {
 
   /**
    * Wires a button to a hidden <input type="file">.
-   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, onStatus: (text: string) => void,
-   *           onUploaded: (resume) => void }} opts
+   * targetInput is optional: a text box with a job title to compare the resume with.
+   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, targetInput?: HTMLInputElement,
+   *           onStatus: (text: string) => void, onUploaded: (resume) => void }} opts
    */
-  /** targetInput is optional: a text box with a job title to compare the resume with. */
   function attach({ button, input, targetInput, onStatus, onUploaded }) {
     input.setAttribute('accept', ACCEPT);
     button.addEventListener('click', () => input.click());

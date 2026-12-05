@@ -248,7 +248,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .fit-col-missing { border-top-color: var(--match-low); }
 .fit-col-nice { border-top-color: var(--match-fair); }
 .chip-have { background: color-mix(in srgb, var(--match-strong) 14%, transparent); color: var(--text); }
-.chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); border: 0; }
+.chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); }
 .chip-nice { background: color-mix(in srgb, var(--match-fair) 18%, transparent); color: var(--text); }
 .fit-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .fit-advice-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); }
