@@ -67,9 +67,7 @@ window.JobResumeUpload = (() => {
 
     input.setAttribute('accept', ACCEPT);
     button.addEventListener('click', () => input.click());
-    input.addEventListener('change', () => {
-      if (input.files[0]) send(input.files[0]);
-    });
+    input.addEventListener('change', () => (input.files[0] ? send(input.files[0]) : undefined));
     if (dropZone) attachDrop(dropZone, send, onStatus);
   }
 
