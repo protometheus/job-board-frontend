@@ -38,8 +38,9 @@ function createApp({ backendUrl, port, fetchImpl }) {
   );
 
   app.use(createLocalOnlyGuard({ port }));
-  // The resume upload gets the larger limit first; a body parsed there is skipped by the general parser.
-  app.use('/api/resume', express.json({ limit: RESUME_BODY_LIMIT }));
+  // The resume upload (exactly PUT /api/resume, not /api/resume/target) gets the larger limit first;
+  // a body parsed there is skipped by the general parser.
+  app.put('/api/resume', express.json({ limit: RESUME_BODY_LIMIT }));
   app.use(express.json({ limit: BODY_LIMIT }));
 
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
