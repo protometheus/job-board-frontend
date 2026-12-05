@@ -114,6 +114,8 @@
         body: '{}',
       });
       if (!res.ok) throw await responseError(res);
+      lastView = null;
+      editor.clearStatus();
       render(null);
       statusEl.textContent = 'Resume data deleted.';
     } catch (err) {
@@ -154,6 +156,7 @@
       statusEl.textContent = text;
     },
     onUploaded: (r) => {
+      editor.clearStatus(); // results of edits to the previous resume no longer apply
       render(r);
       statusEl.textContent += ' Job cards now show your match.';
     },
