@@ -28,6 +28,11 @@
       The file is read on this machine and only the analysis is saved, not the file, its text or your contact details. It is deleted when the app restarts.
     </p>
 
+    <div class="target-role">
+      <label for="target-role">Target job <span class="muted">(optional)</span></label>
+      <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
+      <span class="muted">Enter it before uploading to see how your resume fits the role and what to change.</span>
+    </div>
     <div class="resume-upload">
       <button type="button" id="resume-upload">Upload resume</button>
       <span class="muted">PDF, Word (.docx), .txt or .md, up to 10 MB</span>
@@ -45,6 +50,11 @@
       <div class="actions">
         <button type="button" id="resume-delete" class="secondary">Delete resume data</button>
       </div>
+    </section>
+
+    <section id="target-card" class="resume-profile" hidden aria-labelledby="target-heading">
+      <h2 id="target-heading">Fit for the target job</h2>
+      <div id="target-fit"></div>
     </section>
 
     <section id="ats-report-card" class="resume-profile" hidden aria-labelledby="ats-heading">
@@ -75,6 +85,7 @@
   <script src="/js/common.js"></script>
   <script src="/js/resumeUpload.js"></script>
   <script src="/js/atsReport.js"></script>
+  <script src="/js/roleFit.js"></script>
   <script src="/js/resume.js"></script>
 </body>
 </html>
