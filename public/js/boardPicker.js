@@ -93,8 +93,6 @@ window.JobBoardPicker = (() => {
         changed();
       })
     );
-    // Closing on an outside click or Escape is shared with the other dropdowns (js/dropdowns.js).
-
     return { load, all, selected, select, renderCounts };
   }
 

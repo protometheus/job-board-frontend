@@ -20,16 +20,13 @@ window.JobDropdowns = (() => {
     root.addEventListener('focusin', (event) => closeOutside(all(), event.target));
     root.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      const open = all().filter((d) => d.open);
-      open.forEach((d) => {
-        d.open = false;
-      });
-      if (open.length) open[0].querySelector('summary').focus();
+      const [first] = closeOutside(all(), null);
+      if (first) first.querySelector('summary').focus();
     });
     // Opening one dropdown closes the others ("toggle" doesn't bubble, so listen on each).
     for (const d of all()) {
       d.addEventListener('toggle', () => {
-        if (d.open) all().filter((o) => o !== d && o.open).forEach((o) => { o.open = false; });
+        if (d.open) closeOutside(all().filter((o) => o !== d), null);
       });
     }
   }

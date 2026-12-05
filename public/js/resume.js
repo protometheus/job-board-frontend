@@ -20,11 +20,13 @@
   const targetInput = document.getElementById('target-role');
   const targetButton = document.getElementById('target-update');
   const nav = document.getElementById('report-nav');
-  const setStatus = (text) => { statusEl.textContent = text; };
   const editor = window.JobSkillEditor.create({
     form: document.getElementById('skill-add'), datalist: document.getElementById('skill-catalog'),
-    onSaved: (r) => render(r), onStatus: setStatus,
+    onSaved: (r) => render(r),
   });
+  // The parsed text and contact values come only with an upload and are never saved. Keep this
+  // visit's copy in memory so a later skill edit or target change doesn't blank "What an ATS sees".
+  let lastView = null;
   const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
 
   async function responseError(res) {
@@ -70,7 +72,7 @@
       const chips = skills.map(editor.chip);
       skillsEl.append(el('h3', { text: category }), el('ul', { class: 'chips' }, chips));
     }
-    editor.setSkills(r.skills);
+    editor.setSkills(r.skills, r.ats && r.ats.checks.length ? r.ats.score : null);
     profileEl.hidden = false;
   }
 
@@ -79,8 +81,20 @@
     const report = r && r.ats && r.ats.checks.length ? r.ats : null;
     for (const card of atsCards) card.hidden = !report;
     if (!report) return;
+    const view = withLastView(report, r.parsedText);
     ats.renderReport(document.getElementById('ats-report'), report);
-    ats.renderView(document.getElementById('ats-view'), report, r.parsedText);
+    ats.renderView(document.getElementById('ats-view'), view.report, view.parsedText);
+  }
+
+  /** This upload's text and contact values, reused for responses that don't carry them. */
+  function withLastView(report, parsedText) {
+    if (parsedText != null) {
+      lastView = { parsedText, contact: new Map(report.contact.map((f) => [f.label, f.value])) };
+      return { report, parsedText };
+    }
+    if (!lastView) return { report, parsedText: null };
+    const contact = report.contact.map((f) => ({ ...f, value: f.value || lastView.contact.get(f.label) || '' }));
+    return { report: { ...report, contact }, parsedText: lastView.parsedText };
   }
 
   async function load() {

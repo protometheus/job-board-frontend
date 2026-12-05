@@ -39,3 +39,16 @@ test('only resume file types can be dropped', () => {
   for (const ok of ['cv.pdf', 'CV.DOCX', 'notes.md', 'a.txt']) assert.ok(JobResumeUpload.accepted(ok), ok);
   for (const bad of ['cv.doc', 'photo.png', 'pdf']) assert.ok(!JobResumeUpload.accepted(bad), bad);
 });
+
+test('a skill edit reports the re-checked ATS score next to the form', () => {
+  const { JobSkillEditor } = load('skillEditor.js');
+  const r = (score) => ({ ats: { score, checks: [{}] } });
+  assert.equal(JobSkillEditor.doneText('Added Go', 68, r(72)), 'Added Go. ATS report re-checked: 68 → 72/100. Job matches use the updated skills.');
+  assert.equal(JobSkillEditor.doneText('Removed Java', 72, r(72)), 'Removed Java. ATS report re-checked: still 72/100. Job matches use the updated skills.');
+  assert.equal(JobSkillEditor.doneText('Added Go', null, { ats: { score: 0, checks: [] } }), 'Added Go. Job matches use the updated skills.', 'no report (older rules): no score');
+});
+
+test('the add-skill form has its own status line, so results show where the user clicked', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
+  assert.match(html, /<form id="skill-add"[\s\S]*class="skill-status status" role="status"[\s\S]*<\/form>/);
+});
