@@ -1,11 +1,12 @@
 'use strict';
 
-// Resume tab: upload a resume (js/resumeUpload.js), show what the backend
-// recognized in it, delete it.
+// Resume tab: upload a resume (js/resumeUpload.js), show the keywords the
+// backend recognized and its ATS report (js/atsReport.js), delete it.
 
 (() => {
   const { el, formatDate, matchIcon } = window.JobUI;
   const resumeUpload = window.JobResumeUpload;
+  const ats = window.JobATS;
 
   const uploadButton = document.getElementById('resume-upload');
   const statusEl = document.getElementById('resume-status');
@@ -14,6 +15,7 @@
   const summaryEl = document.getElementById('resume-summary');
   const skillsEl = document.getElementById('resume-skills');
   const deleteButton = document.getElementById('resume-delete');
+  const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
 
   async function responseError(res) {
     const body = await res.json().catch(() => ({}));
@@ -27,6 +29,7 @@
 
   function render(r) {
     resumeUpload.setLabel(uploadButton, Boolean(r));
+    renderATS(r);
     if (!r) {
       profileEl.hidden = true;
       return;
@@ -52,6 +55,15 @@
       skillsEl.append(el('h3', { text: category }), el('ul', { class: 'chips' }, chips));
     }
     profileEl.hidden = false;
+  }
+
+  /** The ATS cards; hidden when there is no report (no resume, or read by older rules). */
+  function renderATS(r) {
+    const report = r && r.ats && r.ats.checks.length ? r.ats : null;
+    for (const card of atsCards) card.hidden = !report;
+    if (!report) return;
+    ats.renderReport(document.getElementById('ats-report'), report);
+    ats.renderView(document.getElementById('ats-view'), report, r.parsedText);
   }
 
   function renderLegend() {

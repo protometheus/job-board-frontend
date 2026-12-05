@@ -17,7 +17,7 @@ Layout:
   - `backendProxy.js` — forwards an **allowlist** of API routes to the backend
   - `localOnly.js` — Host/Origin guard
   - `config.js` — the only place that reads environment variables (`BACKEND_URL` must be on loopback)
-- `public/` — static frontend: `index.html` (Job Boards), `resume.html` (Resume upload) and `about.html`, plus `js/common.js` (shared rendering, incl. the match ring), `js/boards.js`, `js/match.js` (match tooltip and detail rows), `js/resumeUpload.js` (the one-click **Upload resume** button on both pages) and `js/resume.js`
+- `public/` — static frontend: `index.html` (Job Boards), `resume.html` (Resume upload) and `about.html`, plus `js/common.js` (shared rendering, incl. the match ring), `js/boards.js`, `js/match.js` (match tooltip and detail rows), `js/resumeUpload.js` (the one-click **Upload resume** button on both pages), `js/resume.js` and `js/atsReport.js` (the Resume tab's ATS report and "What an ATS sees"; the parsed text is shown only from the upload response and never stored)
 - `test/` — `node:test` tests. `app.test.js` runs against a fake backend, with no network.
 
 Commands: `npm start` and `npm run dev` (the backend must be running too; see README), and `npm test`. **Node 24 only.** `.nvmrc` is the single source of truth. It's enforced by `engines` ("24.x") with `engine-strict` in `.npmrc`, by a startup check in `src/nodeVersion.js` (run from `config.js`), and by CI, which reads `.nvmrc`. To change the version, update all four together; don't add support for other majors.
