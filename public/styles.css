@@ -467,3 +467,4 @@ kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5p
   .resume-profile { break-inside: avoid; border-color: #bbb; }
   .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }
 }
+.skill-add .skill-status { flex-basis: 100%; margin: 0; color: var(--text); }
