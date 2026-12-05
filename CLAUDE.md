@@ -62,6 +62,7 @@ These are the user's settings for this project. Change them only when the user a
 
 - **Invoke the `review-pr` skill (`.claude/skills/review-pr/`) on every change, once it's finished.** Run it after the last edit and before committing, opening a PR, or reporting the work as done. Any size of change counts. For a docs-only change the review is quick, but it still runs.
 - **Order:** finish the edits → `run-tests` if the change is large → `review-pr` → commit / PR → merge. If the review fixes must-fix issues, they're part of the same change. Re-apply the large-change rule to the result. For requested changes, `pr-shipper` runs every step after the edits (see **Shipping changes**).
+- **Every PR is also reviewed in CI.** `.github/workflows/claude-review.yml` runs `review-pr` when a PR is opened, reopened or marked ready for review (or by hand from the Actions tab), in report-only mode: it posts the summary comment and the inline highlights, and never edits, pushes, approves or merges. It needs the repo secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`); without it the job skips with a notice.
 - **If a PR already exists,** the review is posted on it as one comment (marker `<!-- claude-review -->`), which later reviews update in place.
 - **The review itself never merges.** Merging happens through `pr-shipper` for changes the user requested (a standing instruction), or when the user asks.
 - **The user can review any PR on demand** with `/review-pr <number>`.
@@ -105,7 +106,7 @@ When a finished change here alters the API contract with `claude-poc-backend`, s
 7. **Generic errors to clients.** Log details server-side and return generic messages.
 8. **Respect each job board's terms** (the backend enforces the TTLs). In the UI, credit each board by name and link directly to the original posting (Remotive, Remote OK and Jobicy require this). Don't use board logos.
 9. **Dependencies.** Run `npm audit` when adding or updating packages.
-10. **CI least privilege.** The workflow defaults to `contents: read`. Only the comment job gets `pull-requests: write`, and it skips fork PRs. Never add secrets to the workflow, and never use `pull_request_target` to run PR code.
+10. **CI least privilege.** The workflow defaults to `contents: read`. Only the comment job gets `pull-requests: write`, and it skips fork PRs. Never add secrets to the workflow, and never use `pull_request_target` to run PR code. **The one exception** is `claude-review.yml`: it reads the `CLAUDE_CODE_OAUTH_TOKEN` secret, gets `pull-requests: write`, runs on `pull_request` only (never `pull_request_target`), skips fork PRs, limits Claude to read-only tools plus `gh` commenting, and pins `anthropics/claude-code-action` by commit.
 
 ## Token efficiency
 
