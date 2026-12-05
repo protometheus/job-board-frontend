@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a change in this repo before it is committed or merged. Checks the diff for bugs, CLAUDE.md architecture and security rules, the job boards' terms, tests and docs; verifies every finding against the code; fixes must-fix issues inside the change; and reports (and posts to the PR, if one exists). Invoke on every finished change before committing or opening a PR (see "Reviews" in CLAUDE.md), or when the user runs /review-pr [PR number].
+description: Review a change in this repo before it is committed or merged. Checks the diff for bugs, CLAUDE.md architecture and security rules, the job boards' terms, tests and docs; verifies every finding against the code; fixes must-fix issues inside the change; and reports (and posts to the PR, if one exists, with inline comments highlighting the key parts: major business logic, contract and security changes). Invoke on every finished change before committing or opening a PR (see "Reviews" in CLAUDE.md), or when the user runs /review-pr [PR number].
 argument-hint: "[PR number]"
 ---
 
@@ -79,6 +79,7 @@ Reply with:
 2. **Fixed during review:** each must-fix, and what was changed.
 3. **Remaining findings**, ordered most severe first.
 4. **Checks run:** e.g. "run-tests: 89/89 (large change, rule 3)" or "tests not run (small change)".
+5. **Key parts to review:** the spots highlighted inline (step 6), one line each as `file:line`: what it is.
 
 **If a PR exists for the branch** (`gh pr view --json number`), post the same report there as one comment that later reviews update in place:
 
@@ -91,3 +92,58 @@ else gh pr comment "$PR" --body-file <scratchpad>/review.md; fi
 ```
 
 If no PR exists yet, just report in chat. The next review after the PR is opened will post it.
+
+## 6. Highlight the key parts on the PR
+
+**If a PR exists**, also leave inline comments that point human reviewers to what matters most. These are signposts, not findings: they explain, they don't judge.
+
+**Choose 3–8 spots**, most important first:
+- **Proxy and server behavior:** the `ROUTES` allowlist, body limits and error handling in `src/backendProxy.js` and `src/app.js`.
+- **Security guards:** `src/localOnly.js`, the CSP, and anything that renders job or resume data in `public/js/`.
+- **API contract use:** where the frontend sends or reads fields of `/api/*` (search, resume upload, match scores).
+- **User-visible flows with state:** search, paging and Load more, Refresh, resume upload and delete.
+- Anything a reviewer must understand to approve the PR safely.
+
+Skip mechanical changes: renames, formatting, docs, test boilerplate, `go.sum`/`package-lock.json` and generated files. A small PR may need only one or two highlights; never pad.
+
+**Write each comment** as:
+
+```
+<!-- claude-highlight -->
+📌 **Key change: <short title>**
+<1–3 sentences: what this code does, why it matters, and what to check.>
+```
+
+If a finding from step 3 is on the same lines, say so in one clause ("see finding 2 in the review summary") rather than repeating it.
+
+**Anchor** each comment on a line that is in the PR diff, on the new side (`"side": "RIGHT"`, `line` = the line number in the new file, read from the `@@` hunk headers of `gh pr diff`). For a block, add `start_line`. A line outside the diff makes GitHub reject the whole review with HTTP 422: re-check the line numbers and retry.
+
+**Re-reviews add only new highlights.** Skip a spot when a highlight with the same path and title already exists:
+
+```bash
+PR=$(gh pr view --json number --jq .number)
+SHA=$(gh pr view "$PR" --json headRefOid --jq .headRefOid)
+# Existing highlights, as "path<TAB>title line", to skip:
+gh api "repos/{owner}/{repo}/pulls/$PR/comments" --paginate \
+  --jq '.[] | select(.body | startswith("<!-- claude-highlight -->")) | "\(.path)\t\(.body | split("\n")[1])"'
+```
+
+**Post them as one review** with `event: "COMMENT"`. Never `APPROVE` or `REQUEST_CHANGES`: the review never decides the merge. Write `<scratchpad>/highlights.json`:
+
+```json
+{
+  "commit_id": "<SHA>",
+  "event": "COMMENT",
+  "body": "<!-- claude-highlight -->\n📌 Key parts of this PR are highlighted inline. Findings are in the review summary comment.",
+  "comments": [
+    { "path": "src/backendProxy.js", "line": 42, "side": "RIGHT",
+      "body": "<!-- claude-highlight -->\n📌 **Key change: <title>**\n<explanation>" }
+  ]
+}
+```
+
+```bash
+gh api -X POST "repos/{owner}/{repo}/pulls/$PR/reviews" --input <scratchpad>/highlights.json >/dev/null
+```
+
+If there are no new spots worth highlighting, post nothing. If no PR exists yet, skip this step; the next review after the PR is opened will post the highlights.
