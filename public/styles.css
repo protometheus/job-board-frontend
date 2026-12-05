@@ -236,6 +236,30 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .resume-page { max-width: 760px; padding-block: 24px 32px; }
 .muted { color: var(--muted); }
 .resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 20px 8px; }
+.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 20px; }
+.target-role label { font-weight: 600; }
+.target-role input { flex: 1 1 260px; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.target-role > .muted { flex-basis: 100%; font-size: 13px; }
+.fit-label { font-weight: 600; }
+.fit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.fit-col { border: 1px solid var(--border); border-top-width: 4px; border-radius: var(--radius); padding: 4px 12px 12px; }
+.fit-col h3 { margin-top: 8px; }
+.fit-col-have { border-top-color: var(--match-strong); }
+.fit-col-missing { border-top-color: var(--match-low); }
+.fit-col-nice { border-top-color: var(--match-fair); }
+.chip-have { background: color-mix(in srgb, var(--match-strong) 14%, transparent); color: var(--text); }
+.chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); }
+.chip-nice { background: color-mix(in srgb, var(--match-fair) 18%, transparent); color: var(--text); }
+.fit-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fit-advice-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); }
+.fit-advice-item p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.priority-badge { flex: none; min-width: 64px; text-align: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
+.priority-high { border-left-color: var(--match-low); }
+.priority-high .priority-badge { background: var(--match-low); }
+.priority-medium { border-left-color: var(--match-fair); }
+.priority-medium .priority-badge { background: var(--match-fair); color: #1c1e21; }
+.priority-low { border-left-color: var(--match-none); }
+.priority-low .priority-badge { background: var(--match-none); }
 .resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; }
 .resume-profile h2 { margin-top: 0; }
 .resume-profile h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; }

@@ -1,7 +1,8 @@
 'use strict';
 
 // Resume tab: upload a resume (js/resumeUpload.js), show the keywords the
-// backend recognized and its ATS report (js/atsReport.js), delete it.
+// backend recognized, the fit for an optional target job (js/roleFit.js)
+// and its ATS report (js/atsReport.js), delete it.
 
 (() => {
   const { el, formatDate, matchIcon } = window.JobUI;
@@ -15,6 +16,7 @@
   const summaryEl = document.getElementById('resume-summary');
   const skillsEl = document.getElementById('resume-skills');
   const deleteButton = document.getElementById('resume-delete');
+  const targetCard = document.getElementById('target-card');
   const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
 
   async function responseError(res) {
@@ -30,6 +32,10 @@
   function render(r) {
     resumeUpload.setLabel(uploadButton, Boolean(r));
     renderATS(r);
+    targetCard.hidden = !(r && r.target);
+    if (r && r.target) {
+      window.JobRoleFit.render(document.getElementById('target-fit'), document.getElementById('target-heading'), r.target);
+    }
     if (!r) {
       profileEl.hidden = true;
       return;
@@ -108,6 +114,7 @@
   resumeUpload.attach({
     button: uploadButton,
     input: document.getElementById('resume-upload-file'),
+    targetInput: document.getElementById('target-role'),
     onStatus: (text) => {
       statusEl.textContent = text;
     },

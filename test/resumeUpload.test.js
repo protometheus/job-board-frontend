@@ -104,3 +104,18 @@ test('both pages show the Upload resume button and load the shared module', () =
     assert.match(html, /<script src="\/js\/resumeUpload\.js"><\/script>/, page);
   }
 });
+
+test('a target job title is sent trimmed with the upload, and omitted when blank', async () => {
+  const { api, requests } = load(() => ({ status: 200, body: { skills: [{ name: 'Go' }], target: { title: 'Go Engineer' } } }));
+  const { button, input, listeners } = controls();
+  const statuses = [];
+  const targetInput = { value: '  Go Engineer ' };
+  api.attach({ button, input, targetInput, onStatus: (t) => statuses.push(t), onUploaded: () => {} });
+  input.files = [file('cv.txt', 'Go')];
+  await listeners['input:change']();
+  assert.equal(JSON.parse(requests[0].body).targetRole, 'Go Engineer');
+  assert.equal(statuses.at(-1), 'Resume uploaded: found 1 skill. Compared with “Go Engineer”.');
+
+  await api.upload(file('cv.txt', 'Go'), '   ');
+  assert.equal('targetRole' in JSON.parse(requests[1].body), false);
+});

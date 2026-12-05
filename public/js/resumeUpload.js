@@ -20,12 +20,15 @@ window.JobResumeUpload = (() => {
   }
 
   /** Uploads a File; resolves to the saved interpretation or rejects with the server's message. */
-  async function upload(file) {
+  async function upload(file, targetRole = '') {
     if (file.size > MAX_BYTES) throw new Error('That file is larger than 10 MB.');
+    const payload = { filename: file.name, contentBase64: toBase64(await file.arrayBuffer()) };
+    const target = targetRole.trim();
+    if (target) payload.targetRole = target;
     const res = await fetch('/api/resume', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: file.name, contentBase64: toBase64(await file.arrayBuffer()) }),
+      body: JSON.stringify(payload),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
@@ -39,10 +42,11 @@ window.JobResumeUpload = (() => {
 
   /**
    * Wires a button to a hidden <input type="file">.
-   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, onStatus: (text: string) => void,
-   *           onUploaded: (resume) => void }} opts
+   * targetInput is optional: a text box with a job title to compare the resume with.
+   * @param {{ button: HTMLButtonElement, input: HTMLInputElement, targetInput?: HTMLInputElement,
+   *           onStatus: (text: string) => void, onUploaded: (resume) => void }} opts
    */
-  function attach({ button, input, onStatus, onUploaded }) {
+  function attach({ button, input, targetInput, onStatus, onUploaded }) {
     input.setAttribute('accept', ACCEPT);
     button.addEventListener('click', () => input.click());
     input.addEventListener('change', async () => {
@@ -51,10 +55,11 @@ window.JobResumeUpload = (() => {
       button.disabled = true;
       onStatus('Reading your resume…');
       try {
-        const resume = await upload(file);
+        const resume = await upload(file, targetInput ? targetInput.value : '');
         setLabel(button, true);
         const n = resume.skills.length;
-        onStatus(`Resume uploaded: found ${n} skill${n === 1 ? '' : 's'}.`);
+        const compared = resume.target ? ` Compared with “${resume.target.title}”.` : '';
+        onStatus(`Resume uploaded: found ${n} skill${n === 1 ? '' : 's'}.${compared}`);
         onUploaded(resume);
       } catch (err) {
         onStatus(`Upload failed: ${err.message}`);
