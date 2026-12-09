@@ -88,6 +88,13 @@
             <option value="company">Company A–Z</option>
             <option value="match" hidden disabled>Best match</option>
           </select>
+          <details class="dropdown match-help" id="match-help" hidden>
+            <summary class="match-help-toggle" aria-label="What the match rings mean" title="What the match rings mean">?</summary>
+            <div class="dropdown-menu match-help-menu">
+              <p class="match-help-title">What the match rings mean</p>
+              <ul id="match-legend" class="legend-list"></ul>
+            </div>
+          </details>
           <select name="view" aria-label="Show">
             <option value="all">All results</option>
             <option value="saved">Saved</option>
@@ -106,13 +113,8 @@
     </form>
     <ul id="active-filters" class="chips active-filters" aria-label="Filters on" hidden></ul>
 
-    <p id="resume-upload-status" class="status" role="status" aria-live="polite" hidden></p>
     <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
-    <details id="match-key" class="match-key" hidden>
-      <summary>What the match rings mean</summary>
-      <ul id="match-legend" class="legend-list"></ul>
-    </details>
-    <section id="skill-gaps" class="skill-gaps" aria-label="Skills to add" hidden></section>
+    <details id="skill-gaps" class="skill-gaps" hidden></details>
 
     <div class="layout">
       <ul id="job-list" class="job-list" aria-label="Job results"></ul>
