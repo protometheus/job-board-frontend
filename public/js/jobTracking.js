@@ -1,7 +1,7 @@
 'use strict';
 
 // Job Boards tab: the Save / Applied / Hide toggles in the detail panel,
-// the badges and card styles they lead to, and the Show menu's counts.
+// the badges and card styles they lead to, and the view tabs' counts.
 // The data itself is js/tracker.js.
 
 window.JobTrackingUI = (() => {
@@ -14,7 +14,7 @@ window.JobTrackingUI = (() => {
     ['hidden', 'Hide', 'Hidden', 'Hidden', 'h'],
   ];
 
-  const VIEW_LABELS = { all: 'All results', saved: 'Saved', applied: 'Applied', hidden: 'Hidden' };
+  const VIEW_LABELS = { all: 'All', saved: 'Saved', applied: 'Applied', hidden: 'Hidden' };
 
   /** @param {ReturnType<typeof window.JobTracker.create>} tracker */
   function create(tracker) {
@@ -53,16 +53,36 @@ window.JobTrackingUI = (() => {
       onChange(job);
     }
 
-    /** "Saved (3)" etc. on the Show menu's options. */
-    function updateViewOptions(select) {
+    /** The view tabs ("All", "Saved 3", …): their counts, and which one is pressed. */
+    function updateViewTabs(tabs, current) {
       const counts = tracker.counts();
-      for (const option of select.options) {
-        const n = counts[option.value];
-        option.textContent = n === undefined ? VIEW_LABELS[option.value] : `${VIEW_LABELS[option.value]} (${n})`;
+      for (const tab of tabs) {
+        const view = tab.dataset.view;
+        const n = counts[view];
+        const parts = n === undefined ? [] : [' ', el('span', { class: 'view-count', text: String(n) })];
+        tab.replaceChildren(VIEW_LABELS[view], ...parts);
+        tab.setAttribute('aria-pressed', String(view === current));
       }
     }
 
-    return { badgesOf, cardClassOf, toggleGroup, toggle, updateViewOptions };
+    /** The view tabs' state: set(view) marks one (unknown views fall back to All); a click runs onSelect(view). */
+    function viewTabs(tabs, onSelect) {
+      let current = 'all';
+      const update = () => updateViewTabs(tabs, current);
+      function set(value) {
+        current = tabs.some((t) => t.dataset.view === value) ? value : 'all';
+        update();
+      }
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          set(tab.dataset.view);
+          onSelect(current);
+        });
+      }
+      return { current: () => current, set, update };
+    }
+
+    return { badgesOf, cardClassOf, toggleGroup, toggle, updateViewTabs, viewTabs };
   }
 
   return { create, VIEW_LABELS };

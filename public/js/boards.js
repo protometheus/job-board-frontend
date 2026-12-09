@@ -4,7 +4,8 @@
 // The server caches each search; sorting and filters re-read it. There is no
 // total cap: "Load more" asks for the next page, and the server reads more
 // from the boards only when the loaded jobs run out.
-// "Refresh" empties that cache and searches again for fresh results.
+// "↻" (next to the status line) empties that cache and searches again for fresh results.
+// The All / Saved / Applied / Hidden tabs above the list pick what it shows.
 // The search lives in the URL (js/searchState.js); Saved / Applied / Hidden
 // jobs live on this browser (js/tracker.js); cards are set up in js/jobCards.js.
 
@@ -23,7 +24,7 @@
   const resumeButton = document.getElementById('resume-upload');
   const gapsPanel = document.getElementById('skill-gaps');
   const matchHelp = document.getElementById('match-help');
-  const { maxAge: maxAgeSelect, sort: sortSelect, view: viewSelect } = form.elements;
+  const { maxAge: maxAgeSelect, sort: sortSelect } = form.elements;
   let hasResume = false;
 
   const maxAgeLabel = () => maxAgeSelect.options[maxAgeSelect.selectedIndex].text.replace(/^Past /, '').toLowerCase();
@@ -39,10 +40,16 @@
     form, label: document.getElementById('filters-label'), chips: document.getElementById('active-filters'), onChange: () => load(1),
   });
 
-  /** After Save / Applied / Hide: redraw the card and the open detail, and the Show menu's counts. */
+  // All reuses the last search; when the page opened on a tracked view, All runs the first one.
+  const viewTabs = tracking.viewTabs([...document.querySelectorAll('#view-tabs [data-view]')], () => {
+    if (activeQuery) load(1);
+    else startSearch();
+  });
+
+  /** After Save / Applied / Hide: redraw the card and the open detail, and the view tabs' counts. */
   function onTracked(job) {
     view.refresh(job, { detail: true });
-    tracking.updateViewOptions(viewSelect);
+    viewTabs.update();
   }
 
   const status = window.JobStatusLine.create({
@@ -70,13 +77,13 @@
   function syncUrl() {
     const state = {
       q: form.elements.q.value.trim(), location: form.elements.location.value.trim(),
-      maxAge: maxAgeSelect.value, sort: sortSelect.value, view: viewSelect.value, sources: picker.selected(), ...filters.state(),
+      maxAge: maxAgeSelect.value, sort: sortSelect.value, view: viewTabs.current(), sources: picker.selected(), ...filters.state(),
     };
     history.replaceState(null, '', `${location.pathname}${searchState.toSearch(state, picker.all())}`);
   }
 
   async function load(page = 1) {
-    if (viewSelect.value !== 'all') return showTracked();
+    if (viewTabs.current() !== 'all') return showTracked();
     if (!activeQuery) return;
     syncUrl();
     const seq = ++requestSeq; // ignore responses from superseded requests
@@ -120,7 +127,7 @@
     requestSeq++; // drop any search still in flight
     setBusy(false);
     syncUrl();
-    const state = viewSelect.value;
+    const state = viewTabs.current();
     const jobs = tracker.list(state);
     view.render(jobs);
     loadMoreBox.hidden = true;
@@ -129,7 +136,7 @@
   }
 
   function startSearch() {
-    if (viewSelect.value !== 'all') return showTracked(); // tracked views need no boards
+    if (viewTabs.current() !== 'all') return showTracked(); // tracked views need no boards
     const sources = picker.selected();
     if (sources.length === 0) {
       status.set('Select at least one job board.');
@@ -171,23 +178,29 @@
   function applyInitialFields() {
     form.elements.q.value = initial.q;
     form.elements.location.value = initial.location;
-    for (const [select, value] of [[maxAgeSelect, initial.maxAge], [sortSelect, initial.sort], [viewSelect, initial.view]]) {
+    for (const [select, value] of [[maxAgeSelect, initial.maxAge], [sortSelect, initial.sort]]) {
       if ([...select.options].some((o) => o.value === value)) select.value = value;
     }
+    viewTabs.set(initial.view);
     filters.apply(initial);
   }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (viewSelect.value !== 'all') viewSelect.value = 'all'; // a new search shows its results
+    viewTabs.set('all'); // a new search shows its results
     startSearch();
   });
-  // Age, sort and view changes apply immediately.
-  for (const select of [maxAgeSelect, sortSelect, viewSelect]) select.addEventListener('change', () => load(1));
+  // Age and sort changes apply immediately.
+  for (const select of [maxAgeSelect, sortSelect]) select.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
   window.JobDropdowns.attach();
-  window.JobKeyboard.attach({ view, search: form.elements.q, onTrack: (job, state) => tracking.toggle(job, state, onTracked) });
+  window.JobKeyboard.attach({
+    view,
+    search: form.elements.q,
+    shortcuts: document.getElementById('shortcuts-help'),
+    onTrack: (job, state) => tracking.toggle(job, state, onTracked),
+  });
   window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
   // Uploading a resume re-scores the results: reload them with match rings.
   // Its messages lead the status line, so the search status shows beside them.
@@ -208,7 +221,6 @@
 
   // Initial search on landing, once we know whether to show resume-match icons.
   applyInitialFields();
-  tracking.updateViewOptions(viewSelect);
   Promise.all([
     picker.load().then(() => picker.select(initial.sources)),
     loadResume().then((has) => {

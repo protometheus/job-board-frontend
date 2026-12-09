@@ -126,7 +126,7 @@ test('the Job Boards page has one status line and a "?" match legend next to Sor
 
 test('every dropdown on the Job Boards page is wired to close on an outside click', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-  assert.equal((html.match(/<details class="dropdown[ "]/g) || []).length, 3, 'job boards, More filters and the match legend');
+  assert.equal((html.match(/<details class="dropdown[ "]/g) || []).length, 4, 'job boards, More filters, the match legend and the shortcuts');
   assert.match(html, /<script src="\/js\/dropdowns\.js"><\/script>/);
   assert.match(fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8'), /JobDropdowns\.attach\(\)/);
 });
@@ -195,4 +195,58 @@ test('the Job Boards page alone is wider, the detail panel gets 3/5, and its pin
   assert.match(css, /\.jobs-page \.container \{ max-width: 1280px; \}/);
   assert.match(css, /grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\)/);
   assert.match(css, /\.detail-head \{[^}]*position: sticky;[^}]*background: var\(--surface\);/);
+});
+
+test('page actions sit outside the filter row: Upload resume in the header, ↻ by the status line', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  const filterRow = html.match(/<div class="filter-row">[\s\S]*?<\/form>/)[0];
+  assert.doesNotMatch(filterRow, /id="refresh"|id="resume-upload"|name="view"/, 'only filters in the filter row');
+  assert.match(html, /<header[\s\S]*<\/nav>\s*<button type="button" id="resume-upload"[\s\S]*<\/header>/, 'upload right of the tabs');
+  assert.match(html, /<div class="status-row">\s*<button type="button" id="refresh" class="icon-button" aria-label="Refresh results" title="[^"]+">↻<\/button>\s*<p id="status"/);
+  assert.doesNotMatch(html, /class="shortcuts muted"/, 'no always-on shortcuts line');
+  assert.match(html, /<details class="dropdown shortcuts-help" id="shortcuts-help">[\s\S]*?<kbd>\?<\/kbd>/);
+});
+
+test('the view tabs sit above the job list with tracker counts and one pressed tab', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  assert.match(html, /id="view-tabs" class="view-tabs" role="group"[\s\S]*?<\/div>[\s\S]*?<div class="layout">/);
+  assert.deepEqual([...html.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['all', 'saved', 'applied', 'hidden']);
+
+  const w = load('jobTracking.js');
+  const counts = { saved: 3, applied: 1, hidden: 0 };
+  const tracking = w.JobTrackingUI.create({ counts: () => counts });
+  const tab = (view) => ({
+    dataset: { view }, attrs: {}, childNodes: [], listeners: [],
+    setAttribute(k, v) { this.attrs[k] = v; }, replaceChildren(...c) { this.childNodes = c; },
+    addEventListener(_t, fn) { this.listeners.push(fn); },
+    get label() { return this.childNodes.map((c) => (typeof c === 'string' ? c : c.text)).join(''); },
+  });
+  const tabs = ['all', 'saved', 'applied', 'hidden'].map(tab);
+  const picked = [];
+  const ctl = tracking.viewTabs(tabs, (v) => picked.push(v));
+  ctl.set('applied');
+  assert.deepEqual(tabs.map((t) => [t.label, t.attrs['aria-pressed']]),
+    [['All', 'false'], ['Saved 3', 'false'], ['Applied 1', 'true'], ['Hidden 0', 'false']]);
+  ctl.set('bogus');
+  assert.equal(ctl.current(), 'all', 'an unknown view from the URL falls back to All');
+  counts.saved = 4;
+  tabs[1].listeners[0]();
+  assert.deepEqual(picked, ['saved']);
+  assert.deepEqual([tabs[1].label, tabs[1].attrs['aria-pressed'], tabs[0].attrs['aria-pressed']], ['Saved 4', 'true', 'false']);
+});
+
+test('the ? key opens the keyboard shortcuts popover', () => {
+  const w = load('keyboard.js');
+  let onKey;
+  w.document.addEventListener = (_t, fn) => { onKey = fn; };
+  w.document.querySelector = () => null;
+  let focused = false;
+  const shortcuts = { open: false, querySelector: () => ({ focus() { focused = true; } }) };
+  w.JobKeyboard.attach({ view: {}, search: {}, shortcuts, onTrack() {} });
+  let prevented = false;
+  onKey({ key: '?', target: { tagName: 'BODY', classList: { contains: () => false } }, preventDefault() { prevented = true; } });
+  assert.deepEqual([shortcuts.open, focused, prevented], [true, true, true]);
+  shortcuts.open = false;
+  onKey({ key: '?', target: { tagName: 'INPUT' }, preventDefault() {} });
+  assert.equal(shortcuts.open, false, 'typing ? into a field is left alone');
 });
