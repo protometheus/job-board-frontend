@@ -25,6 +25,7 @@ window.JobResultsView = (() => {
    *   factsOf → the detail panel's one-line facts, joined by " · "; detailRows → labelled rows below it (resume match).
    *   The detail's title and actions sit in a header that stays pinned while the description scrolls.
    *   Apply is the one primary button; without it, the "View on" link is.
+   *   On narrow screens the panel is a full-screen sheet (detailSheet.js) with a "Back to jobs" button.
    */
   function create({
     list, detail, metaOf, factsOf = () => [], detailRows = () => [], linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
@@ -33,6 +34,7 @@ window.JobResultsView = (() => {
     const cards = new Map(); // job key → card button
     let openKey = null;
     let jobsShown = [];
+    const sheet = window.JobDetailSheet.create(detail);
 
     function linkButton(cls, link) {
       return el('a', { class: cls, href: link.href, target: '_blank', rel: 'noopener', text: link.label });
@@ -50,7 +52,9 @@ window.JobResultsView = (() => {
 
     /** Redraws the panel; keepScroll leaves the reader's place when the same job is redrawn (after Save…). */
     function renderDetail(job, { keepScroll = false } = {}) {
-      const head = el('div', { class: 'detail-head' }, [el('h2', { text: job.title })]);
+      const close = el('button', { type: 'button', class: 'secondary detail-close', text: '← Back to jobs' });
+      close.addEventListener('click', () => sheet.close());
+      const head = el('div', { class: 'detail-head' }, [close, el('h2', { text: job.title })]);
       const actions = actionsRow(job);
       if (actions) head.append(actions);
       detail.replaceChildren(head);
@@ -116,6 +120,7 @@ window.JobResultsView = (() => {
       onOpen(job);
       refresh(job);
       renderDetail(job);
+      sheet.show(button);
     }
 
     /** Shows jobs, replacing the list, or adding below it with { append: true } (Load more). */
@@ -126,6 +131,7 @@ window.JobResultsView = (() => {
         jobsShown = [];
         openKey = null;
         detail.hidden = true;
+        sheet.reset();
       }
       for (const job of jobs) {
         const button = el('button', { type: 'button', class: cardClass(job), 'aria-pressed': 'false' }, cardChildren(job));
@@ -155,13 +161,14 @@ window.JobResultsView = (() => {
       jobsShown = [];
       openKey = null;
       detail.hidden = true;
+      sheet.reset();
     }
 
     /** The jobs in list order, for keyboard navigation. */
     const jobs = () => jobsShown;
     const openJob = () => jobsShown.find((j) => keyOf(j) === openKey) || null;
 
-    return { render, refresh, open, jobs, openJob, showLoading, cardOf: (job) => cards.get(keyOf(job)) };
+    return { render, refresh, open, jobs, openJob, showLoading, cardOf: (job) => cards.get(keyOf(job)), sheet };
   }
 
   return { create, keyOf };

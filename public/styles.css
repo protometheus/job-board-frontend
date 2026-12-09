@@ -454,6 +454,27 @@ button:disabled { cursor: progress; }
 .detail-head .actions { align-items: center; }
 .detail-head .button-link { margin-top: 0; }
 .detail-head button.secondary { font-size: 14px; padding: 7px 13px; }
+/* "Back to jobs" shows only in the narrow-screen sheet below. */
+.detail-close { display: none; }
+/* Below the two-column breakpoint the detail is a full-screen sheet over the list (detailSheet.js
+   sets body.sheet-open); the page behind it doesn't scroll, and the pinned header sticks to the sheet's top. */
+@media (max-width: 859.98px) {
+  body:not(.sheet-open) .job-detail { display: none; }
+  .job-detail {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    overscroll-behavior: contain;
+    animation: sheet-in 0.18s ease-out;
+  }
+  body.sheet-open { overflow: hidden; }
+  .detail-head .detail-close { display: inline-block; margin-bottom: 10px; }
+}
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .job-detail { animation: none; } }
 .detail-facts { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .detail-rows { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 4px; font-size: 13px; }
 .detail-rows dt { color: var(--muted); }
