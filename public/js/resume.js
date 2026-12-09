@@ -167,6 +167,7 @@
     if (event.key === 'Enter' && !targetButton.hidden) retarget();
   });
   window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
+  window.JobDropdowns.attach(); // the "?" match legend closes on an outside click or Escape
   load()
     .then(() => {
       // Cards are hidden until the resume loads, so a link like /resume#target-card scrolls only now.
