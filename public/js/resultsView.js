@@ -14,15 +14,16 @@ window.JobResultsView = (() => {
    *           detailRows: (job) => [string, string][], linkOf: (job) => { href: string, label: string } | null,
    *           applyOf?: (job) => { href: string, label: string } | null,
    *           warningOf?: (job) => string | null, noticeOf?: (job) => string | null,
-   *           subMetaOf?: (job) => string, matchOf?: (job) => { score: number | null, tip: string } | null,
+   *           subMetaOf?: (job) => { text: string, kind?: string }[], matchOf?: (job) => { score: number | null, tip: string } | null,
    *           badgesOf?: (job) => string[], cardClassOf?: (job) => string[],
    *           actionsOf?: (job) => HTMLElement[], descriptionOf?: (job) => Node | null,
    *           onOpen?: (job) => void }} opts
    *   warningOf → amber icon + highlighted card; noticeOf → blue icon only; matchOf → resume-match ring first;
-   *   badgesOf → small labels after the title ("New", "Saved"); actionsOf → extra detail buttons.
+   *   badgesOf → small labels after the title ("New", "Saved"); actionsOf → extra detail buttons;
+   *   subMetaOf → the small line under the meta, one span per part (class "submeta-<kind>"), joined by " · ".
    */
   function create({
-    list, detail, metaOf, detailRows, linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => '',
+    list, detail, metaOf, detailRows, linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
     matchOf = () => null, badgesOf = () => [], cardClassOf = () => [], actionsOf = () => [], descriptionOf = null, onOpen = () => {},
   }) {
     const cards = new Map(); // job key → card button
@@ -78,9 +79,20 @@ window.JobResultsView = (() => {
         title.append(el('span', { class: `badge badge-${badge.toLowerCase()}`, text: badge }));
       }
       const children = [title, el('div', { class: 'job-meta', text: metaOf(job) })];
-      const sub = subMetaOf(job);
-      if (sub) children.push(el('div', { class: 'job-submeta', text: sub }));
+      const sub = subMetaLine(subMetaOf(job));
+      if (sub) children.push(sub);
       return children;
+    }
+
+    function subMetaLine(parts) {
+      const shown = parts.filter((p) => p && p.text);
+      if (!shown.length) return null;
+      const line = el('div', { class: 'job-submeta' });
+      shown.forEach((p, i) => {
+        if (i) line.append(document.createTextNode(' · '));
+        line.append(el('span', p.kind ? { class: `submeta-${p.kind}`, text: p.text } : { text: p.text }));
+      });
+      return line;
     }
 
     function cardClass(job) {

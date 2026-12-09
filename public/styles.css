@@ -167,8 +167,11 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 }
 
 .job-submeta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+/* Salary is the part worth spotting; the source is the least prominent. */
+.submeta-salary { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+.submeta-source { opacity: 0.75; font-size: 11px; }
 
-/* "!" age warning with a CSS-only tooltip (no inline styles/scripts, CSP-safe). */
+/* "!" age warning (and "↻" repost notice) with a CSS-only tooltip (no inline styles/scripts, CSP-safe). */
 .warn-icon {
   position: relative;
   display: inline-flex;
@@ -292,14 +295,12 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 .legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .legend-list li { display: flex; align-items: center; }
 
-/* Flagged cards: amber edge and tint so they stand out while scanning the list. */
+/* Flagged cards: an amber left edge (plus the icon) so they stand out without tinting the card. */
 .job-card.has-warning {
   border-left: 4px solid var(--warn);
   padding-left: 13px;
-  background: var(--warn-bg);
 }
 .job-card.has-warning .job-title, .job-title.has-icons { display: flex; align-items: center; }
-.job-card.has-warning .job-submeta { color: var(--warn-text); }
 
 /* The hidden attribute must win over component display rules (e.g. .warn-note's flex). */
 [hidden] { display: none !important; }
@@ -316,7 +317,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(
 }
 .warn-note .warn-icon { margin-top: 1px; }
 
-/* Blue "info" variant: reposted jobs. Same shape, different color; no card highlight. */
+/* Blue "info" variant: reposted jobs. Same shape, "↻" instead of "!", different color; no card highlight. */
 .warn-icon.info { background: var(--info); color: #ffffff; box-shadow: 0 0 0 2px var(--info-ring); }
 .warn-note.info { background: var(--info-bg); color: var(--info-text); }
 
@@ -365,7 +366,9 @@ button:disabled { cursor: progress; }
 .job-card:hover, .job-card[aria-pressed="true"] { border-color: var(--accent); filter: none; }
 /* Keep the amber edge on flagged cards when hovered or selected. */
 .job-card.has-warning:hover, .job-card.has-warning[aria-pressed="true"] { border-left-color: var(--warn); }
-.job-title { font-weight: 600; font-size: 16px; color: var(--accent); }
+.job-title { font-weight: 600; font-size: 16px; color: var(--text); }
+/* Titles use the text color so a long list isn't a wall of blue; the accent marks hover and the selected card. */
+.job-card:hover .job-title, .job-card[aria-pressed="true"] .job-title { color: var(--accent); }
 .job-meta { color: var(--muted); font-size: 13px; }
 
 .job-detail {
@@ -405,7 +408,8 @@ pre { background: var(--surface); border: 1px solid var(--border); padding: 12px
 .badge-new { background: var(--info-bg); color: var(--info-text); border-color: var(--info-ring); }
 .badge-saved { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); border-color: transparent; }
 .badge-applied { background: color-mix(in srgb, var(--match-strong) 16%, transparent); color: var(--text); border-color: transparent; }
-.job-card.is-opened .job-title { color: color-mix(in srgb, var(--accent) 65%, var(--muted)); }
+/* Opened cards: muted title, until hovered or selected. */
+.job-card.is-opened:not(:hover):not([aria-pressed="true"]) .job-title { color: var(--muted); font-weight: 500; }
 .job-card.is-hidden { opacity: 0.5; }
 button.track-button { font-size: 13px; padding: 7px 12px; }
 button.track-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
