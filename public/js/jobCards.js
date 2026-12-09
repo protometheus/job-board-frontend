@@ -40,15 +40,17 @@ window.JobCards = (() => {
    *           onStatus: (text: string) => void }} opts
    */
   function create({ list, detail, tracker, tracking, maxAgeLabel, hasResume, onTracked, onStatus }) {
+    /** Secondary "Tailor resume" (with a resume), then the Save / Applied / Hide toggles. */
     function actionsOf(job) {
-      const buttons = tracking.actionsOf(job, onTracked);
+      const actions = [];
       if (hasResume()) {
-        const button = el('button', { type: 'button', class: 'secondary track-button', text: 'Tailor resume to this job',
+        const button = el('button', { type: 'button', class: 'secondary', text: 'Tailor resume to this job',
           title: 'See how your resume fits this job title, and what to change, on the Resume tab' });
         button.addEventListener('click', () => tailor(job, button, onStatus));
-        buttons.push(button);
+        actions.push(button);
       }
-      return buttons;
+      actions.push(tracking.toggleGroup(job, onTracked));
+      return actions;
     }
 
     return window.JobResultsView.create({
@@ -70,15 +72,12 @@ window.JobCards = (() => {
         const last = new Date(job.lastRepostedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         return `Reposted ${job.repostCount} time${job.repostCount === 1 ? '' : 's'} · last reposted ${last}`;
       },
-      detailRows: (job) => [
-        ['Company', job.company],
-        ['Location', job.location],
-        ['Workplace', job.workplaceType],
-        ['Salary', job.salary],
-        ['Posted', formatDate(job.postedAt)],
-        ['Source', job.sourceName],
-        ...matchRows(job),
+      // The facts line repeats the card's meta in one place; the match rows are only here.
+      factsOf: (job) => [
+        job.company, job.location, job.workplaceType, job.salary,
+        formatDate(job.postedAt) && `Posted ${formatDate(job.postedAt)}`, job.sourceName && `via ${job.sourceName}`,
       ],
+      detailRows: matchRows,
       // Tracked jobs are stored without a match score; show no ring rather than "not enough skills".
       matchOf: (job) => ('match' in job ? matchOf(job) : null),
       badgesOf: tracking.badgesOf,

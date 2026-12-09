@@ -134,7 +134,7 @@ test('every dropdown on the Job Boards page is wired to close on an outside clic
 test('a job card shows salary as a chip, the source last and quietest, and reposts as ↻', () => {
   const w = load('match.js', 'resultsView.js', 'jobCards.js');
   const list = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; } };
-  const tracking = { actionsOf: () => [], badgesOf: () => [], cardClassOf: () => [] };
+  const tracking = { toggleGroup: () => null, badgesOf: () => [], cardClassOf: () => [] };
   w.JobCards.create({ list, detail: {}, tracker: {}, tracking, maxAgeLabel: () => 'Past month', hasResume: () => false, onTracked() {}, onStatus() {} })
     .render([
       { source: 'r', id: '1', title: 'Dev', workplaceType: 'Hybrid', salary: '$100k', ageDays: 2, sourceName: 'Remotive', repostCount: 2, lastRepostedAt: '2026-11-30T00:00:00Z' },
@@ -152,4 +152,47 @@ test('a job card shows salary as a chip, the source last and quietest, and repos
   assert.match(repost.attrs['aria-label'], /^Reposted 2 times/);
   assert.equal(repost.attrs['data-tip'], repost.attrs['aria-label']);
   assert.equal(w.JobUI.warningIcon('Old').text, '!', 'the age warning keeps its "!"');
+});
+
+test('the job detail pins title and actions, shows one facts line, and keeps the match rows', () => {
+  const w = load('match.js', 'highlight.js', 'resultsView.js', 'jobCards.js', 'jobTracking.js');
+  const store = {};
+  const tracker = { stateOf: (j) => store[j.id] || null, set: (j, s) => { store[j.id] = s; }, isNew: () => false, isOpened: () => false, markOpened() {} };
+  const tracking = w.JobTrackingUI.create(tracker);
+  const list = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, querySelectorAll: () => [] };
+  const detail = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; } };
+  const job = {
+    source: 'r', id: '1', title: 'Dev', company: 'Acme', location: 'USA', workplaceType: 'Remote', salary: '$100k',
+    postedAt: 'not a date', sourceName: 'Remotive', url: 'https://example.com/j', description: 'Build things.',
+  };
+  const view = w.JobCards.create({ list, detail, tracker, tracking, maxAgeLabel: () => '', hasResume: () => true, onTracked: (j) => view.refresh(j, { detail: true }), onStatus() {} });
+  view.render([job]);
+  view.open(job);
+  const [head, facts] = detail.childNodes;
+  assert.equal(head.attrs.class, 'detail-head');
+  assert.equal(head.childNodes[0].text, 'Dev');
+  const actions = head.childNodes[1].childNodes;
+  assert.deepEqual(actions.map((a) => a.attrs.class), ['button-link', 'secondary', 'track-group'], 'View is primary without Apply; Tailor is secondary');
+  assert.equal(facts.attrs.class, 'detail-facts');
+  assert.equal(facts.text, 'Acme · USA · Remote · $100k · via Remotive', 'one line, empty parts skipped');
+  assert.ok(!detail.childNodes.some((c) => c.tag === 'dl'), 'no repeated company/location rows');
+
+  const group = actions[2];
+  assert.equal(group.attrs.role, 'group');
+  assert.deepEqual(group.childNodes.map((b) => [b.text, b.attrs['aria-pressed'], b.attrs['aria-keyshortcuts']]),
+    [['☆ Save', 'false', 's'], ['Applied', 'false', 'a'], ['Hide', 'false', 'h']]);
+  tracking.toggle(job, 'saved', (j) => view.refresh(j, { detail: true }));
+  const saved = detail.childNodes[0].childNodes[1].childNodes[2].childNodes[0];
+  assert.deepEqual([saved.text, saved.attrs['aria-pressed']], ['★ Saved', 'true'], 'the s shortcut redraws the pressed toggle');
+});
+
+test('the Job Boards page alone is wider, the detail panel gets 3/5, and its pinned header is opaque', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/styles.css'), 'utf8');
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'), /<body class="jobs-page">/);
+  for (const page of ['resume.html', 'about.html']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../public', page), 'utf8'), /jobs-page/);
+  }
+  assert.match(css, /\.jobs-page \.container \{ max-width: 1280px; \}/);
+  assert.match(css, /grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\)/);
+  assert.match(css, /\.detail-head \{[^}]*position: sticky;[^}]*background: var\(--surface\);/);
 });
