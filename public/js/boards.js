@@ -17,14 +17,12 @@
   const tracking = window.JobTrackingUI.create(tracker);
 
   const form = document.getElementById('search-form');
-  const statusEl = document.getElementById('status');
   const refreshButton = document.getElementById('refresh');
   const loadMoreBox = document.getElementById('load-more');
   const loadMoreButton = loadMoreBox.querySelector('button');
   const resumeButton = document.getElementById('resume-upload');
-  const resumeStatus = document.getElementById('resume-upload-status');
   const gapsPanel = document.getElementById('skill-gaps');
-  const matchKey = document.getElementById('match-key');
+  const matchHelp = document.getElementById('match-help');
   const { maxAge: maxAgeSelect, sort: sortSelect, view: viewSelect } = form.elements;
   let hasResume = false;
 
@@ -48,12 +46,12 @@
   }
 
   const status = window.JobStatusLine.create({
-    statusEl, maxAgeSelect, filters, picker, maxAgeLabel, rerun: () => startSearch(),
+    statusEl: document.getElementById('status'), maxAgeSelect, filters, picker, maxAgeLabel, rerun: () => startSearch(),
   });
 
   const view = window.JobCards.create({
     list: document.getElementById('job-list'), detail: document.getElementById('job-detail'), tracker, tracking,
-    maxAgeLabel, hasResume: () => hasResume, onTracked, onStatus: (text) => { statusEl.textContent = text; },
+    maxAgeLabel, hasResume: () => hasResume, onTracked, onStatus: (text) => status.set(text),
   });
 
   // The query is fixed when "Search" is pressed; filter, sort and page changes reuse it.
@@ -86,7 +84,7 @@
       ...activeQuery, ...filters.params(), sort: sortSelect.value, maxAge: maxAgeSelect.value, page: String(page),
     });
     const more = page > 1;
-    statusEl.textContent = more ? 'Loading more…' : 'Searching…';
+    status.set(more ? 'Loading more…' : 'Searching…');
     if (!more) view.showLoading();
     setBusy(true);
     try {
@@ -110,7 +108,7 @@
     } catch (err) {
       if (seq !== requestSeq) return;
       if (!more) view.render([]);
-      statusEl.textContent = `Search failed: ${err.message}`;
+      status.set(`Search failed: ${err.message}`);
       console.error(err);
     } finally {
       if (seq === requestSeq) setBusy(false);
@@ -134,7 +132,7 @@
     if (viewSelect.value !== 'all') return showTracked(); // tracked views need no boards
     const sources = picker.selected();
     if (sources.length === 0) {
-      statusEl.textContent = 'Select at least one job board.';
+      status.set('Select at least one job board.');
       return;
     }
     activeQuery = { q: form.elements.q.value.trim(), location: form.elements.location.value.trim(), sources: sources.join(',') };
@@ -144,19 +142,19 @@
   /** Empty the server cache, then search again so every board is queried fresh. */
   async function refresh() {
     setBusy(true);
-    statusEl.textContent = 'Refreshing…';
+    status.set('Refreshing…');
     try {
       const res = await fetch('/api/cache/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (!res.ok) throw await window.JobBoardPicker.responseError(res);
       startSearch();
     } catch (err) {
-      statusEl.textContent = `Refresh failed: ${err.message}`;
+      status.set(`Refresh failed: ${err.message}`);
       setBusy(false);
       console.error(err);
     }
   }
 
-  /** With a resume: offer "Best match" and show the ring legend; without one, fall back to relevance. */
+  /** With a resume: offer "Best match" and its "?" ring legend next to Sort; without one, fall back to relevance. */
   function setResume(has) {
     hasResume = has;
     resumeUpload.setLabel(resumeButton, has);
@@ -164,7 +162,8 @@
     option.hidden = !has;
     option.disabled = !has;
     if (!has && sortSelect.value === 'match') sortSelect.value = 'relevance';
-    matchKey.hidden = !has;
+    matchHelp.hidden = !has;
+    if (!has) matchHelp.open = false;
   }
 
   /** Restores the search from the URL: form fields now, the boards once they're listed. */
@@ -191,15 +190,17 @@
   window.JobKeyboard.attach({ view, search: form.elements.q, onTrack: (job, state) => tracking.toggle(job, state, onTracked) });
   window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
   // Uploading a resume re-scores the results: reload them with match rings.
+  // Its messages lead the status line, so the search status shows beside them.
+  let uploadText = '';
   resumeUpload.attach({
     button: resumeButton,
     input: document.getElementById('resume-upload-file'),
     onStatus: (text) => {
-      resumeStatus.hidden = false;
-      resumeStatus.replaceChildren(text);
+      uploadText = text;
+      status.notice(text);
     },
     onUploaded: async () => {
-      resumeStatus.append(' ', el('a', { href: '/resume', text: 'See your skills' }));
+      status.notice(uploadText, ' ', el('a', { href: '/resume', text: 'See your skills' }));
       setResume(await loadResume());
       load(1);
     },
@@ -219,8 +220,7 @@
     .catch((err) => {
       // A network error means this app's own server is down; otherwise show the
       // server's message (e.g. the job search backend being unavailable).
-      statusEl.textContent =
-        err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load job boards: ${err.message}`;
+      status.set(err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load job boards: ${err.message}`);
       console.error(err);
     });
 })();

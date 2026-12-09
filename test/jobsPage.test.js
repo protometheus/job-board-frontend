@@ -1,6 +1,6 @@
 'use strict';
 
-// Pure helpers behind the Job Boards tab: filters, keyboard order, skill gaps.
+// Pure helpers behind the Job Boards tab: filters, keyboard order, skill gaps, status line.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -69,19 +69,64 @@ test('a click outside closes every open dropdown except the one clicked in', () 
   assert.equal(closed.open, false);
 });
 
-test('the status line says filters do not narrow tracked jobs', () => {
+// A stand-in for the <p id="status"> line: its text is what replaceChildren last put in it.
+function statusLine(count = 0) {
   const { JobStatusLine } = load('statusLine.js');
-  const statusEl = {};
-  const make = (count) => JobStatusLine.create({ statusEl, maxAgeSelect: {}, filters: { count: () => count }, picker: {}, maxAgeLabel: () => '', rerun() {} });
-  make(1).tracked('saved', 2);
-  assert.match(statusEl.textContent, /^2 saved jobs.*Filters apply to search results, not to saved jobs\.$/);
-  make(0).tracked('saved', 2);
-  assert.doesNotMatch(statusEl.textContent, /Filters/);
+  const statusEl = {
+    childNodes: [],
+    replaceChildren(...c) { this.childNodes = c; },
+    get textContent() { return this.childNodes.map((c) => (typeof c === 'string' ? c : c.text)).join(''); },
+  };
+  const line = JobStatusLine.create({ statusEl, maxAgeSelect: {}, filters: { count: () => count }, picker: {}, maxAgeLabel: () => '', rerun() {} });
+  return { line, statusEl };
+}
+
+test('the status line says filters do not narrow tracked jobs', () => {
+  const filtered = statusLine(1);
+  filtered.line.tracked('saved', 2);
+  assert.match(filtered.statusEl.textContent, /^2 saved jobs.*Filters apply to search results, not to saved jobs\.$/);
+  const unfiltered = statusLine(0);
+  unfiltered.line.tracked('saved', 2);
+  assert.doesNotMatch(unfiltered.statusEl.textContent, /Filters/);
+});
+
+test('resume upload messages lead the one status line and outlast search updates', () => {
+  const { line, statusEl } = statusLine();
+  line.set('Searching…');
+  assert.equal(statusEl.textContent, 'Searching…');
+  line.notice('Resume uploaded: found 3 skills.', ' ', { text: 'See your skills' });
+  assert.equal(statusEl.textContent, 'Resume uploaded: found 3 skills. See your skills · Searching…');
+  line.results({ total: 80, page: 1, pageSize: 25, hasMore: true }, 0);
+  assert.equal(statusEl.textContent, 'Resume uploaded: found 3 skills. See your skills · Showing 25 of 80+ jobs');
+  line.notice('Upload failed: too big');
+  assert.equal(statusEl.textContent, 'Upload failed: too big · Showing 25 of 80+ jobs', 'a new upload message replaces the old one');
+});
+
+test('skill gaps collapse to a one-line count that opens to the chips', () => {
+  const { JobSkillGaps } = load('skillGaps.js');
+  assert.equal(JobSkillGaps.summary(1), '1 skill these jobs want that you lack');
+  assert.equal(JobSkillGaps.summary(6), '6 skills these jobs want that you lack');
+  const panel = { replaceChildren(...c) { this.childNodes = c; } };
+  const job = (missing) => ({ match: { missing } });
+  JobSkillGaps.render(panel, [job(['Go', 'AWS']), job(['Go', 'AWS']), job(['Go'])]);
+  assert.equal(panel.hidden, false);
+  assert.equal(panel.childNodes[0].tag, 'summary', 'the count is the <details> summary');
+  assert.equal(panel.childNodes[0].text, '2 skills these jobs want that you lack');
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  assert.match(html, /<details id="skill-gaps" class="skill-gaps" hidden><\/details>/, 'collapsed by default');
+});
+
+test('the Job Boards page has one status line and a "?" match legend next to Sort', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  assert.equal((html.match(/role="status"/g) || []).length, 1);
+  assert.doesNotMatch(html, /resume-upload-status|match-key/);
+  assert.match(html, /<\/select>\s*<details class="dropdown match-help" id="match-help" hidden>[\s\S]*?id="match-legend"/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8'), /matchHelp\.hidden = !has;/);
 });
 
 test('every dropdown on the Job Boards page is wired to close on an outside click', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-  assert.equal((html.match(/<details class="dropdown"/g) || []).length, 2, 'job boards and More filters');
+  assert.equal((html.match(/<details class="dropdown[ "]/g) || []).length, 3, 'job boards, More filters and the match legend');
   assert.match(html, /<script src="\/js\/dropdowns\.js"><\/script>/);
   assert.match(fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8'), /JobDropdowns\.attach\(\)/);
 });

@@ -434,13 +434,35 @@ mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transpare
 @keyframes pulse { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
 
-/* Match legend, most-wanted missing skills and keyboard hint on the Job Boards tab. */
-.match-key { margin: -4px 0 12px; font-size: 13px; }
-.match-key summary { cursor: pointer; color: var(--accent); width: max-content; }
-.match-key .legend-list { margin-top: 8px; }
-.skill-gaps { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; margin-bottom: 14px; }
-.skill-gaps h2 { font-size: 14px; margin: 2px 0 8px; }
-.skill-gaps p { font-size: 13px; margin: 8px 0 0; }
+/* Match legend ("?" next to Sort), most-wanted missing skills and keyboard hint on the Job Boards tab. */
+.match-help { align-self: center; }
+.match-help-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.match-help-toggle::-webkit-details-marker { display: none; }
+.match-help[open] .match-help-toggle, .match-help-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.match-help-menu { width: max-content; max-width: min(340px, calc(100vw - 32px)); }
+.match-help-title { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.skill-gaps { margin: -4px 0 12px; font-size: 13px; }
+.skill-gaps summary { cursor: pointer; color: var(--accent); width: max-content; list-style: none; }
+.skill-gaps summary::-webkit-details-marker { display: none; }
+.skill-gaps summary::after { content: ' ▸'; }
+.skill-gaps[open] summary::after { content: ' ▾'; }
+.skill-gaps .chips { margin-top: 8px; }
+.skill-gaps p { margin: 8px 0 0; }
 .shortcuts { font-size: 12px; margin-top: 18px; }
 kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
 

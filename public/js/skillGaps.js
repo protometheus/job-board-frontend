@@ -22,14 +22,22 @@ window.JobSkillGaps = (() => {
     return { top, scored };
   }
 
-  /** Fills the panel, or hides it when fewer than 3 jobs are scored or nothing is missing twice. */
+  /** The collapsed one-liner: "6 skills these jobs want that you lack". */
+  function summary(count) {
+    return `${count} skill${count === 1 ? '' : 's'} these jobs want that you lack`;
+  }
+
+  /**
+   * Fills the panel (a <details>, collapsed until opened; it stays open or closed
+   * across reloads), or hides it when fewer than 3 jobs are scored or nothing is missing twice.
+   */
   function render(panel, jobs) {
     const { top, scored } = tally(jobs);
     const shown = top.filter((s) => s.count >= 2).slice(0, TOP);
     panel.hidden = scored < 3 || shown.length === 0;
     if (panel.hidden) return;
     panel.replaceChildren(
-      el('h2', { text: 'Skills these jobs ask for that your resume doesn’t list' }),
+      el('summary', { text: summary(shown.length) }),
       el('ul', { class: 'chips' }, shown.map((s) => el('li', { class: 'chip chip-gap', text: `${s.name} · ${s.count} of ${scored} jobs` }))),
       el('p', { class: 'muted' }, [
         document.createTextNode('Already have one? '),
@@ -39,5 +47,5 @@ window.JobSkillGaps = (() => {
     );
   }
 
-  return { tally, render };
+  return { tally, summary, render };
 })();
