@@ -1,17 +1,17 @@
 'use strict';
 
-// Job Boards tab: the Save / Mark applied / Hide buttons in the detail panel,
+// Job Boards tab: the Save / Applied / Hide toggles in the detail panel,
 // the badges and card styles they lead to, and the Show menu's counts.
 // The data itself is js/tracker.js.
 
 window.JobTrackingUI = (() => {
   const { el } = window.JobUI;
 
-  // [state, button label, label while active, card badge]
+  // [state, toggle label, label while pressed, card badge, keyboard shortcut]
   const BUTTONS = [
-    ['saved', '☆ Save', '★ Saved', 'Saved'],
-    ['applied', 'Mark applied', '✓ Applied', 'Applied'],
-    ['hidden', 'Hide', 'Unhide', 'Hidden'],
+    ['saved', '☆ Save', '★ Saved', 'Saved', 's'],
+    ['applied', 'Applied', '✓ Applied', 'Applied', 'a'],
+    ['hidden', 'Hide', 'Hidden', 'Hidden', 'h'],
   ];
 
   const VIEW_LABELS = { all: 'All results', saved: 'Saved', applied: 'Applied', hidden: 'Hidden' };
@@ -29,18 +29,22 @@ window.JobTrackingUI = (() => {
       return [tracker.isOpened(job) ? 'is-opened' : '', tracker.stateOf(job) === 'hidden' ? 'is-hidden' : ''].filter(Boolean);
     }
 
-    /** The three toggle buttons; onChange(job) runs after a change so the page can redraw. */
-    function actionsOf(job, onChange) {
+    /** The three compact toggles, grouped; onChange(job) runs after a change so the page can redraw. */
+    function toggleGroup(job, onChange) {
       const state = tracker.stateOf(job);
-      return BUTTONS.map(([s, label, active]) => {
+      const buttons = BUTTONS.map(([s, label, active, badge, key]) => {
         const on = state === s;
-        const button = el('button', { type: 'button', class: 'secondary track-button', 'aria-pressed': String(on), text: on ? active : label });
+        const button = el('button', {
+          type: 'button', class: 'track-toggle', 'aria-pressed': String(on), 'aria-keyshortcuts': key,
+          title: `${badge} (${key})`, text: on ? active : label,
+        });
         button.addEventListener('click', () => {
           tracker.set(job, on ? null : s);
           onChange(job);
         });
         return button;
       });
+      return el('div', { class: 'track-group', role: 'group', 'aria-label': 'Track this job' }, buttons);
     }
 
     /** Turns a state on, or off when the job already has it (keyboard s / a / h). */
@@ -58,7 +62,7 @@ window.JobTrackingUI = (() => {
       }
     }
 
-    return { badgesOf, cardClassOf, actionsOf, toggle, updateViewOptions };
+    return { badgesOf, cardClassOf, toggleGroup, toggle, updateViewOptions };
   }
 
   return { create, VIEW_LABELS };

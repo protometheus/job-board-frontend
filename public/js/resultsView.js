@@ -11,7 +11,8 @@ window.JobResultsView = (() => {
   /**
    * Wire a results list + detail panel.
    * @param {{ list: HTMLElement, detail: HTMLElement, metaOf: (job) => string,
-   *           detailRows: (job) => [string, string][], linkOf: (job) => { href: string, label: string } | null,
+   *           factsOf?: (job) => string[], detailRows?: (job) => [string, string][],
+   *           linkOf: (job) => { href: string, label: string } | null,
    *           applyOf?: (job) => { href: string, label: string } | null,
    *           warningOf?: (job) => string | null, noticeOf?: (job) => string | null,
    *           subMetaOf?: (job) => { text: string, kind?: string }[], matchOf?: (job) => { score: number | null, tip: string } | null,
@@ -20,10 +21,13 @@ window.JobResultsView = (() => {
    *           onOpen?: (job) => void }} opts
    *   warningOf → amber icon + highlighted card; noticeOf → blue icon only; matchOf → resume-match ring first;
    *   badgesOf → small labels after the title ("New", "Saved"); actionsOf → extra detail buttons;
-   *   subMetaOf → the small line under the meta, one span per part (class "submeta-<kind>"), joined by " · ".
+   *   subMetaOf → the small line under the meta, one span per part (class "submeta-<kind>"), joined by " · ";
+   *   factsOf → the detail panel's one-line facts, joined by " · "; detailRows → labelled rows below it (resume match).
+   *   The detail's title and actions sit in a header that stays pinned while the description scrolls.
+   *   Apply is the one primary button; without it, the "View on" link is.
    */
   function create({
-    list, detail, metaOf, detailRows, linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
+    list, detail, metaOf, factsOf = () => [], detailRows = () => [], linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
     matchOf = () => null, badgesOf = () => [], cardClassOf = () => [], actionsOf = () => [], descriptionOf = null, onOpen = () => {},
   }) {
     const cards = new Map(); // job key → card button
@@ -34,34 +38,39 @@ window.JobResultsView = (() => {
       return el('a', { class: cls, href: link.href, target: '_blank', rel: 'noopener', text: link.label });
     }
 
-    function renderDetail(job) {
-      detail.replaceChildren();
-      const dl = el('dl');
-      for (const [label, value] of detailRows(job).filter(([, v]) => v)) {
-        dl.append(el('dt', { text: label }), el('dd', { text: value }));
-      }
-      detail.append(el('h2', { text: job.title }));
-      const warning = warningOf(job);
-      if (warning) detail.append(el('p', { class: 'warn-note' }, [warningIcon(warning), document.createTextNode(` ${warning}`)]));
-      const notice = noticeOf(job);
-      if (notice) {
-        detail.append(el('p', { class: 'warn-note info' }, [warningIcon(notice, 'info'), document.createTextNode(` ${notice}`)]));
-      }
-      detail.append(dl);
+    function actionsRow(job) {
       const apply = applyOf(job);
       const link = linkOf(job);
       const actions = el('div', { class: 'actions' });
       if (apply) actions.append(linkButton('button-link apply', apply));
       if (link) actions.append(linkButton(apply ? 'button-link secondary' : 'button-link', link));
       actions.append(...actionsOf(job));
-      if (actions.childNodes.length) detail.append(actions);
+      return actions.childNodes.length ? actions : null;
+    }
+
+    /** Redraws the panel; keepScroll leaves the reader's place when the same job is redrawn (after Save…). */
+    function renderDetail(job, { keepScroll = false } = {}) {
+      const head = el('div', { class: 'detail-head' }, [el('h2', { text: job.title })]);
+      const actions = actionsRow(job);
+      if (actions) head.append(actions);
+      detail.replaceChildren(head);
+      const warning = warningOf(job);
+      if (warning) detail.append(el('p', { class: 'warn-note' }, [warningIcon(warning), document.createTextNode(` ${warning}`)]));
+      const notice = noticeOf(job);
+      if (notice) {
+        detail.append(el('p', { class: 'warn-note info' }, [warningIcon(notice, 'info'), document.createTextNode(` ${notice}`)]));
+      }
+      const facts = factsOf(job).filter(Boolean);
+      if (facts.length) detail.append(el('p', { class: 'detail-facts', text: facts.join(' · ') }));
+      const rows = detailRows(job).filter(([, v]) => v);
+      if (rows.length) detail.append(el('dl', { class: 'detail-rows' }, rows.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])));
       if (job.description) {
         // Plain text from the server; textContent + CSS pre-line keeps paragraphs without any HTML.
         const body = descriptionOf ? descriptionOf(job) : null;
         detail.append(el('h3', { text: 'Description' }), body || el('div', { class: 'description', text: job.description }));
       }
       detail.hidden = false;
-      detail.scrollTop = 0;
+      if (!keepScroll) detail.scrollTop = 0;
     }
 
     function cardChildren(job) {
@@ -134,7 +143,7 @@ window.JobResultsView = (() => {
         button.replaceChildren(...cardChildren(job));
         button.setAttribute('class', cardClass(job));
       }
-      if (redrawDetail && openKey === keyOf(job)) renderDetail(job);
+      if (redrawDetail && openKey === keyOf(job)) renderDetail(job, { keepScroll: true });
     }
 
     /** Placeholder cards while a new search loads, so the list doesn't jump. */

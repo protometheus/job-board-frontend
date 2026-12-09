@@ -63,6 +63,8 @@ body {
 main { flex: 1; }
 
 .container { width: 100%; max-width: 1100px; margin: 0 auto; padding-inline: 16px; }
+/* The Job Boards page is wider so the detail panel has room; Resume and About keep their prose widths. */
+.jobs-page .container { max-width: 1280px; }
 
 a { color: var(--accent); }
 
@@ -348,7 +350,7 @@ button:disabled { cursor: progress; }
 
 .layout { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
 @media (min-width: 860px) {
-  .layout:has(.job-detail:not([hidden])) { grid-template-columns: 1fr 1fr; }
+  .layout:has(.job-detail:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 
 .job-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -381,9 +383,24 @@ button:disabled { cursor: progress; }
   top: 16px;
 }
 .job-detail h2 { margin-top: 0; }
-.job-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
-.job-detail dt { color: var(--muted); }
-.job-detail dd { margin: 0; }
+/* Title and actions stay pinned while the description scrolls; the opaque background hides what scrolls under it. */
+.detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: -20px -20px 14px;
+  padding: 18px 20px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.detail-head h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; }
+.detail-head .actions { align-items: center; }
+.detail-head .button-link { margin-top: 0; }
+.detail-head button.secondary { font-size: 14px; padding: 7px 13px; }
+.detail-facts { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.detail-rows { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 4px; font-size: 13px; }
+.detail-rows dt { color: var(--muted); }
+.detail-rows dd { margin: 0; }
 .button-link {
   display: inline-block;
   margin-top: 12px;
@@ -411,8 +428,14 @@ pre { background: var(--surface); border: 1px solid var(--border); padding: 12px
 /* Opened cards: muted title, until hovered or selected. */
 .job-card.is-opened:not(:hover):not([aria-pressed="true"]) .job-title { color: var(--muted); font-weight: 500; }
 .job-card.is-hidden { opacity: 0.5; }
-button.track-button { font-size: 13px; padding: 7px 12px; }
-button.track-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+/* Save / Applied / Hide: one compact segmented group, pushed to the end of the actions row. */
+.track-group { display: inline-flex; margin-left: auto; }
+button.track-toggle { font-size: 12px; padding: 4px 10px; border-radius: 0; background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+button.track-toggle + button.track-toggle { margin-left: -1px; }
+button.track-toggle:first-child { border-radius: 6px 0 0 6px; }
+button.track-toggle:last-child { border-radius: 0 6px 6px 0; }
+button.track-toggle:hover { color: var(--accent); filter: none; }
+button.track-toggle[aria-pressed="true"] { position: relative; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: var(--accent); }
 
 /* Resume skills marked in a job description. */
 mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0 2px; }

@@ -250,7 +250,9 @@ function renderJobLinks(job, applyOf) {
     applyOf: applyOf(isHttpsUrl),
   }).render([job]);
   list.childNodes[0].childNodes[0].listeners.click();
-  const actions = detail.childNodes.find((c) => c.attrs && c.attrs.class === 'actions');
+  const head = detail.childNodes[0];
+  assert.equal(head.attrs.class, 'detail-head', 'title and actions sit in the pinned header');
+  const actions = head.childNodes.find((c) => c.attrs && c.attrs.class === 'actions');
   return actions ? actions.childNodes.map((a) => ({ ...a.attrs, text: a.text })) : [];
 }
 
@@ -264,6 +266,8 @@ test('the job detail shows an Apply button next to the required "View on" link',
   assert.equal(renderJobLinks({ ...FAKE_JOB, applyUrl: FAKE_JOB.url }, applyOf).length, 2);
   const unsafe = renderJobLinks({ ...FAKE_JOB, applyUrl: 'javascript:alert(1)' }, applyOf);
   assert.deepEqual(unsafe.map((a) => a.text), ['View on Remotive']);
+  assert.equal(unsafe[0].class, 'button-link', 'without Apply, "View on" is the primary button');
+  assert.equal(view.class, 'button-link secondary', 'with Apply, "View on" is secondary');
 });
 
 test('jobCards.js wires applyUrl through isHttpsUrl', async () => {
