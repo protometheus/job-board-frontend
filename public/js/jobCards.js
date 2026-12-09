@@ -55,12 +55,16 @@ window.JobCards = (() => {
       list,
       detail,
       metaOf: (job) => [job.company, job.location].filter(Boolean).join(' · '),
-      // Everything is remote-friendly, so only call out Hybrid.
-      subMetaOf: (job) =>
-        [job.workplaceType === 'Hybrid' ? 'Hybrid' : '', job.salary, ageText(job), job.sourceName].filter(Boolean).join(' · '),
+      // Everything is remote-friendly, so only call out Hybrid. Salary stands out; the source is quietest.
+      subMetaOf: (job) => [
+        { text: job.workplaceType === 'Hybrid' ? 'Hybrid' : '' },
+        { text: job.salary, kind: 'salary' },
+        { text: ageText(job) },
+        { text: job.sourceName, kind: 'source' },
+      ],
       warningOf: (job) =>
         job.nearMaxAge ? `Posted ${ageText(job)}, near your "${maxAgeLabel()}" limit. It may already be filled or closed.` : null,
-      // Blue "!" for jobs posted on more than one occasion (reposts are counted server-side).
+      // Blue "↻" for jobs posted on more than one occasion (reposts are counted server-side).
       noticeOf: (job) => {
         if (!(job.repostCount > 0)) return null;
         const last = new Date(job.lastRepostedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });

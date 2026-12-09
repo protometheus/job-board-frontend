@@ -29,12 +29,12 @@ window.JobUI = (() => {
   }
 
   /**
-   * Small "!" badge with a hover/focus tooltip (pure CSS, text via data-tip).
-   * variant 'warn' is amber (needs attention); 'info' is blue (good to know).
+   * Small round badge with a hover/focus tooltip (pure CSS, text via data-tip).
+   * variant 'warn' is an amber "!" (needs attention); 'info' is a blue "↻" (a repost: good to know).
    */
   function warningIcon(tip, variant = 'warn') {
-    const cls = variant === 'info' ? 'warn-icon info' : 'warn-icon';
-    return el('span', { class: cls, role: 'img', 'aria-label': tip, 'data-tip': tip, text: '!' });
+    const info = variant === 'info';
+    return el('span', { class: info ? 'warn-icon info' : 'warn-icon', role: 'img', 'aria-label': tip, 'data-tip': tip, text: info ? '↻' : '!' });
   }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';

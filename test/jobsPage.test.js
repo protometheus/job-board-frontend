@@ -11,7 +11,7 @@ const vm = require('vm');
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 function load(...files) {
-  const node = (tag) => ({ tag, attrs: {}, childNodes: [], setAttribute(k, v) { this.attrs[k] = v; }, append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, set textContent(v) { this.text = v; } });
+  const node = (tag) => ({ tag, attrs: {}, childNodes: [], setAttribute(k, v) { this.attrs[k] = v; }, append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, addEventListener() {}, set textContent(v) { this.text = v; } });
   const sandbox = { document: { createElement: node, createElementNS: (_n, t) => node(t), createTextNode: (t) => ({ text: t }), addEventListener() {} }, URL, URLSearchParams };
   sandbox.window = sandbox;
   for (const file of ['common.js', ...files]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
@@ -129,4 +129,27 @@ test('every dropdown on the Job Boards page is wired to close on an outside clic
   assert.equal((html.match(/<details class="dropdown[ "]/g) || []).length, 3, 'job boards, More filters and the match legend');
   assert.match(html, /<script src="\/js\/dropdowns\.js"><\/script>/);
   assert.match(fs.readFileSync(path.join(__dirname, '../public/js/boards.js'), 'utf8'), /JobDropdowns\.attach\(\)/);
+});
+
+test('a job card shows salary as a chip, the source last and quietest, and reposts as ↻', () => {
+  const w = load('match.js', 'resultsView.js', 'jobCards.js');
+  const list = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; } };
+  const tracking = { actionsOf: () => [], badgesOf: () => [], cardClassOf: () => [] };
+  w.JobCards.create({ list, detail: {}, tracker: {}, tracking, maxAgeLabel: () => 'Past month', hasResume: () => false, onTracked() {}, onStatus() {} })
+    .render([
+      { source: 'r', id: '1', title: 'Dev', workplaceType: 'Hybrid', salary: '$100k', ageDays: 2, sourceName: 'Remotive', repostCount: 2, lastRepostedAt: '2026-11-30T00:00:00Z' },
+      { source: 'r', id: '2', title: 'Ops', ageDays: null, sourceName: 'Jobicy' },
+    ]);
+  const [first, second] = list.childNodes.map((li) => li.childNodes[0]);
+  const sub = (card) => card.childNodes.find((c) => c.attrs && c.attrs.class === 'job-submeta');
+  assert.deepEqual(
+    sub(first).childNodes.map((c) => (c.tag ? [c.attrs.class || '', c.text] : c.text)),
+    [['', 'Hybrid'], ' · ', ['submeta-salary', '$100k'], ' · ', ['', '2d ago'], ' · ', ['submeta-source', 'Remotive']]
+  );
+  assert.deepEqual(sub(second).childNodes.map((c) => c.text), ['Jobicy'], 'empty parts are skipped');
+  const repost = first.childNodes[0].childNodes.find((c) => c.attrs && c.attrs.class === 'warn-icon info');
+  assert.equal(repost.text, '↻');
+  assert.match(repost.attrs['aria-label'], /^Reposted 2 times/);
+  assert.equal(repost.attrs['data-tip'], repost.attrs['aria-label']);
+  assert.equal(w.JobUI.warningIcon('Old').text, '!', 'the age warning keeps its "!"');
 });
