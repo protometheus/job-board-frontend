@@ -235,9 +235,10 @@ function renderJobLinks(job, applyOf) {
     querySelectorAll() { return []; },
     set textContent(v) { this.text = v; },
   });
-  const sandbox = { document: { createElement: node, createTextNode: (t) => ({ text: t }) }, URL };
+  const body = { classList: { add() {}, remove() {}, contains: () => false } };
+  const sandbox = { document: { body, createElement: node, createTextNode: (t) => ({ text: t }) }, URL, matchMedia: () => ({ matches: false }) };
   sandbox.window = sandbox;
-  for (const file of ['common.js', 'resultsView.js']) {
+  for (const file of ['common.js', 'detailSheet.js', 'resultsView.js']) {
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
   }
   const { isHttpsUrl } = sandbox.window.JobUI;

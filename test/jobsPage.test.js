@@ -12,7 +12,10 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 function load(...files) {
   const node = (tag) => ({ tag, attrs: {}, childNodes: [], setAttribute(k, v) { this.attrs[k] = v; }, append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, addEventListener() {}, set textContent(v) { this.text = v; } });
-  const sandbox = { document: { createElement: node, createElementNS: (_n, t) => node(t), createTextNode: (t) => ({ text: t }), addEventListener() {} }, URL, URLSearchParams };
+  const classes = new Set();
+  const body = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) } };
+  const sandbox = { document: { body, createElement: node, createElementNS: (_n, t) => node(t), createTextNode: (t) => ({ text: t }), addEventListener() {} }, URL, URLSearchParams };
+  sandbox.matchMedia = () => ({ matches: Boolean(sandbox.narrow) });
   sandbox.window = sandbox;
   for (const file of ['common.js', ...files]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
   return sandbox.window;
@@ -132,7 +135,7 @@ test('every dropdown on the Job Boards page is wired to close on an outside clic
 });
 
 test('a job card shows salary as a chip, the source last and quietest, and reposts as ↻', () => {
-  const w = load('match.js', 'resultsView.js', 'jobCards.js');
+  const w = load('match.js', 'detailSheet.js', 'resultsView.js', 'jobCards.js');
   const list = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; } };
   const tracking = { toggleGroup: () => null, badgesOf: () => [], cardClassOf: () => [] };
   w.JobCards.create({ list, detail: {}, tracker: {}, tracking, maxAgeLabel: () => 'Past month', hasResume: () => false, onTracked() {}, onStatus() {} })
@@ -155,7 +158,7 @@ test('a job card shows salary as a chip, the source last and quietest, and repos
 });
 
 test('the job detail pins title and actions, shows one facts line, and keeps the match rows', () => {
-  const w = load('match.js', 'highlight.js', 'resultsView.js', 'jobCards.js', 'jobTracking.js');
+  const w = load('match.js', 'highlight.js', 'detailSheet.js', 'resultsView.js', 'jobCards.js', 'jobTracking.js');
   const store = {};
   const tracker = { stateOf: (j) => store[j.id] || null, set: (j, s) => { store[j.id] = s; }, isNew: () => false, isOpened: () => false, markOpened() {} };
   const tracking = w.JobTrackingUI.create(tracker);
@@ -170,8 +173,9 @@ test('the job detail pins title and actions, shows one facts line, and keeps the
   view.open(job);
   const [head, facts] = detail.childNodes;
   assert.equal(head.attrs.class, 'detail-head');
-  assert.equal(head.childNodes[0].text, 'Dev');
-  const actions = head.childNodes[1].childNodes;
+  assert.deepEqual([head.childNodes[0].attrs.class, head.childNodes[0].text], ['secondary detail-close', '← Back to jobs']);
+  assert.equal(head.childNodes[1].text, 'Dev');
+  const actions = head.childNodes[2].childNodes;
   assert.deepEqual(actions.map((a) => a.attrs.class), ['button-link', 'secondary', 'track-group'], 'View is primary without Apply; Tailor is secondary');
   assert.equal(facts.attrs.class, 'detail-facts');
   assert.equal(facts.text, 'Acme · USA · Remote · $100k · via Remotive', 'one line, empty parts skipped');
@@ -182,7 +186,7 @@ test('the job detail pins title and actions, shows one facts line, and keeps the
   assert.deepEqual(group.childNodes.map((b) => [b.text, b.attrs['aria-pressed'], b.attrs['aria-keyshortcuts']]),
     [['☆ Save', 'false', 's'], ['Applied', 'false', 'a'], ['Hide', 'false', 'h']]);
   tracking.toggle(job, 'saved', (j) => view.refresh(j, { detail: true }));
-  const saved = detail.childNodes[0].childNodes[1].childNodes[2].childNodes[0];
+  const saved = detail.childNodes[0].childNodes[2].childNodes[2].childNodes[0];
   assert.deepEqual([saved.text, saved.attrs['aria-pressed']], ['★ Saved', 'true'], 'the s shortcut redraws the pressed toggle');
 });
 
@@ -249,4 +253,59 @@ test('the ? key opens the keyboard shortcuts popover', () => {
   shortcuts.open = false;
   onKey({ key: '?', target: { tagName: 'INPUT' }, preventDefault() {} });
   assert.equal(shortcuts.open, false, 'typing ? into a field is left alone');
+});
+
+test('on narrow screens the job detail is a sheet: Back or Escape closes it and refocuses the card', () => {
+  const w = load('detailSheet.js', 'keyboard.js');
+  const log = [];
+  const back = { focus: () => log.push('back') };
+  const card = { focus: () => log.push('card'), scrollIntoView: () => log.push('scroll') };
+  const detail = { hidden: false, querySelector: (sel) => (sel === '.detail-close' ? back : null) };
+  const sheet = w.JobDetailSheet.create(detail);
+  const body = w.document.body.classList;
+
+  sheet.show(card);
+  assert.ok(body.contains('sheet-open'));
+  assert.equal(sheet.isOpen(), false, 'wide screens: the side panel, not a sheet');
+  assert.deepEqual(log, [], 'wide screens: focus stays put');
+  sheet.close();
+  assert.deepEqual(log, [], 'wide screens: nothing to close');
+
+  w.narrow = true;
+  sheet.show(card);
+  assert.equal(sheet.isOpen(), true);
+  assert.deepEqual(log, ['back'], 'focus moves to Back to jobs');
+
+  let onKey;
+  w.document.addEventListener = (_t, fn) => { onKey = fn; };
+  w.document.querySelector = () => null;
+  const view = { sheet, jobs: () => ['a', 'b'], openJob: () => 'a', open() {}, cardOf: () => card };
+  w.JobKeyboard.attach({ view, search: {}, shortcuts: {}, onTrack() {} });
+  const press = (key) => {
+    let prevented = false;
+    onKey({ key, target: { tagName: 'BUTTON', classList: { contains: () => false } }, preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  log.length = 0;
+  assert.equal(press('j'), true);
+  assert.deepEqual(log, [], 'j/k in the sheet leave focus in it');
+  assert.equal(press('Escape'), true);
+  assert.ok(!body.contains('sheet-open'));
+  assert.deepEqual(log, ['card', 'scroll'], 'Escape returns focus to the card that opened it');
+  assert.equal(press('Escape'), false, 'Escape with no sheet open is left alone');
+
+  w.narrow = false;
+  assert.equal(press('j'), true);
+  assert.deepEqual(log, ['card', 'scroll', 'card', 'scroll'], 'wide screens: j focuses the card as before');
+});
+
+test('the narrow-screen sheet is CSS-only below the 860px breakpoint, with reduced motion respected', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/styles.css'), 'utf8');
+  assert.match(css, /\.detail-close \{ display: none; \}/);
+  const narrow = css.slice(css.indexOf('@media (max-width: 859.98px)'));
+  assert.match(narrow, /body:not\(\.sheet-open\) \.job-detail \{ display: none; \}/);
+  assert.match(narrow, /\.job-detail \{[^}]*position: fixed;[^}]*inset: 0;/);
+  assert.match(narrow, /body\.sheet-open \{ overflow: hidden; \}/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.job-detail \{ animation: none; \} \}/);
+  assert.equal(load('detailSheet.js').JobDetailSheet.NARROW, '(max-width: 859.98px)', 'JS and CSS share the breakpoint');
 });

@@ -2,7 +2,8 @@
 
 // Job Boards tab keyboard shortcuts: j / k (or ↓ / ↑ on a card) move between
 // jobs, s / a / h toggle Saved / Applied / Hidden on the open job, / jumps
-// to the search box and ? opens the shortcuts popover. Keys typed into a field are left alone.
+// to the search box and ? opens the shortcuts popover. Escape closes the narrow-screen
+// job sheet. Keys typed into a field are left alone.
 
 window.JobKeyboard = (() => {
   const TRACK_KEYS = { s: 'saved', a: 'applied', h: 'hidden' };
@@ -29,7 +30,8 @@ window.JobKeyboard = (() => {
       if (!job) return;
       view.open(job);
       const card = view.cardOf(job);
-      if (card) {
+      // In the narrow-screen sheet focus stays on its Back button; closing it returns to the card.
+      if (card && !view.sheet.isOpen()) {
         card.focus();
         card.scrollIntoView({ block: 'nearest' });
       }
@@ -40,7 +42,11 @@ window.JobKeyboard = (() => {
       if (document.querySelector('details.dropdown[open]')) return;
       const onCard = event.target.classList && event.target.classList.contains('job-card');
       const key = event.key;
-      if (key === '/') {
+      if (key === 'Escape') {
+        if (!view.sheet.isOpen()) return;
+        event.preventDefault();
+        view.sheet.close();
+      } else if (key === '/') {
         event.preventDefault();
         search.focus();
         search.select();
