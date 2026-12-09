@@ -76,6 +76,7 @@ a { color: var(--accent); }
 .logo-ring { fill: none; stroke: var(--accent); stroke-width: 3.4; }
 .logo-fill { fill: none; stroke: var(--match-strong); stroke-width: 3.4; stroke-linecap: round; }
 .logo-glyph { fill: none; stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.header-end { display: flex; align-items: center; gap: 12px; align-self: stretch; }
 .tabs { display: flex; gap: 4px; align-self: stretch; }
 .tabs a {
   display: flex;
@@ -157,7 +158,30 @@ a { color: var(--accent); }
 
 button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 500; }
 button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); filter: none; }
-.filter-controls button.secondary { font-size: 13px; padding: 6px 12px; }
+/* Job Boards page actions sit outside the filter row: Upload resume in the header, ↻ by the status line. */
+button.header-upload { font-size: 13px; padding: 6px 12px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .header-end { gap: 6px; }
+  .tabs a { padding-inline: 8px; }
+  button.header-upload { padding-inline: 8px; }
+}
+button.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+button.icon-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); filter: none; }
+button.icon-button:disabled { opacity: 0.5; }
 
 .visually-hidden {
   position: absolute;
@@ -340,6 +364,39 @@ button { background: var(--accent); color: var(--accent-text); border: none; fon
 button:hover { filter: brightness(1.08); }
 
 .status { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.status-row { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.status-row .status { margin: 0; }
+
+/* All / Saved / Applied / Hidden tabs above the job list, with the keyboard shortcuts popover. */
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.view-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+button.view-tab {
+  margin-bottom: -1px;
+  padding: 6px 10px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+button.view-tab:hover { color: var(--text); filter: none; }
+button.view-tab[aria-pressed="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.view-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.shortcuts-toggle { list-style: none; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; }
+.shortcuts-toggle::-webkit-details-marker { display: none; }
+.shortcuts-toggle:hover, .shortcuts-help[open] .shortcuts-toggle { color: var(--accent); }
+.shortcuts-menu { left: auto; right: 0; width: max-content; max-width: calc(100vw - 32px); }
+.shortcuts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 
 .load-more { display: flex; justify-content: center; margin: 4px 0 32px; }
 .load-more button { min-width: 160px; font-size: 13px; padding: 8px 16px; }
@@ -461,7 +518,7 @@ mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transpare
 @keyframes pulse { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
 
-/* Match legend ("?" next to Sort), most-wanted missing skills and keyboard hint on the Job Boards tab. */
+/* Match legend ("?" next to Sort) and most-wanted missing skills on the Job Boards tab. */
 .match-help { align-self: center; }
 .match-help-toggle {
   display: inline-flex;
@@ -490,7 +547,6 @@ mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transpare
 .skill-gaps[open] summary::after { content: ' ▾'; }
 .skill-gaps .chips { margin-top: 8px; }
 .skill-gaps p { margin: 8px 0 0; }
-.shortcuts { font-size: 12px; margin-top: 18px; }
 kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
 
 /* Resume tab: drop zone, section nav, skill editing, copy. */

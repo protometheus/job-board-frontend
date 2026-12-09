@@ -1,8 +1,8 @@
 'use strict';
 
 // Job Boards tab keyboard shortcuts: j / k (or ↓ / ↑ on a card) move between
-// jobs, s / a / h toggle Saved / Applied / Hidden on the open job, and / jumps
-// to the search box. Keys typed into a field are left alone.
+// jobs, s / a / h toggle Saved / Applied / Hidden on the open job, / jumps
+// to the search box and ? opens the shortcuts popover. Keys typed into a field are left alone.
 
 window.JobKeyboard = (() => {
   const TRACK_KEYS = { s: 'saved', a: 'applied', h: 'hidden' };
@@ -20,9 +20,10 @@ window.JobKeyboard = (() => {
   }
 
   /**
-   * @param {{ view: object, search: HTMLInputElement, onTrack: (job, state: string) => void }} opts
+   * @param {{ view: object, search: HTMLInputElement, shortcuts: HTMLDetailsElement,
+   *           onTrack: (job, state: string) => void }} opts
    */
-  function attach({ view, search, onTrack }) {
+  function attach({ view, search, shortcuts, onTrack }) {
     function move(step) {
       const job = neighbor(view.jobs(), view.openJob(), step);
       if (!job) return;
@@ -43,6 +44,10 @@ window.JobKeyboard = (() => {
         event.preventDefault();
         search.focus();
         search.select();
+      } else if (key === '?') {
+        event.preventDefault();
+        shortcuts.open = true;
+        shortcuts.querySelector('summary').focus();
       } else if (key === 'j' || (onCard && key === 'ArrowDown')) {
         event.preventDefault();
         move(1);
