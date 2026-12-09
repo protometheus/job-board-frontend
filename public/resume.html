@@ -21,23 +21,28 @@
 
   <main class="container resume-page">
     <h1>Resume</h1>
-    <p class="muted">
-      Upload your resume to see how well each job matches your skills. Each job card then shows a ring:
-      the fuller and greener, the better the match. Hover over it for the score.
-      After an upload you also get an ATS report: how an applicant tracking system would read the file.
-      The file is read on this machine and only the analysis is saved, not the file, its text or your contact details. It is deleted when the app restarts.
-    </p>
+    <div class="resume-intro">
+      <p class="muted">Upload your resume to see how well each job matches you, plus an ATS report.</p>
+      <details class="dropdown match-help" id="match-help">
+        <summary class="match-help-toggle" aria-label="What the match rings mean" title="What the match rings mean">?</summary>
+        <div class="dropdown-menu match-help-menu">
+          <p class="match-help-title">What the match rings mean</p>
+          <ul id="match-legend" class="legend-list"></ul>
+        </div>
+      </details>
+    </div>
 
+    <div class="resume-upload drop-zone" id="drop-zone">
+      <button type="button" id="resume-upload">Upload resume</button>
+      <span class="muted">or drop it here · PDF, Word (.docx), .txt or .md, up to 10 MB</span>
+      <p class="drop-note muted">Read on this machine. Only the analysis is saved, never the file or your contact details, and it is deleted when the app restarts.</p>
+      <input type="file" id="resume-upload-file" class="visually-hidden" tabindex="-1" aria-hidden="true">
+    </div>
     <div class="target-role">
       <label for="target-role">Target job <span class="muted">(optional)</span></label>
       <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
       <button type="button" id="target-update" class="secondary" hidden>Update fit</button>
-      <span class="muted">See how your resume fits the role and what to change. Enter it before uploading, or change it any time after and press Update fit.</span>
-    </div>
-    <div class="resume-upload drop-zone" id="drop-zone">
-      <button type="button" id="resume-upload">Upload resume</button>
-      <span class="muted">or drop it here · PDF, Word (.docx), .txt or .md, up to 10 MB</span>
-      <input type="file" id="resume-upload-file" class="visually-hidden" tabindex="-1" aria-hidden="true">
+      <span class="muted">Get a fit score and what to change for this role.</span>
     </div>
     <p id="resume-status" class="status" role="status" aria-live="polite"></p>
     <nav id="report-nav" class="report-nav" aria-label="Report sections" hidden></nav>
@@ -79,11 +84,6 @@
       <h2 id="ats-view-heading">What an ATS sees</h2>
       <div id="ats-view"></div>
     </section>
-
-    <div class="legend" aria-label="Match colors">
-      <h2>Match colors</h2>
-      <ul id="match-legend" class="legend-list"></ul>
-    </div>
   </main>
 
   <footer class="site-footer">
@@ -93,6 +93,7 @@
   </footer>
 
   <script src="/js/common.js"></script>
+  <script src="/js/dropdowns.js"></script>
   <script src="/js/resumeUpload.js"></script>
   <script src="/js/atsReport.js"></script>
   <script src="/js/roleFit.js"></script>

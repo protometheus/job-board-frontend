@@ -270,7 +270,7 @@ button.icon-button:disabled { opacity: 0.5; }
 .resume-page { max-width: 760px; padding-block: 24px 32px; }
 .muted { color: var(--muted); }
 .resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 20px 8px; }
-.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 20px; }
+.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 12px; }
 .target-role label { font-weight: 600; }
 .target-role input { flex: 1 1 260px; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
 .target-role > .muted { flex-basis: 100%; font-size: 13px; }
@@ -317,7 +317,6 @@ button.icon-button:disabled { opacity: 0.5; }
 .ats-fail { border-color: var(--match-low); }
 .ats-missing { color: var(--match-low); }
 .ats-text { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 13px; line-height: 1.45; }
-.legend h2 { font-size: 16px; }
 .legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .legend-list li { display: flex; align-items: center; }
 
@@ -573,6 +572,10 @@ kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5p
 /* Resume tab: drop zone, section nav, skill editing, copy. */
 .drop-zone { padding: 16px; border: 2px dashed var(--border); border-radius: var(--radius); }
 .drop-zone.drag-over { border-color: var(--accent); background: var(--info-bg); }
+.drop-note { flex-basis: 100%; margin: 0; font-size: 12px; }
+.resume-intro { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.resume-intro p { margin: 0; }
+.resume-intro .match-help-menu { left: auto; right: 0; }
 .report-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; margin-bottom: 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
 .report-nav ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; flex: 1; }
 .report-nav a { font-size: 14px; font-weight: 500; text-decoration: none; }
@@ -588,7 +591,7 @@ kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5p
 
 @media print {
   .site-header .tabs, .site-footer, .target-role, .drop-zone, .report-nav, .skill-add, .chip-remove,
-  .actions, .copy-button, #resume-status, .legend { display: none !important; }
+  .actions, .copy-button, #resume-status, .resume-intro { display: none !important; }
   body { background: #fff; color: #000; }
   .resume-profile { break-inside: avoid; border-color: #bbb; }
   .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }

@@ -52,3 +52,23 @@ test('the add-skill form has its own status line, so results show where the user
   const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
   assert.match(html, /<form id="skill-add"[\s\S]*class="skill-status status" role="status"[\s\S]*<\/form>/);
 });
+
+test('the drop zone leads the page, with the privacy note inside it, then the target job', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
+  const at = (s) => html.indexOf(s);
+  assert.ok(at('<h1>Resume</h1>') < at('id="drop-zone"'));
+  assert.ok(at('id="drop-zone"') < at('class="target-role"'), 'the target job comes after the drop zone');
+  assert.match(html, /id="drop-zone">[\s\S]*?class="drop-note muted">Read on this machine[\s\S]*?<\/div>\s*<div class="target-role">/);
+  assert.ok(at('id="target-update"') > -1, 'Update fit stays');
+});
+
+test('the match colors show as a "?" popover, not a section at the bottom', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
+  assert.doesNotMatch(html, /Match colors|class="legend"/);
+  assert.match(html, /<details class="dropdown match-help" id="match-help">[\s\S]*?id="match-legend" class="legend-list"/);
+  assert.ok(html.indexOf('/js/dropdowns.js') < html.indexOf('/js/resume.js'));
+  assert.equal((html.match(/id="match-legend"/g) || []).length, 1);
+  const css = fs.readFileSync(path.join(__dirname, '../public/styles.css'), 'utf8');
+  const print = css.slice(css.indexOf('@media print'));
+  for (const sel of ['.target-role', '.drop-zone', '.resume-intro']) assert.ok(print.includes(sel), `${sel} is hidden in print`);
+});
