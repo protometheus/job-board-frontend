@@ -1,11 +1,23 @@
+/* ==========================================================================
+   Tokens: colors (light, then dark), type scale and spacing scale.
+   Use these everywhere; 1-3px values (hairline nudges, pill padding) stay literal.
+   ========================================================================== */
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
   --text: #1c1e21;
   --muted: #5f6670;
+  /* Least prominent text (a card's source name); still at least 4.5:1 on --surface. */
+  --faint: #6c727a;
   --border: #dde1e6;
   --accent: #0a66c2;
   --accent-text: #ffffff;
+  /* Text on the saturated badge fills (match, priority and ATS colors, the info icon). */
+  --on-color: #ffffff;
+  /* Text on the amber fills (--warn, --match-fair), which stay bright in both themes. */
+  --on-warn: #1c1e21;
+  --error: #c0392b;
+  --shadow: rgba(0, 0, 0, 0.12);
   --warn: #f5b301;
   --warn-bg: #fff8e1;
   --warn-text: #7a5600;
@@ -19,6 +31,20 @@
   --match-fair: #e8a200;
   --match-low: #d93025;
   --match-none: #9aa0a6;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
   --radius: 8px;
   color-scheme: light;
 }
@@ -29,9 +55,12 @@
     --surface: #1f2226;
     --text: #e8eaed;
     --muted: #9aa0a6;
+    --faint: #8c9298;
     --border: #33373d;
     --accent: #4d9be6;
     --accent-text: #0b0c0d;
+    --on-color: #0b0c0d;
+    --error: #f28b82;
     --warn-bg: #2b2616;
     --warn-text: #f5c542;
     --warn-ring: #5c4a12;
@@ -48,11 +77,14 @@
   }
 }
 
+/* ==========================================================================
+   Base elements and utilities
+   ========================================================================== */
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: var(--text-base)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   display: flex;
@@ -62,11 +94,42 @@ body {
 
 main { flex: 1; }
 
-.container { width: 100%; max-width: 1100px; margin: 0 auto; padding-inline: 16px; }
+a { color: var(--accent); }
+
+input, select, button {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+button { background: var(--accent); color: var(--accent-text); border: none; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+button:disabled { cursor: progress; }
+
+/* The hidden attribute must win over component display rules (e.g. .warn-note's flex). */
+[hidden] { display: none !important; }
+
+kbd { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px var(--space-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+pre { background: var(--surface); border: 1px solid var(--border); padding: var(--space-3); border-radius: 6px; overflow-x: auto; }
+
+.muted { color: var(--muted); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Page shell: container, header and tabs, footer, prose pages
+   ========================================================================== */
+.container { width: 100%; max-width: 1100px; margin: 0 auto; padding-inline: var(--space-4); }
 /* The Job Boards page is wider so the detail panel has room; Resume and About keep their prose widths. */
 .jobs-page .container { max-width: 1280px; }
-
-a { color: var(--accent); }
 
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
@@ -76,12 +139,12 @@ a { color: var(--accent); }
 .logo-ring { fill: none; stroke: var(--accent); stroke-width: 3.4; }
 .logo-fill { fill: none; stroke: var(--match-strong); stroke-width: 3.4; stroke-linecap: round; }
 .logo-glyph { fill: none; stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.header-end { display: flex; align-items: center; gap: 12px; align-self: stretch; }
-.tabs { display: flex; gap: 4px; align-self: stretch; }
+.header-end { display: flex; align-items: center; gap: var(--space-3); align-self: stretch; }
+.tabs { display: flex; gap: var(--space-1); align-self: stretch; }
 .tabs a {
   display: flex;
   align-items: center;
-  padding-inline: 12px;
+  padding-inline: var(--space-3);
   text-decoration: none;
   color: var(--muted);
   border-bottom: 3px solid transparent;
@@ -89,81 +152,21 @@ a { color: var(--accent); }
 .tabs a:hover { color: var(--text); }
 .tabs a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
-#search-form {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-#search-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: var(--text-sm); padding-block: var(--space-4); }
 
-/* Job Boards search panel: one search row, one compact filter row. */
-.search-panel { margin-block: 20px 12px; }
-.search-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.search-row input { flex: 1 1 220px; min-width: 0; font-size: 15px; padding: 10px 12px; }
-.search-row button { flex: 0 0 auto; padding-inline: 22px; }
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-/* Job boards checklist dropdown (native <details>, so it works without JS). */
-.dropdown { position: relative; }
-.dropdown-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  font-size: 13px;
-  cursor: pointer;
-  user-select: none;
-}
-.dropdown-toggle::-webkit-details-marker { display: none; }
-.dropdown-toggle::after { content: '▾'; color: var(--muted); font-size: 11px; }
-.dropdown[open] .dropdown-toggle { border-color: var(--accent); }
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 20;
-  width: min(460px, calc(100vw - 32px));
-  padding: 10px 12px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-.dropdown-actions { display: flex; gap: 14px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
-.link-button { background: none; border: none; padding: 0; color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; }
-.link-button:hover { text-decoration: underline; filter: none; }
+.prose { max-width: 720px; padding-block: var(--space-5); }
 
-.boards { border: none; margin: 0; padding: 0; min-width: 0; }
-.checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; }
-#search-form .check { flex-direction: row; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text); cursor: pointer; }
-.check-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.check input { flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
-.check .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.check .count.error { color: #c0392b; }
-.filter-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.filter-controls select { font-size: 13px; padding: 6px 8px; }
-
+/* ==========================================================================
+   Buttons and links styled as buttons
+   ========================================================================== */
 button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 500; }
 button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); filter: none; }
 /* Job Boards page actions sit outside the filter row: Upload resume in the header, ↻ by the status line. */
-button.header-upload { font-size: 13px; padding: 6px 12px; white-space: nowrap; }
+button.header-upload { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); white-space: nowrap; }
 @media (max-width: 600px) {
-  .header-end { gap: 6px; }
-  .tabs a { padding-inline: 8px; }
-  button.header-upload { padding-inline: 8px; }
+  .header-end { gap: var(--space-1); }
+  .tabs a { padding-inline: var(--space-2); }
+  button.header-upload { padding-inline: var(--space-2); }
 }
 button.icon-button {
   display: inline-flex;
@@ -177,27 +180,245 @@ button.icon-button {
   border-radius: 50%;
   background: var(--bg);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 button.icon-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); filter: none; }
 button.icon-button:disabled { opacity: 0.5; }
 
-.visually-hidden {
+.link-button { background: none; border: none; padding: 0; color: var(--accent); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+.link-button:hover { text-decoration: underline; filter: none; }
+
+.button-link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.button-link.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px); }
+
+/* ==========================================================================
+   Dropdowns (native <details>, so they work without JS): boards, More filters,
+   keyboard shortcuts and the "?" match legend
+   ========================================================================== */
+.dropdown { position: relative; }
+.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.dropdown-toggle::-webkit-details-marker { display: none; }
+.dropdown-toggle::after { content: '▾'; color: var(--muted); font-size: var(--text-xs); }
+.dropdown[open] .dropdown-toggle { border-color: var(--accent); }
+.dropdown-menu {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 20;
+  width: min(460px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--space-2) var(--space-5) var(--shadow);
+}
+.dropdown-actions { display: flex; gap: var(--space-4); padding-bottom: var(--space-2); margin-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+
+.shortcuts-toggle { list-style: none; color: var(--muted); font-size: var(--text-sm); cursor: pointer; user-select: none; }
+.shortcuts-toggle::-webkit-details-marker { display: none; }
+.shortcuts-toggle:hover, .shortcuts-help[open] .shortcuts-toggle { color: var(--accent); }
+.shortcuts-menu { left: auto; right: 0; width: max-content; max-width: calc(100vw - 2 * var(--space-4)); }
+.shortcuts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-sm); }
+
+/* Match legend ("?" next to Sort, and beside the Resume page intro). */
+.match-help { align-self: center; }
+.match-help-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.match-help-toggle::-webkit-details-marker { display: none; }
+.match-help[open] .match-help-toggle, .match-help-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.match-help-menu { width: max-content; max-width: min(340px, calc(100vw - 2 * var(--space-4))); }
+.match-help-title { font-size: var(--text-sm); font-weight: 600; margin: 0 0 var(--space-2); }
+.legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
+.legend-list li { display: flex; align-items: center; }
+
+/* ==========================================================================
+   Job Boards: search panel, boards checklist, filters
+   ========================================================================== */
+#search-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+#search-form label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--muted); }
+#search-form[aria-busy="true"] { opacity: 0.6; }
+
+/* One search row, one compact filter row. */
+.search-panel { margin-block: var(--space-5) var(--space-3); }
+.search-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.search-row input { flex: 1 1 220px; min-width: 0; font-size: var(--text-base); padding: var(--space-2) var(--space-3); }
+.search-row button { flex: 0 0 auto; padding-inline: var(--space-5); }
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.filter-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.filter-controls select { font-size: var(--text-sm); padding: var(--space-1) var(--space-2); }
+
+.boards { border: none; margin: 0; padding: 0; min-width: 0; }
+.checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-1) var(--space-4); }
+#search-form .check { flex-direction: row; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--text-sm); color: var(--text); cursor: pointer; }
+.check-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check input { flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
+.check .count { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.check .count.error { color: var(--error); }
+.check .retry { font-size: var(--text-xs); }
+
+/* More filters menu and the chips for filters that are on. */
+.filters-menu { min-width: 260px; }
+.filters-menu fieldset { border: none; margin: 0 0 var(--space-3); padding: 0; }
+.filters-menu legend, .filters-label { font-size: var(--text-xs); font-weight: 600; color: var(--muted); margin-bottom: var(--space-1); padding: 0; }
+.filters-menu input[type="text"] { width: 100%; box-sizing: border-box; padding: var(--space-1) var(--space-2); margin: var(--space-1) 0 var(--space-2); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+
+/* ==========================================================================
+   Job Boards: status line, view tabs, Load more, skill gaps
+   ========================================================================== */
+.status { color: var(--muted); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
+.status-row { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.status-row .status { margin: 0; }
+
+/* All / Saved / Applied / Hidden tabs above the job list, with the keyboard shortcuts popover. */
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.view-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+button.view-tab {
+  margin-bottom: -1px;
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+button.view-tab:hover { color: var(--text); filter: none; }
+button.view-tab[aria-pressed="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.view-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.load-more { display: flex; justify-content: center; margin: var(--space-1) 0 var(--space-6); }
+.load-more button { min-width: 160px; font-size: var(--text-sm); padding: var(--space-2) var(--space-4); }
+.load-more button:disabled { opacity: 0.4; cursor: default; }
+.page-info { color: var(--muted); font-size: var(--text-sm); min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Most-wanted skills the resume lacks, collapsed to a one-line count. */
+.skill-gaps { margin: calc(-1 * var(--space-1)) 0 var(--space-3); font-size: var(--text-sm); }
+.skill-gaps summary { cursor: pointer; color: var(--accent); width: max-content; list-style: none; }
+.skill-gaps summary::-webkit-details-marker { display: none; }
+.skill-gaps summary::after { content: ' ▸'; }
+.skill-gaps[open] summary::after { content: ' ▾'; }
+.skill-gaps .chips { margin-top: var(--space-2); }
+.skill-gaps p { margin: var(--space-2) 0 0; }
+
+/* ==========================================================================
+   Job Boards: list layout and job cards
+   ========================================================================== */
+.layout { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin-bottom: var(--space-6); }
+@media (min-width: 860px) {
+  .layout:has(.job-detail:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 
-.job-submeta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-/* Salary is the part worth spotting; the source is the least prominent. */
-.submeta-salary { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
-.submeta-source { opacity: 0.75; font-size: 11px; }
+.job-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.job-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  font-weight: normal;
+}
+.job-card:hover, .job-card[aria-pressed="true"] { border-color: var(--accent); filter: none; }
+/* Flagged cards: an amber left edge (plus the icon) so they stand out without tinting the card.
+   The left padding drops by the extra 3px of border so the text stays aligned. */
+.job-card.has-warning {
+  border-left: 4px solid var(--warn);
+  padding-left: calc(var(--space-4) - 3px);
+}
+/* Keep the amber edge on flagged cards when hovered or selected. */
+.job-card.has-warning:hover, .job-card.has-warning[aria-pressed="true"] { border-left-color: var(--warn); }
+.job-card.has-warning .job-title, .job-title.has-icons { display: flex; align-items: center; }
+.job-title { font-weight: 600; font-size: var(--text-lg); color: var(--text); }
+/* Titles use the text color so a long list isn't a wall of blue; the accent marks hover and the selected card. */
+.job-card:hover .job-title, .job-card[aria-pressed="true"] .job-title { color: var(--accent); }
+.job-meta { color: var(--muted); font-size: var(--text-sm); }
+.job-submeta { color: var(--muted); font-size: var(--text-sm); margin-top: 2px; }
+/* Salary is the part worth spotting; the source is the least prominent (a fainter color, not opacity, to keep contrast). */
+.submeta-salary { display: inline-block; padding: 0 var(--space-1); border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+.submeta-source { color: var(--faint); font-size: var(--text-xs); }
 
-/* "!" age warning (and "↻" repost notice) with a CSS-only tooltip (no inline styles/scripts, CSP-safe). */
+/* Job tracking: badges after the title, opened and hidden cards. */
+.badge { display: inline-block; margin-left: var(--space-2); padding: 1px var(--space-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; vertical-align: 2px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.badge-new { background: var(--info-bg); color: var(--info-text); border-color: var(--info-ring); }
+.badge-saved { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); border-color: transparent; }
+.badge-applied { background: color-mix(in srgb, var(--match-strong) 16%, transparent); color: var(--text); border-color: transparent; }
+/* Opened cards: muted title, until hovered or selected. */
+.job-card.is-opened:not(:hover):not([aria-pressed="true"]) .job-title { color: var(--muted); font-weight: 500; }
+.job-card.is-hidden { opacity: 0.5; }
+
+/* Placeholder cards while a search loads. */
+.skeleton { list-style: none; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.skeleton-line { height: 10px; width: 45%; margin: var(--space-2) 0; border-radius: 4px; background: var(--border); animation: pulse 1.2s ease-in-out infinite; }
+.skeleton-line.wide { width: 70%; height: 14px; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
+
+/* ==========================================================================
+   Warning and match icons, their CSS-only tooltips (CSP-safe), warning notes
+   ========================================================================== */
+/* "!" age warning (and "↻" repost notice). */
 .warn-icon {
   position: relative;
   display: inline-flex;
@@ -206,31 +427,55 @@ button.icon-button:disabled { opacity: 0.5; }
   flex: none;
   width: 18px;
   height: 18px;
-  margin-right: 8px;
+  margin-right: var(--space-2);
   border-radius: 50%;
   background: var(--warn);
-  color: #1c1e21;
-  font-size: 12px;
+  color: var(--on-warn);
+  font-size: var(--text-xs);
   font-weight: 800;
   line-height: 1;
   vertical-align: 2px;
   box-shadow: 0 0 0 2px var(--warn-ring);
   cursor: help;
 }
+/* Blue "info" variant: reposted jobs. Same shape, "↻" instead of "!", different color; no card highlight. */
+.warn-icon.info { background: var(--info); color: var(--on-color); box-shadow: 0 0 0 2px var(--info-ring); }
+
+/* Resume match ring: fill = score, color = band. Colors come from classes (the CSP allows no inline styles). */
+.match-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: var(--space-2);
+  vertical-align: -3px;
+  cursor: help;
+  color: var(--match-none);
+}
+.match-icon svg { display: block; }
+.match-track { fill: none; stroke: var(--border); stroke-width: 3; }
+.match-fill { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.match-strong { color: var(--match-strong); }
+.match-good { color: var(--match-good); }
+.match-fair { color: var(--match-fair); }
+.match-low { color: var(--match-low); }
+.match-none .match-track { stroke: var(--match-none); stroke-dasharray: 2 2.4; }
+
 /* Tooltip text comes from data-tip. Anchored left: the icon leads the title. */
 .warn-icon[data-tip]::after,
 .match-icon[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
-  bottom: calc(100% + 8px);
-  left: -4px;
+  bottom: calc(100% + var(--space-2));
+  left: calc(-1 * var(--space-1));
   width: max-content;
   max-width: 260px;
-  padding: 6px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 6px;
   background: var(--text);
   color: var(--surface);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1.4;
   white-space: normal;
@@ -245,214 +490,49 @@ button.icon-button:disabled { opacity: 0.5; }
 .job-card:focus-visible .warn-icon[data-tip]::after,
 .job-card:focus-visible .match-icon[data-tip]::after { opacity: 1; }
 
-/* Resume match ring: fill = score, color = band. Colors come from classes (the CSP allows no inline styles). */
-.match-icon {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-right: 8px;
-  vertical-align: -3px;
-  cursor: help;
-  color: var(--match-none);
-}
-.match-icon svg { display: block; }
-.match-track { fill: none; stroke: var(--border); stroke-width: 3; }
-.match-fill { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-.match-strong { color: var(--match-strong); }
-.match-good { color: var(--match-good); }
-.match-fair { color: var(--match-fair); }
-.match-low { color: var(--match-low); }
-.match-none .match-track { stroke: var(--match-none); stroke-dasharray: 2 2.4; }
-
-/* Resume page */
-.resume-page { max-width: 760px; padding-block: 24px 32px; }
-.muted { color: var(--muted); }
-.resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 20px 8px; }
-.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 12px; }
-.target-role label { font-weight: 600; }
-.target-role input { flex: 1 1 260px; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
-.target-role > .muted { flex-basis: 100%; font-size: 13px; }
-.fit-label { font-weight: 600; }
-.fit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0 4px; }
-.fit-col { border: 1px solid var(--border); border-top-width: 4px; border-radius: var(--radius); padding: 4px 12px 12px; }
-.fit-col h3 { margin-top: 8px; }
-.fit-col-have { border-top-color: var(--match-strong); }
-.fit-col-missing { border-top-color: var(--match-low); }
-.fit-col-nice { border-top-color: var(--match-fair); }
-.chip-have { background: color-mix(in srgb, var(--match-strong) 14%, transparent); color: var(--text); }
-.chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); }
-.chip-nice { background: color-mix(in srgb, var(--match-fair) 18%, transparent); color: var(--text); }
-.fit-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.fit-advice-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); }
-.fit-advice-item p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.priority-badge { flex: none; min-width: 64px; text-align: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
-.priority-high { border-left-color: var(--match-low); }
-.priority-high .priority-badge { background: var(--match-low); }
-.priority-medium { border-left-color: var(--match-fair); }
-.priority-medium .priority-badge { background: var(--match-fair); color: #1c1e21; }
-.priority-low { border-left-color: var(--match-none); }
-.priority-low .priority-badge { background: var(--match-none); }
-.resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; }
-.resume-profile h2 { margin-top: 0; }
-.resume-profile h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
-.resume-profile dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
-.resume-profile dt { color: var(--muted); }
-.resume-profile dd { margin: 0; }
-.resume-profile .actions { margin-top: 16px; }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: 13px; }
-.chip-missing { background: var(--bg); color: var(--muted); border: 1px dashed var(--border); }
-.ats-score { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
-.ats-score .match-icon svg { width: 40px; height: 40px; }
-.ats-score-value { font-size: 24px; font-weight: 700; }
-.ats-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ats-check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); }
-.ats-check p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.ats-badge { flex: none; min-width: 64px; text-align: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
-.ats-pass .ats-badge { background: var(--match-strong); }
-.ats-warn .ats-badge { background: var(--match-fair); color: #1c1e21; }
-.ats-fail .ats-badge { background: var(--match-low); }
-.ats-fail { border-color: var(--match-low); }
-.ats-missing { color: var(--match-low); }
-.ats-text { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 13px; line-height: 1.45; }
-.legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.legend-list li { display: flex; align-items: center; }
-
-/* Flagged cards: an amber left edge (plus the icon) so they stand out without tinting the card. */
-.job-card.has-warning {
-  border-left: 4px solid var(--warn);
-  padding-left: 13px;
-}
-.job-card.has-warning .job-title, .job-title.has-icons { display: flex; align-items: center; }
-
-/* The hidden attribute must win over component display rules (e.g. .warn-note's flex). */
-[hidden] { display: none !important; }
-
 .warn-note {
   display: flex;
   align-items: flex-start;
-  margin: -4px 0 12px;
-  padding: 8px 10px;
+  margin: calc(-1 * var(--space-1)) 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: 6px;
   background: var(--warn-bg);
   color: var(--warn-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .warn-note .warn-icon { margin-top: 1px; }
-
-/* Blue "info" variant: reposted jobs. Same shape, "↻" instead of "!", different color; no card highlight. */
-.warn-icon.info { background: var(--info); color: #ffffff; box-shadow: 0 0 0 2px var(--info-ring); }
 .warn-note.info { background: var(--info-bg); color: var(--info-text); }
 
-
-
-.job-detail { max-height: calc(100vh - 32px); overflow-y: auto; }
-.job-detail h3 { margin: 20px 0 8px; font-size: 15px; }
-.description { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
-input, select, button {
-  font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-}
-button { background: var(--accent); color: var(--accent-text); border: none; font-weight: 600; cursor: pointer; }
-button:hover { filter: brightness(1.08); }
-
-.status { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-.status-row { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
-.status-row .status { margin: 0; }
-
-/* All / Saved / Applied / Hidden tabs above the job list, with the keyboard shortcuts popover. */
-.view-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin: 0 0 12px;
-  border-bottom: 1px solid var(--border);
-}
-.view-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-button.view-tab {
-  margin-bottom: -1px;
-  padding: 6px 10px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-button.view-tab:hover { color: var(--text); filter: none; }
-button.view-tab[aria-pressed="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
-.view-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.shortcuts-toggle { list-style: none; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; }
-.shortcuts-toggle::-webkit-details-marker { display: none; }
-.shortcuts-toggle:hover, .shortcuts-help[open] .shortcuts-toggle { color: var(--accent); }
-.shortcuts-menu { left: auto; right: 0; width: max-content; max-width: calc(100vw - 32px); }
-.shortcuts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
-
-.load-more { display: flex; justify-content: center; margin: 4px 0 32px; }
-.load-more button { min-width: 160px; font-size: 13px; padding: 8px 16px; }
-.load-more button:disabled { opacity: 0.4; cursor: default; }
-.page-info { color: var(--muted); font-size: 13px; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
-#search-form[aria-busy="true"] { opacity: 0.6; }
-button:disabled { cursor: progress; }
-
-.layout { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
-@media (min-width: 860px) {
-  .layout:has(.job-detail:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-}
-
-.job-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.job-card {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  font-weight: normal;
-}
-.job-card:hover, .job-card[aria-pressed="true"] { border-color: var(--accent); filter: none; }
-/* Keep the amber edge on flagged cards when hovered or selected. */
-.job-card.has-warning:hover, .job-card.has-warning[aria-pressed="true"] { border-left-color: var(--warn); }
-.job-title { font-weight: 600; font-size: 16px; color: var(--text); }
-/* Titles use the text color so a long list isn't a wall of blue; the accent marks hover and the selected card. */
-.job-card:hover .job-title, .job-card[aria-pressed="true"] .job-title { color: var(--accent); }
-.job-meta { color: var(--muted); font-size: 13px; }
-
+/* ==========================================================================
+   Job Boards: detail panel (sticky beside the list; a full-screen sheet when narrow)
+   ========================================================================== */
 .job-detail {
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: var(--space-5);
   align-self: start;
   position: sticky;
-  top: 16px;
+  top: var(--space-4);
 }
 .job-detail h2 { margin-top: 0; }
+.job-detail h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--text-base); }
 /* Title and actions stay pinned while the description scrolls; the opaque background hides what scrolls under it. */
 .detail-head {
   position: sticky;
   top: 0;
   z-index: 2;
-  margin: -20px -20px 14px;
-  padding: 18px 20px 12px;
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-3);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.detail-head h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; }
+.detail-head h2 { margin: 0 0 var(--space-2); font-size: var(--text-xl); line-height: 1.3; }
 .detail-head .actions { align-items: center; }
 .detail-head .button-link { margin-top: 0; }
-.detail-head button.secondary { font-size: 14px; padding: 7px 13px; }
+.detail-head button.secondary { font-size: var(--text-sm); padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px); }
 /* "Back to jobs" shows only in the narrow-screen sheet below. */
 .detail-close { display: none; }
 /* Below the two-column breakpoint the detail is a full-screen sheet over the list (detailSheet.js
@@ -470,125 +550,130 @@ button:disabled { cursor: progress; }
     animation: sheet-in 0.18s ease-out;
   }
   body.sheet-open { overflow: hidden; }
-  .detail-head .detail-close { display: inline-block; margin-bottom: 10px; }
+  .detail-head .detail-close { display: inline-block; margin-bottom: var(--space-2); }
 }
-@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@keyframes sheet-in { from { transform: translateY(var(--space-5)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .job-detail { animation: none; } }
-.detail-facts { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
-.detail-rows { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 4px; font-size: 13px; }
+.detail-facts { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+.detail-rows { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--space-3); margin: 0 0 var(--space-1); font-size: var(--text-sm); }
 .detail-rows dt { color: var(--muted); }
 .detail-rows dd { margin: 0; }
-.button-link {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 8px 14px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--accent-text);
-  text-decoration: none;
-  font-weight: 600;
-}
+.description { white-space: pre-line; overflow-wrap: anywhere; font-size: var(--text-base); line-height: 1.55; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.button-link.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 7px 13px; }
+/* Resume skills marked in a job description. */
+mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0 2px; }
+mark.skill-have { background: color-mix(in srgb, var(--match-strong) 22%, transparent); }
+mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transparent); }
+.highlight-key { font-size: var(--text-sm); margin: 0 0 var(--space-2); }
 
-.prose { max-width: 720px; padding-block: 24px; }
-pre { background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 6px; overflow-x: auto; }
-
-.site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 13px; padding-block: 16px; }
-
-/* Job tracking: badges after the title, opened and hidden cards, the detail panel's toggles. */
-.badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 2px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
-.badge-new { background: var(--info-bg); color: var(--info-text); border-color: var(--info-ring); }
-.badge-saved { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); border-color: transparent; }
-.badge-applied { background: color-mix(in srgb, var(--match-strong) 16%, transparent); color: var(--text); border-color: transparent; }
-/* Opened cards: muted title, until hovered or selected. */
-.job-card.is-opened:not(:hover):not([aria-pressed="true"]) .job-title { color: var(--muted); font-weight: 500; }
-.job-card.is-hidden { opacity: 0.5; }
 /* Save / Applied / Hide: one compact segmented group, pushed to the end of the actions row. */
 .track-group { display: inline-flex; margin-left: auto; }
-button.track-toggle { font-size: 12px; padding: 4px 10px; border-radius: 0; background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+button.track-toggle { font-size: var(--text-xs); padding: var(--space-1) var(--space-3); border-radius: 0; background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
 button.track-toggle + button.track-toggle { margin-left: -1px; }
 button.track-toggle:first-child { border-radius: 6px 0 0 6px; }
 button.track-toggle:last-child { border-radius: 0 6px 6px 0; }
 button.track-toggle:hover { color: var(--accent); filter: none; }
 button.track-toggle[aria-pressed="true"] { position: relative; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: var(--accent); }
 
-/* Resume skills marked in a job description. */
-mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0 2px; }
-mark.skill-have { background: color-mix(in srgb, var(--match-strong) 22%, transparent); }
-mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transparent); }
-.highlight-key { font-size: 12px; margin: 0 0 8px; }
-
-/* More filters menu and the chips for filters that are on. */
-.filters-menu { min-width: 260px; }
-.filters-menu fieldset { border: none; margin: 0 0 10px; padding: 0; }
-.filters-menu legend, .filters-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; padding: 0; }
-.filters-menu input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; margin: 4px 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
-.active-filters { margin: -6px 0 12px; align-items: center; }
-.chip-filter, .chip:has(.chip-remove) { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; }
-.chip-remove { background: none; border: none; padding: 0 4px; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; border-radius: 50%; }
+/* ==========================================================================
+   Chips (skills, fit requirements, active filters)
+   ========================================================================== */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { padding: 3px var(--space-3); border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: var(--text-sm); }
+.chip-missing { background: var(--bg); color: var(--muted); border: 1px dashed var(--border); }
+.chip-have { background: color-mix(in srgb, var(--match-strong) 14%, transparent); color: var(--text); }
+.chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); }
+.chip-nice { background: color-mix(in srgb, var(--match-fair) 18%, transparent); color: var(--text); }
+/* The active-filter chip row; after .chips, whose margin it overrides. */
+.active-filters { margin: calc(-1 * var(--space-1)) 0 var(--space-3); align-items: center; }
+.chip-filter, .chip:has(.chip-remove) { display: inline-flex; align-items: center; gap: var(--space-1); padding-right: var(--space-1); }
+.chip-remove { background: none; border: none; padding: 0 var(--space-1); color: inherit; font-size: var(--text-base); line-height: 1; cursor: pointer; border-radius: 50%; }
 .chip-remove:hover, .chip-remove:focus-visible { background: color-mix(in srgb, currentColor 15%, transparent); filter: none; }
-.check .retry { font-size: 12px; }
 
-/* Placeholder cards while a search loads. */
-.skeleton { list-style: none; padding: 14px 16px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.skeleton-line { height: 10px; width: 45%; margin: 6px 0; border-radius: 4px; background: var(--border); animation: pulse 1.2s ease-in-out infinite; }
-.skeleton-line.wide { width: 70%; height: 14px; }
-@keyframes pulse { 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
-
-/* Match legend ("?" next to Sort) and most-wanted missing skills on the Job Boards tab. */
-.match-help { align-self: center; }
-.match-help-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  list-style: none;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
-}
-.match-help-toggle::-webkit-details-marker { display: none; }
-.match-help[open] .match-help-toggle, .match-help-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.match-help-menu { width: max-content; max-width: min(340px, calc(100vw - 32px)); }
-.match-help-title { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
-.skill-gaps { margin: -4px 0 12px; font-size: 13px; }
-.skill-gaps summary { cursor: pointer; color: var(--accent); width: max-content; list-style: none; }
-.skill-gaps summary::-webkit-details-marker { display: none; }
-.skill-gaps summary::after { content: ' ▸'; }
-.skill-gaps[open] summary::after { content: ' ▾'; }
-.skill-gaps .chips { margin-top: 8px; }
-.skill-gaps p { margin: 8px 0 0; }
-kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
-
-/* Resume tab: drop zone, section nav, skill editing, copy. */
-.drop-zone { padding: 16px; border: 2px dashed var(--border); border-radius: var(--radius); }
-.drop-zone.drag-over { border-color: var(--accent); background: var(--info-bg); }
-.drop-note { flex-basis: 100%; margin: 0; font-size: 12px; }
-.resume-intro { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+/* ==========================================================================
+   Resume page: intro, upload and drop zone, target job, section nav
+   ========================================================================== */
+.resume-page { max-width: 760px; padding-block: var(--space-5) var(--space-6); }
+.resume-intro { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
 .resume-intro p { margin: 0; }
 .resume-intro .match-help-menu { left: auto; right: 0; }
-.report-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; margin-bottom: 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
-.report-nav ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; flex: 1; }
-.report-nav a { font-size: 14px; font-weight: 500; text-decoration: none; }
-.nav-score { font-weight: 700; }
-.print-button, .copy-button { font-size: 13px; padding: 5px 10px; }
-.copy-button { margin-bottom: 8px; }
-.resume-profile { scroll-margin-top: 56px; }
-.skill-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 16px; }
-.skill-add label { font-weight: 600; font-size: 14px; }
-.skill-add input { flex: 0 1 220px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
-.skill-add button { font-size: 13px; padding: 6px 12px; }
-.skill-add .muted { flex-basis: 100%; font-size: 13px; }
+.resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-5) var(--space-2); }
+.drop-zone { padding: var(--space-4); border: 2px dashed var(--border); border-radius: var(--radius); }
+.drop-zone.drag-over { border-color: var(--accent); background: var(--info-bg); }
+.drop-note { flex-basis: 100%; margin: 0; font-size: var(--text-sm); }
 
+.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-5) 0 var(--space-3); }
+.target-role label { font-weight: 600; }
+.target-role input { flex: 1 1 260px; max-width: 360px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.target-role > .muted { flex-basis: 100%; font-size: var(--text-sm); }
+
+.report-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) 0; margin-bottom: var(--space-3); background: var(--bg); border-bottom: 1px solid var(--border); }
+.report-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0; padding: 0; flex: 1; }
+.report-nav a { font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.nav-score { font-weight: 700; }
+.print-button, .copy-button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
+.copy-button { margin-bottom: var(--space-2); }
+
+/* ==========================================================================
+   Resume page: Target job fit (columns and advice)
+   ========================================================================== */
+.fit-label { font-weight: 600; }
+.fit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 var(--space-1); }
+.fit-col { border: 1px solid var(--border); border-top-width: 4px; border-radius: var(--radius); padding: var(--space-1) var(--space-3) var(--space-3); }
+.fit-col h3 { margin-top: var(--space-2); }
+.fit-col-have { border-top-color: var(--match-strong); }
+.fit-col-missing { border-top-color: var(--match-low); }
+.fit-col-nice { border-top-color: var(--match-fair); }
+.fit-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.fit-advice-item { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); }
+.fit-advice-item p { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); }
+.priority-badge { flex: none; min-width: 64px; text-align: center; padding: 2px var(--space-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--on-color); }
+.priority-high { border-left-color: var(--match-low); }
+.priority-high .priority-badge { background: var(--match-low); }
+.priority-medium { border-left-color: var(--match-fair); }
+.priority-medium .priority-badge { background: var(--match-fair); color: var(--on-warn); }
+.priority-low { border-left-color: var(--match-none); }
+.priority-low .priority-badge { background: var(--match-none); }
+
+/* ==========================================================================
+   Resume page: ATS report and "What an ATS sees"
+   ========================================================================== */
+.ats-score { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.ats-score .match-icon svg { width: 40px; height: 40px; }
+.ats-score-value { font-size: var(--text-xl); font-weight: 700; }
+.ats-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ats-check { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--border); }
+.ats-check p { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); }
+.ats-badge { flex: none; min-width: 64px; text-align: center; padding: 2px var(--space-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--on-color); }
+.ats-pass .ats-badge { background: var(--match-strong); }
+.ats-warn .ats-badge { background: var(--match-fair); color: var(--on-warn); }
+.ats-fail .ats-badge { background: var(--match-low); }
+.ats-fail { border-color: var(--match-low); }
+.ats-missing { color: var(--match-low); }
+.ats-text { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); font-size: var(--text-sm); line-height: 1.45; }
+
+/* ==========================================================================
+   Resume page: profile sections and skill editing (after fit and ATS:
+   .resume-profile h3 overrides .fit-col h3)
+   ========================================================================== */
+.resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); scroll-margin-top: 56px; }
+.resume-profile h2 { margin-top: 0; }
+.resume-profile h3 { font-size: var(--text-sm); color: var(--muted); margin: var(--space-4) 0 var(--space-2); }
+.resume-profile dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); }
+.resume-profile dt { color: var(--muted); }
+.resume-profile dd { margin: 0; }
+.resume-profile .actions { margin-top: var(--space-4); }
+
+.skill-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.skill-add label { font-weight: 600; font-size: var(--text-sm); }
+.skill-add input { flex: 0 1 220px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.skill-add button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
+.skill-add .muted { flex-basis: 100%; font-size: var(--text-sm); }
+.skill-add .skill-status { flex-basis: 100%; margin: 0; color: var(--text); }
+
+/* ==========================================================================
+   Print (keep last): the resume report only, on plain paper colors
+   ========================================================================== */
 @media print {
   .site-header .tabs, .site-footer, .target-role, .drop-zone, .report-nav, .skill-add, .chip-remove,
   .actions, .copy-button, #resume-status, .resume-intro { display: none !important; }
@@ -596,4 +681,3 @@ kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5p
   .resume-profile { break-inside: avoid; border-color: #bbb; }
   .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }
 }
-.skill-add .skill-status { flex-basis: 100%; margin: 0; color: var(--text); }
