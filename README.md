@@ -63,7 +63,7 @@ None need an account or API key. Every listing credits its board and links to th
 
 ## Setup and run
 
-**First time:** clone both repos side by side in the same folder. The web app expects the backend at `../job-board-backend`.
+**First time:** clone both repos. Cloning them side by side in one folder is easiest: `npm run services:*` builds the backend from `../job-board-backend` by default (set `BACKEND_DIR` if it's elsewhere). The web app itself only needs the backend running at `BACKEND_URL`.
 
 ```bash
 git clone git@github.com:protometheus/job-board-frontend.git
