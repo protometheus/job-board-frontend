@@ -6,9 +6,9 @@ Guidance for Claude (and humans) working in this repository.
 
 A **local-only** personal job search web app. Its **Job Boards** page (`/`) searches public job boards (selectable in a dropdown checklist) and shows **only US-eligible, remote-friendly tech** jobs that have descriptions. There is no total cap: 25 show at first, and **Load more** asks the backend for the next page, which it reads from the boards in batches.
 
-This repo is the **web app**: the static frontend plus a small Express server that serves it and **proxies the Job Boards API** to the Go backend in the **`claude-poc-backend`** repo, which runs on `127.0.0.1:8080`.
+This repo is the **web app**: the static frontend plus a small Express server that serves it and **proxies the Job Boards API** to the Go backend in the **`job-board-backend`** repo, which runs on `127.0.0.1:8080`.
 
-**All job search logic lives in the backend:** the board providers, the US / remote / tech filters, relevance, reposts, caching and pagination. Don't re-implement any of it here. Change it in `claude-poc-backend`, following that repo's CLAUDE.md.
+**All job search logic lives in the backend:** the board providers, the US / remote / tech filters, relevance, reposts, caching and pagination. Don't re-implement any of it here. Change it in `job-board-backend`, following that repo's CLAUDE.md.
 
 Layout:
 
@@ -69,10 +69,10 @@ These are the user's settings for this project. Change them only when the user a
 
 ## Cross-repo changes
 
-When a finished change here alters the API contract with `claude-poc-backend`, start the **`contract-sync`** agent (`.claude/agents/contract-sync.md`) **in the background**. That covers a route, method, parameter, request body, response field, status code or error shape.
+When a finished change here alters the API contract with `job-board-backend`, start the **`contract-sync`** agent (`.claude/agents/contract-sync.md`) **in the background**. That covers a route, method, parameter, request body, response field, status code or error shape.
 
 - Give it the source repo, the branch or PR number, and what changed.
-- It makes the matching change in `claude-poc-backend` in its own worktree, tests and reviews it under that repo's rules, and opens the PR.
+- It makes the matching change in `job-board-backend` in its own worktree, tests and reviews it under that repo's rules, and opens the PR.
 - It merges the PR once CI passes, the review has no must-fix findings, and the merge order allows it. The side that adds merges first.
 - It never merges the source PR unless the user asked for that.
 - Changes that don't touch the contract need no agent.
@@ -80,7 +80,7 @@ When a finished change here alters the API contract with `claude-poc-backend`, s
 ## Architecture rules
 
 1. **This repo is the frontend and a thin proxy.** The Express server serves `public/`, applies the security headers and the local-only guard, and forwards API calls. It holds no job data and no business rules, and it never calls a job board itself.
-2. **Job search changes go to `claude-poc-backend`.** That covers new boards, filters, ranking, caching, pagination and response fields. Add the backend change first, then adjust the frontend if the API contract changed. Keep the two repos' API contract in sync (see the backend README's API table).
+2. **Job search changes go to `job-board-backend`.** That covers new boards, filters, ranking, caching, pagination and response fields. Add the backend change first, then adjust the frontend if the API contract changed. Keep the two repos' API contract in sync (see the backend README's API table).
 3. **The proxy forwards an allowlist only.** `ROUTES` in `src/backendProxy.js` lists every forwarded method and path. Exposing a new backend endpoint means adding it there, with a test. Never forward a wildcard path, and never forward `Host` or cookies. The browser's `Origin` is passed through so the backend can run its own CSRF check.
 4. **One backend, on this machine.** `BACKEND_URL` is validated in `config.js` to be `http(s)` on `127.0.0.1` or `localhost`. Don't relax that; the app is local-only.
 5. **The frontend talks only to its own origin.** `public/js/*` calls relative `/api/...` URLs, never the backend port directly, so requests stay same-origin and no CORS is needed.
@@ -110,13 +110,13 @@ When a finished change here alters the API contract with `claude-poc-backend`, s
 
 ## Token efficiency
 
-Maintained by the **`token-audit`** agent (`.claude/agents/token-audit.md`). Start it in the background once a **large** change is finished and its PR is open. It measures the session with `claude-poc/.claude/scripts/token_usage.py` and refines these rules. These rules make work cheaper; they never skip tests, reviews or safety checks.
+Maintained by the **`token-audit`** agent (`.claude/agents/token-audit.md`). Start it in the background once a **large** change is finished and its PR is open. It measures the session with `job-board-frontend/.claude/scripts/token_usage.py` and refines these rules. These rules make work cheaper; they never skip tests, reviews or safety checks.
 
 1. **Batch:** make independent tool calls in one response and combine shell steps into one command. Every turn re-reads the whole context: the first audit measured 640 turns averaging about 720k context, roughly 457M cache-read tokens against 1.4M output.
 2. **One feature per session:** start a fresh session, or `/compact`, between unrelated features or PRs. Don't carry one session across many. Start it in the repo folder, not `~/Documents/repos`: from the parent folder the `pr-shipper`, `contract-sync` and `token-audit` agent types aren't registered. (The ten-PR session, backend #21-#25 and web #34-#38: 322 turns, context growing from about 140k to 325k per turn with no compaction, 67.5M cache-read tokens; a fresh session per feature would have saved about 25M.) Inline work by a long-lived coordinator pays its whole context every turn: the web #48-#54 session ran 156 turns at about 164k average (peak 225k), 25.3M cache-read tokens, more than any subagent (1.8-9.8M), mostly on small docs, script and UI PRs done inline. After a batch of subagents, `/compact` or start a fresh session before inline work; hand any PR of more than about 10 turns to a fresh subagent (about 2M) rather than doing it inline at 160k+ per turn.
 3. **Settle ownership before building:**
-   - The service's own UI, health and internals go in `claude-poc-backend`.
-   - The job search UI and the proxy go in `claude-poc`.
+   - The service's own UI, health and internals go in `job-board-backend`.
+   - The job search UI and the proxy go in `job-board-frontend`.
    - If it's still unclear, ask once. (The status page was built in the web app, then moved: a whole PR thrown away.)
 4. **Read once, in excerpts:** never re-read a file already in context (the first audit found the README read 6 times and CLAUDE.md 3 times), and never `cat` several files at once. Use line ranges (`sed -n 'a,bp'`) or `grep -n` anchors, then edit by line or with Edit. This binds agents too: read a skill's or agent's steps with `grep -n`/`sed -n`, not `cat a.md b.md | head -150`, and read `CLAUDE.md` by section, not `cat CLAUDE.md` (all seven agents of the web #40-#46 series did; about 4.5k tokens each, then carried every later turn). Run `grep -n '^## ' CLAUDE.md` first and `sed -n` only the Testing, Reviews and Token sections plus the one you need; the #48-#54 agents still read `sed -n 1,125p` (4-7k tokens) and one read it in both repos.
 5. **Filter output:**
@@ -131,7 +131,7 @@ Maintained by the **`token-audit`** agent (`.claude/agents/token-audit.md`). Sta
     - the API table: `grep -n '^| \(GET\|POST\)' README.md`,
     - a single test: `node --test test/<file>.test.js`.
 10. **Probe once, with portable tools:** bash is 3.2, python3 is 3.6 and the shell's default Node is 26 (no `capture_output`, no `declare -A`; put multi-step shell logic in a scratchpad script file, not a compound one-liner; run `nvm use` before `node --test`), so use `curl -sS` plus `jq`. Probe external endpoints in one loop. Read a file before you Write it. Check the port is free (`lsof -i :PORT`) before you start a test server. (The batched-boards audit: 161 turns at about 274k context, about 44M cache-read tokens, and several turns lost to probe retries and a failed Write.)
-11. **Keep the local services current:** start, stop or restart them with `npm run services:*` in `claude-poc`; don't hand-roll background servers (`cd dir && cmd &` backgrounds a subshell, so `$!` is the wrong pid: PR #22 needed a second live run). After merging a PR that adds routes, proxy routes or backend behavior, run `npm run services:restart` before any live check or before the user tests, and tell the user it clears the saved resume. (Two user-reported bugs in the ten-PR session were stale services: a backend built before the filter PRs and a web server started before web PR #35 added its proxy routes.)
+11. **Keep the local services current:** start, stop or restart them with `npm run services:*` in `job-board-frontend`; don't hand-roll background servers (`cd dir && cmd &` backgrounds a subshell, so `$!` is the wrong pid: PR #22 needed a second live run). After merging a PR that adds routes, proxy routes or backend behavior, run `npm run services:restart` before any live check or before the user tests, and tell the user it clears the saved resume. (Two user-reported bugs in the ten-PR session were stale services: a backend built before the filter PRs and a web server started before web PR #35 added its proxy routes.)
 12. **A series of changes** (coordinator plus one subagent per PR; web #40-#46 averaged 55 turns and 3.5M cache-read tokens per PR):
     - Put these in every subagent prompt so it doesn't rediscover them: read `CLAUDE.md` by section only; skills and agents can't be invoked from a subagent, so read their steps once with `grep -n`/`sed -n`; plain `git push`/`fetch` over SSH work, so don't work around them; run the suite once at the end; no screenshots unless the change is visual.
     - One subagent per repo: the be33+web53 agent doing both repos took 98 turns at about 99k context (9.5M cache-read) and read both CLAUDE.md files; two agents would have started lean and run in parallel.

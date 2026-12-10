@@ -1,17 +1,17 @@
 #!/bin/bash
 # Start, stop, restart or check both local services: the Go backend
-# (claude-poc-backend, 127.0.0.1:8080) and this web app (127.0.0.1:3000).
+# (job-board-backend, 127.0.0.1:8080) and this web app (127.0.0.1:3000).
 #
 #   scripts/services.sh start|stop|restart|status     (or: npm run services:<cmd>)
 #
 # Servers run detached; their pids and logs are in .run/ (gitignored).
-# BACKEND_DIR overrides the backend checkout (default: ../claude-poc-backend).
+# BACKEND_DIR overrides the backend checkout (default: ../job-board-backend).
 # WEB_PORT / BACKEND_PORT only change which ports are checked, so set them to
 # match PORT in .env and the backend's address if you changed those.
 set -u
 
 WEB_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-BACKEND_DIR="${BACKEND_DIR:-$WEB_DIR/../claude-poc-backend}"
+BACKEND_DIR="${BACKEND_DIR:-$WEB_DIR/../job-board-backend}"
 RUN_DIR="$WEB_DIR/.run"
 WEB_PORT="${WEB_PORT:-3000}"
 BACKEND_PORT="${BACKEND_PORT:-8080}"

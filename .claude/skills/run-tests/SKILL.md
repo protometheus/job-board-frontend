@@ -72,7 +72,7 @@ Only when `--live` is given. This goes through the proxy to the Go backend, whic
 
 1. Check both services are running:
    - `curl -sf http://127.0.0.1:3000/healthz` (this app),
-   - `curl -sf http://127.0.0.1:8080/healthz` (`claude-poc-backend`).
+   - `curl -sf http://127.0.0.1:8080/healthz` (`job-board-backend`).
 
    If either isn't running, ask the user before starting it: `nvm use && npm start` here, and `go run ./cmd/jobboard` in the backend repo, both in the background.
 2. Through the proxy (port 3000), call `GET /api/boards`: note how many boards there are (expect 15).
