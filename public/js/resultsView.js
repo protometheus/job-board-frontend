@@ -52,7 +52,8 @@ window.JobResultsView = (() => {
 
     /** Redraws the panel; keepScroll leaves the reader's place when the same job is redrawn (after Save…). */
     function renderDetail(job, { keepScroll = false } = {}) {
-      const close = el('button', { type: 'button', class: 'secondary detail-close', text: '← Back to jobs' });
+      const action = keepScroll ? focusedAction() : null;
+      const close = el('button', { type: 'button', class: 'secondary detail-close', 'data-action': 'close', text: '← Back to jobs' });
       close.addEventListener('click', () => sheet.close());
       const head = el('div', { class: 'detail-head' }, [close, el('h2', { text: job.title })]);
       const actions = actionsRow(job);
@@ -75,6 +76,14 @@ window.JobResultsView = (() => {
       }
       detail.hidden = false;
       if (!keepScroll) detail.scrollTop = 0;
+      const again = action && detail.querySelector(`[data-action="${action}"]`);
+      if (again) again.focus();
+    }
+
+    /** The data-action of the focused panel control (Back, a Save / Applied / Hide toggle), to refocus it after a redraw. */
+    function focusedAction() {
+      const active = document.activeElement;
+      return active && active.getAttribute && detail.contains(active) ? active.getAttribute('data-action') : null;
     }
 
     function cardChildren(job) {

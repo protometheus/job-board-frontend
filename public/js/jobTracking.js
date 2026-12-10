@@ -35,7 +35,7 @@ window.JobTrackingUI = (() => {
       const buttons = BUTTONS.map(([s, label, active, badge, key]) => {
         const on = state === s;
         const button = el('button', {
-          type: 'button', class: 'track-toggle', 'aria-pressed': String(on), 'aria-keyshortcuts': key,
+          type: 'button', class: 'track-toggle', 'aria-pressed': String(on), 'aria-keyshortcuts': key, 'data-action': s,
           title: `${badge} (${key})`, text: on ? active : label,
         });
         button.addEventListener('click', () => {
