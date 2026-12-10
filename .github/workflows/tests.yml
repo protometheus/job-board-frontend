@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          NO_COLOR=1 npm test 2>&1 | tee test-output.txt
+          NO_COLOR=1 npm run test:verbose 2>&1 | tee test-output.txt
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Summarize results

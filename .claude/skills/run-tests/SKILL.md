@@ -28,9 +28,9 @@ If `node_modules` is missing, run `npm ci --no-fund` first.
 
 ## 2. Run the tests
 
-Save the output to a file in the session's scratchpad directory so you can summarize it.
+Use the spec reporter here (`npm test` is the quiet dot reporter, which the summary script can't count). Save the output to a file in the session's scratchpad directory so you can summarize it.
 
-- **Whole suite:** `NO_COLOR=1 npm test > <scratchpad>/test-output.txt 2>&1; echo "exit=$?"`
+- **Whole suite:** `NO_COLOR=1 npm run test:verbose > <scratchpad>/test-output.txt 2>&1; echo "exit=$?"`
 - **Subset:** `NO_COLOR=1 node --test --test-reporter=spec <files…> > <scratchpad>/test-output.txt 2>&1; echo "exit=$?"`
 
 Then build the summary table with the same script CI uses:
