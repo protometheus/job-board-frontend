@@ -22,11 +22,15 @@ window.JobSearchState = (() => {
     return s ? `?${s}` : '';
   }
 
-  /** State from a search string; anything missing or too long takes its default. sources is null for "all". */
-  function fromSearch(search) {
+  /**
+   * State from a search string; anything missing or too long takes its default. sources is null for "all".
+   * overrides replaces defaults for this visit (e.g. q from the Resume page's target job); the URL still wins.
+   */
+  function fromSearch(search, overrides = {}) {
     const params = new URLSearchParams(search);
     const state = {};
-    for (const [key, fallback] of Object.entries(DEFAULTS)) {
+    for (const [key, base] of Object.entries(DEFAULTS)) {
+      const fallback = overrides[key] || base;
       const v = params.get(key);
       state[key] = v != null && v.length <= (LIMITS[key] || 20) ? v : fallback;
     }

@@ -97,5 +97,29 @@ window.JobUI = (() => {
     list.replaceChildren(...bands.map(([score, text]) => el('li', {}, [matchIcon(score, text), document.createTextNode(text)])));
   }
 
-  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon, statusLabel, renderMatchLegend };
+  /**
+   * The target job entered on the Resume page, kept in sessionStorage for this browser
+   * session so the Job Boards search can default to it. A job title, not resume content.
+   */
+  const TARGET_KEY = 'oweisia.targetJob';
+  const targetJob = {
+    get() {
+      try {
+        return (window.sessionStorage.getItem(TARGET_KEY) || '').slice(0, 100);
+      } catch {
+        return '';
+      }
+    },
+    set(title) {
+      try {
+        const t = String(title || '').trim().slice(0, 100);
+        if (t) window.sessionStorage.setItem(TARGET_KEY, t);
+        else window.sessionStorage.removeItem(TARGET_KEY);
+      } catch {
+        // Storage unavailable (private mode, disabled): the default stays "software engineer".
+      }
+    },
+  };
+
+  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon, statusLabel, renderMatchLegend, targetJob };
 })();
