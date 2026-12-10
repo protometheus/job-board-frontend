@@ -656,6 +656,32 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
 .target-role button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
 .target-role > .muted { flex-basis: 100%; font-size: var(--text-sm); }
 
+/* Job-title autocomplete (js/titleAutocomplete.js): the wrapper takes the input's place in its row. */
+.title-ac { position: relative; display: flex; min-width: 0; }
+.title-ac > input { flex: 1 1 auto; width: 100%; max-width: none; box-sizing: border-box; }
+.search-row > .title-ac { flex: 1 1 220px; }
+.target-role > .title-ac { flex: 1 1 260px; max-width: 360px; }
+.title-ac-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  z-index: 25;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--space-2) var(--space-5) var(--shadow);
+}
+.title-ac-list li { padding: var(--space-2) var(--space-3); color: var(--text); font-size: var(--text-base); cursor: pointer; overflow-wrap: anywhere; }
+.title-ac-list li:hover { background: var(--bg); }
+.title-ac-list li[aria-selected="true"] { background: var(--info-bg); color: var(--info-text); }
+.title-ac-list mark { background: none; color: inherit; font-weight: 700; }
+
 .fit-label { font-weight: 600; }
 .fit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 var(--space-1); }
 .fit-col { border: 1px solid var(--border); border-top-width: 3px; border-radius: var(--radius); padding: var(--space-1) var(--space-3) var(--space-3); }
@@ -702,6 +728,8 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
 @media (max-width: 600px) {
   .resume-profile { padding: var(--space-3); }
   .target-role input, .skill-add input { flex: 1 1 100%; max-width: none; }
+  .target-role > .title-ac { flex: 1 1 100%; max-width: none; }
+  .title-ac-list li { padding-block: var(--space-3); }
   .fit-advice-item, .ats-check { flex-direction: column; gap: var(--space-1); }
   .resume-profile dl { grid-template-columns: 1fr; gap: 0; }
   .resume-profile dd { margin-bottom: var(--space-1); overflow-wrap: anywhere; }

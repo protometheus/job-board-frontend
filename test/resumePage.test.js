@@ -108,7 +108,7 @@ test('the target job lives in the fit card, which shows before an upload too', (
 });
 
 test('the target card: a form until a target is set, then the fit with Change', () => {
-  const { JobResumeTarget } = load('resumeTarget.js');
+  const { JobResumeTarget } = load('titleAutocomplete.js', 'resumeTarget.js');
   const v = (r, editing = false) => plain(JobResumeTarget.view(r, editing));
   assert.deepEqual(v(null), { set: false, formOpen: true, button: null, label: 'Add a target job' }, 'before upload: the upload carries it');
   assert.deepEqual(v({ target: null }), { set: false, formOpen: true, button: 'Get fit', label: 'Add a target job' });

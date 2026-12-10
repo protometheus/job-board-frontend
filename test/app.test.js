@@ -151,6 +151,16 @@ test('skill corrections: GET /api/skills and PUT /api/resume/skills are forwarde
     assert.equal((await fetch(`${base}/api/resume/skills`)).status, 404, 'GET is not allowlisted');
   }));
 
+test('title suggestions: GET /api/titles is forwarded with its query; other methods are not', () =>
+  withServer(async (base, backend) => {
+    const res = await fetch(`${base}/api/titles?q=back%20end&limit=5`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(backend.requests.map((r) => [r.method, r.url]), [['GET', '/api/titles?q=back%20end&limit=5']]);
+    const post = await fetch(`${base}/api/titles`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: '{}' });
+    assert.equal(post.status, 404, 'POST is not allowlisted');
+    assert.equal(backend.requests.length, 1);
+  }));
+
 test('search filters pass through to the backend in the query string', () =>
   withServer(async (base, backend) => {
     const res = await fetch(`${base}/api/boards/search?sources=remotive&remote=full&salary=listed&level=senior,staff&exclude=Acme%2CGlobex`);
