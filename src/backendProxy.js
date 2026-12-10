@@ -3,7 +3,7 @@
 const express = require('express');
 
 /**
- * Forwards the Job Boards API to the Go backend (claude-poc-backend).
+ * Forwards the Job Boards API to the Go backend (job-board-backend).
  *
  * The browser only ever talks to this server, so requests stay same-origin
  * (no CORS). Only the routes below are forwarded; everything else under /api
@@ -57,7 +57,7 @@ function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => cons
         res.status(upstream.status).type(upstream.headers.get('content-type') || 'application/json').send(body);
       } catch (err) {
         log(`[proxy] ${route.method} ${route.path} failed: ${err.message}`);
-        res.status(502).json({ error: 'The job search service is unavailable. Is claude-poc-backend running?' });
+        res.status(502).json({ error: 'The job search service is unavailable. Is job-board-backend running?' });
       }
     });
   }

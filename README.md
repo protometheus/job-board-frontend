@@ -11,8 +11,8 @@ On the Resume page the upload area comes first (drop the file onto it). Once a r
 Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts or passwords are needed.
 
 **Two parts:**
-- **This repo (`claude-poc`):** the web app. Express serves the page and forwards its API calls to the backend.
-- **[`claude-poc-backend`](https://github.com/protometheus/claude-poc-backend):** the Go service that does the job search (boards, filters, ranking, caching, reposts) on `127.0.0.1:8080`.
+- **This repo (`job-board-frontend`):** the web app. Express serves the page and forwards its API calls to the backend.
+- **[`job-board-backend`](https://github.com/protometheus/job-board-backend):** the Go service that does the job search (boards, filters, ranking, caching, reposts) on `127.0.0.1:8080`.
 
 Both must be running.
 
@@ -59,7 +59,7 @@ None need an account or API key. Every listing credits its board and links to th
 ## Requirements
 
 - Node.js **24** only. The version is pinned in `.nvmrc`, so run `nvm install && nvm use` in the project folder. `npm install` refuses other versions (`engine-strict`), and the app exits at startup on any other major version.
-- The Go backend, `claude-poc-backend` (needs Go; see its README).
+- The Go backend, `job-board-backend` (needs Go; see its README).
 
 ## Setup and run
 
@@ -72,13 +72,13 @@ npm run services:restart   # stop, then start (picks up new code)
 npm run services:stop
 ```
 
-Logs and pids are in `.run/` (`backend.log`, `web.log`). The backend checkout is expected at `../claude-poc-backend`; set `BACKEND_DIR` to use another path. Stop also stops a server started by hand on the usual port, but never another program using that port.
+Logs and pids are in `.run/` (`backend.log`, `web.log`). The backend checkout is expected at `../job-board-backend`; set `BACKEND_DIR` to use another path. Stop also stops a server started by hand on the usual port, but never another program using that port.
 
 Or start them yourself, backend first, in two terminals:
 
 ```bash
-# Terminal 1: the Job Boards API (claude-poc-backend)
-cd ../claude-poc-backend && go run ./cmd/jobboard     # → http://127.0.0.1:8080
+# Terminal 1: the Job Boards API (job-board-backend)
+cd ../job-board-backend && go run ./cmd/jobboard     # → http://127.0.0.1:8080
 
 # Terminal 2: the web app (this repo)
 npm install
@@ -116,7 +116,7 @@ Requests must use `127.0.0.1` or `localhost` as the host, and POST, PUT and DELE
 npm test
 ```
 
-The tests run the app against a fake backend on `127.0.0.1` and make no other network calls. The job search logic is tested in `claude-poc-backend`.
+The tests run the app against a fake backend on `127.0.0.1` and make no other network calls. The job search logic is tested in `job-board-backend`.
 
 **CI:** `.github/workflows/tests.yml` runs the tests on Node 24 (read from `.nvmrc`):
 - on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
@@ -128,7 +128,7 @@ Results appear as a summary on the Actions run page. On PRs they're also posted 
 
 ## Troubleshooting
 
-- **"The job search service is unavailable"**: the backend isn't running, or `BACKEND_URL` points to the wrong port. Start `claude-poc-backend` (`go run ./cmd/jobboard`).
+- **"The job search service is unavailable"**: the backend isn't running, or `BACKEND_URL` points to the wrong port. Start `job-board-backend` (`go run ./cmd/jobboard`).
 - **A board shows "Unavailable right now"**: its API is down or rate-limiting. Other boards still return results, and the failed board is retried on the next search. LaraJobs' feed currently returns 404.
 
 See [CLAUDE.md](./CLAUDE.md) for architecture and security rules.

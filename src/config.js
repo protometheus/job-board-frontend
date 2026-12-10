@@ -38,7 +38,7 @@ const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
   port: toInt(process.env.PORT, 3000, { min: 1, max: 65535 }),
-  // The Job Boards API (claude-poc-backend, Go).
+  // The Job Boards API (job-board-backend, Go).
   backendUrl: loopbackUrl(process.env.BACKEND_URL, 'http://127.0.0.1:8080'),
 });
 

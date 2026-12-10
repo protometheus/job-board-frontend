@@ -11,7 +11,7 @@ One script runs both services detached: `scripts/services.sh` (also `npm run ser
 2. Run it in the foreground from this repo, **not** with `run_in_background`. The script detaches the servers itself and returns once they answer:
 
    ```bash
-   cd ~/Documents/repos/claude-poc && bash scripts/services.sh <cmd>
+   cd ~/Documents/repos/job-board-frontend && bash scripts/services.sh <cmd>
    ```
 
 3. Report the script's lines in one or two sentences, including the URLs: web app `http://127.0.0.1:3000`, backend `http://127.0.0.1:8080`.

@@ -20,7 +20,7 @@ Review the change as a careful senior reviewer of this repo would. Every finding
 
 For each changed source file, read enough of the surrounding code (callers, the proxy, the frontend's API calls) to judge the change. Don't review only the diff lines.
 
-Job search logic (boards, filters, ranking, caching) lives in `claude-poc-backend`. If the change re-implements any of it here, that's a must-fix: move it to the backend.
+Job search logic (boards, filters, ranking, caching) lives in `job-board-backend`. If the change re-implements any of it here, that's a must-fix: move it to the backend.
 
 ## 2. Check
 
