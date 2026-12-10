@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "test": "node --test --test-reporter=dot \"test/**/*.test.js\"",
+    "test:verbose": "node --test --test-reporter=spec \"test/**/*.test.js\"",
     "services:start": "bash scripts/services.sh start",
     "services:stop": "bash scripts/services.sh stop",
     "services:restart": "bash scripts/services.sh restart",
