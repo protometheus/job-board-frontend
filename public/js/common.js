@@ -74,6 +74,17 @@ window.JobUI = (() => {
     return el('span', { class: `match-icon match-${matchBand(score)}`, role: 'img', 'aria-label': tip, 'data-tip': tip }, [ring]);
   }
 
+  /**
+   * A quiet status: a small colored dot plus the word (Resume page ATS checks and fit advice),
+   * so the status never rests on color alone. status is pass, warn, fail or none (gray).
+   */
+  function statusLabel(status, text) {
+    return el('span', { class: `status-label status-${status}` }, [
+      el('span', { class: 'status-dot', 'aria-hidden': 'true' }),
+      document.createTextNode(text),
+    ]);
+  }
+
   /** Fills a list with one ring per match band and what it means (Resume and Job Boards tabs). */
   function renderMatchLegend(list) {
     const bands = [
@@ -86,5 +97,5 @@ window.JobUI = (() => {
     list.replaceChildren(...bands.map(([score, text]) => el('li', {}, [matchIcon(score, text), document.createTextNode(text)])));
   }
 
-  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon, renderMatchLegend };
+  return { el, isHttpsUrl, formatDate, matchBand, matchIcon, warningIcon, statusLabel, renderMatchLegend };
 })();

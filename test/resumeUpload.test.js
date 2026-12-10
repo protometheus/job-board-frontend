@@ -119,3 +119,18 @@ test('a target job title is sent trimmed with the upload, and omitted when blank
   await api.upload(file('cv.txt', 'Go'), '   ');
   assert.equal('targetRole' in JSON.parse(requests[1].body), false);
 });
+
+test('extra buttons (the Resume page\'s Replace) open the same picker and are disabled while uploading', async () => {
+  const { api } = load(() => ({ status: 200, body: { skills: [{ name: 'Go' }] } }));
+  const { button, input, listeners } = controls();
+  const more = { disabled: false, textContent: 'Replace', addEventListener: (e, f) => { listeners[`more:${e}`] = f; } };
+  const seen = [];
+  api.attach({ button, input, moreButtons: [more], onStatus: () => seen.push(more.disabled), onUploaded() {} });
+  listeners['more:click']();
+  assert.equal(input.clicks, 1);
+  input.files = [file('cv.txt', 'Go')];
+  await listeners['input:change']();
+  assert.equal(seen[0], true, 'disabled while reading');
+  assert.equal(more.disabled, false);
+  assert.equal(more.textContent, 'Replace', 'only the main button is relabeled');
+});

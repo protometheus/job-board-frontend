@@ -30,6 +30,7 @@ function load() {
 /** All text in a fake node tree, in order. */
 const text = (n) => [n.textContent, ...(n.children || []).map(text)].filter(Boolean).join('|');
 const plain = (v) => JSON.parse(JSON.stringify(v));
+const find = (n, pred) => (pred(n) ? n : (n.children || []).map((c) => find(c, pred)).find(Boolean));
 
 const report = {
   score: 64, format: 'pdf',
@@ -70,16 +71,41 @@ test('the report renders the score, checks, headings and counts', () => {
   assert.match(t, /Pages\|1/);
 });
 
+test('failures and warnings show in full; passing checks collapse into "N checks passed"', () => {
+  const { ats, document } = load();
+  const box = document.createElement('div');
+  ats.renderReport(box, report);
+  const open = box.children.find((c) => c.tag === 'ul');
+  assert.deepEqual(open.children.map((li) => li.attrs.class), ['ats-check ats-fail', 'ats-check ats-warn', 'ats-check ats-warn']);
+  const label = open.children[0].children[0];
+  assert.equal(label.attrs.class, 'status-label status-fail', 'a quiet dot plus the word, not a solid pill');
+  assert.equal(label.children[0].attrs['aria-hidden'], 'true');
+  assert.equal(text(label), 'Fail');
+  const passed = box.children.find((c) => c.tag === 'details');
+  assert.equal(passed.attrs.class, 'ats-passed print-open', 'opened for print');
+  assert.equal(passed.open, undefined, 'closed by default');
+  assert.equal(passed.children[0].textContent, '1 check passed');
+  assert.match(text(passed), /Pass\|Email address/);
+
+  const allPass = { ...report, checks: [report.checks[0], { ...report.checks[0], id: 'x' }] };
+  ats.renderReport(box, allPass);
+  assert.match(text(box), /No failures or warnings\.\|2 checks passed/);
+});
+
 test('the ATS view shows parsed text only when the upload sent it', () => {
   const { ats, document } = load();
   const box = document.createElement('div');
   ats.renderView(box, report, 'Sam Example\nsam@example.com');
   assert.match(text(box), /sam@example\.com\|Phone\|Not found/);
-  const pre = box.children.find((c) => c.tag === 'pre');
-  assert.equal(pre.textContent, 'Sam Example\nsam@example.com');
+  assert.equal(box.children.find((c) => c.tag === 'dl').tag, 'dl', 'contact fields stay visible');
+  const details = box.children.find((c) => c.tag === 'details');
+  assert.equal(details.attrs.class, 'ats-text-details print-open', 'the parsed text is collapsed, and opened for print');
+  assert.equal(details.children[0].textContent, 'Parsed text');
+  assert.equal(find(details, (n) => n.tag === 'pre').textContent, 'Sam Example\nsam@example.com');
+  assert.equal(find(details, (n) => n.tag === 'button').textContent, 'Copy text');
 
   ats.renderView(box, { ...report, contact: [{ label: 'Email', found: true, value: '' }] }, null);
-  assert.equal(box.children.find((c) => c.tag === 'pre'), undefined);
+  assert.equal(find(box, (n) => n.tag === 'pre'), undefined);
   assert.match(text(box), /Email\|Found/);
   assert.match(text(box), /never saved/);
 });
