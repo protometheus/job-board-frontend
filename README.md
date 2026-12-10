@@ -63,7 +63,17 @@ None need an account or API key. Every listing credits its board and links to th
 
 ## Setup and run
 
-The quickest way runs both services in the background (after `npm install`):
+**First time:** clone both repos side by side in the same folder. The web app expects the backend at `../job-board-backend`.
+
+```bash
+git clone git@github.com:protometheus/job-board-frontend.git
+git clone git@github.com:protometheus/job-board-backend.git
+cd job-board-frontend
+nvm install && nvm use     # Node 24, from .nvmrc
+npm install
+```
+
+Then the quickest way runs both services in the background:
 
 ```bash
 npm run services:start     # builds and starts the backend, then the web app
@@ -83,7 +93,7 @@ cd ../job-board-backend && go run ./cmd/jobboard     # → http://127.0.0.1:8080
 # Terminal 2: the web app (this repo)
 npm install
 cp .env.example .env   # optional: port and BACKEND_URL
-npm start              # → http://127.0.0.1:3000
+npm start              # → http://127.0.0.1:3000  (or `npm run dev` to restart on file changes)
 ```
 
 If the backend isn't running, the page shows "The job search service is unavailable".
@@ -113,7 +123,8 @@ Requests must use `127.0.0.1` or `localhost` as the host, and POST, PUT and DELE
 ## Tests
 
 ```bash
-npm test
+npm test               # quiet: a dot per passing test, full details for failures
+npm run test:verbose   # one line per test, with counts
 ```
 
 The tests run the app against a fake backend on `127.0.0.1` and make no other network calls. The job search logic is tested in `job-board-backend`.
