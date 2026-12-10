@@ -595,64 +595,85 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
 .chip-remove:hover, .chip-remove:focus-visible { background: color-mix(in srgb, currentColor 15%, transparent); filter: none; }
 
 /* ==========================================================================
-   Resume page: intro, upload and drop zone, target job, section nav
+   Resume page: heading, drop zone or loaded bar, scoreboard nav
    ========================================================================== */
-.resume-page { max-width: 760px; padding-block: var(--space-5) var(--space-6); }
-.resume-intro { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
-.resume-intro p { margin: 0; }
-.resume-intro .match-help-menu { left: auto; right: 0; }
-.resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-5) var(--space-2); }
+.resume-page { max-width: 960px; padding-block: var(--space-5) var(--space-6); }
+.resume-page.drag-over { outline: 2px dashed var(--accent); outline-offset: var(--space-2); border-radius: var(--radius); }
+.resume-intro { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.resume-intro h1 { margin: 0; }
+.resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: 0 var(--space-4); }
 .drop-zone { padding: var(--space-4); border: 2px dashed var(--border); border-radius: var(--radius); }
-.drop-zone.drag-over { border-color: var(--accent); background: var(--info-bg); }
+.drag-over .drop-zone { border-color: var(--accent); background: var(--info-bg); }
+.drop-lead { flex-basis: 100%; margin: 0; }
 .drop-note { flex-basis: 100%; margin: 0; font-size: var(--text-sm); }
 
-.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-5) 0 var(--space-3); }
-.target-role label { font-weight: 600; }
-.target-role input { flex: 1 1 260px; max-width: 360px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
-.target-role > .muted { flex-basis: 100%; font-size: var(--text-sm); }
+/* Once a resume is loaded: "● Resume analyzed  file · date  Replace · Delete", privacy note under it. */
+.resume-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-3); font-size: var(--text-sm); }
+.resume-bar-title { font-weight: 600; }
+.resume-bar-title .status-dot { margin-right: var(--space-2); }
+.resume-bar-actions { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.resume-bar .drop-note { font-size: var(--text-xs); }
+.resume-page > .warn-note { margin: 0 0 var(--space-3); }
 
-.report-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) 0; margin-bottom: var(--space-3); background: var(--bg); border-bottom: 1px solid var(--border); }
-.report-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0; padding: 0; flex: 1; }
-.report-nav a { font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
-.nav-score { font-weight: 700; }
-.print-button, .copy-button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
-.copy-button { margin-bottom: var(--space-2); }
+/* The scoreboard: one link per card with its result; scrolls sideways on narrow screens. */
+.report-nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; margin-bottom: var(--space-4); background: var(--bg); border-bottom: 1px solid var(--border); }
+.report-nav ul { display: flex; flex-wrap: nowrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.report-nav li { flex: none; }
+.report-nav a { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: 6px; font-size: var(--text-sm); color: var(--text); text-decoration: none; white-space: nowrap; }
+.report-nav a:hover, .report-nav a:focus-visible { background: var(--surface); color: var(--accent); }
+.nav-label { color: var(--muted); }
+.nav-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.print-button { flex: none; }
+.copy-button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); margin-bottom: var(--space-2); }
+
+/* Quiet statuses: a small colored dot plus the word (never color alone); the text stays --text. */
+.status-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status-label { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 72px; font-size: var(--text-xs); font-weight: 600; color: var(--text); }
+.status-pass .status-dot, .status-dot.status-pass { color: var(--match-strong); }
+.status-warn .status-dot { color: var(--match-fair); }
+.status-fail .status-dot { color: var(--match-low); }
+.status-none .status-dot { color: var(--match-none); }
+
+/* Collapsed report parts (passing checks, parsed text): "3 checks passed ▸". */
+.ats-passed, .ats-text-details { margin-top: var(--space-3); }
+.ats-passed > summary, .ats-text-details > summary { width: max-content; max-width: 100%; list-style: none; cursor: pointer; color: var(--accent); font-size: var(--text-sm); font-weight: 500; }
+.ats-passed > summary::-webkit-details-marker, .ats-text-details > summary::-webkit-details-marker { display: none; }
+.ats-passed > summary::after, .ats-text-details > summary::after { content: ' ▸'; }
+.ats-passed[open] > summary::after, .ats-text-details[open] > summary::after { content: ' ▾'; }
+.ats-passed[open] > summary, .ats-text-details[open] > summary { margin-bottom: var(--space-2); }
 
 /* ==========================================================================
-   Resume page: Target job fit (columns and advice)
+   Resume page: Target job card and fit (columns and advice)
    ========================================================================== */
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2); }
+.card-head h2 { margin: 0; }
+.card-head .link-button { font-size: var(--text-sm); }
+.target-card.is-empty { padding-block: var(--space-3); }
+.target-card.is-empty h2 { font-size: var(--text-lg); }
+.target-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
+.target-role label { font-weight: 600; font-size: var(--text-sm); }
+.target-role input { flex: 1 1 260px; max-width: 360px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.target-role button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
+.target-role > .muted { flex-basis: 100%; font-size: var(--text-sm); }
+
 .fit-label { font-weight: 600; }
 .fit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 var(--space-1); }
-.fit-col { border: 1px solid var(--border); border-top-width: 4px; border-radius: var(--radius); padding: var(--space-1) var(--space-3) var(--space-3); }
+.fit-col { border: 1px solid var(--border); border-top-width: 3px; border-radius: var(--radius); padding: var(--space-1) var(--space-3) var(--space-3); }
 .fit-col h3 { margin-top: var(--space-2); }
 .fit-col-have { border-top-color: var(--match-strong); }
 .fit-col-missing { border-top-color: var(--match-low); }
 .fit-col-nice { border-top-color: var(--match-fair); }
-.fit-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.fit-advice-item { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); }
-.fit-advice-item p { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); }
-.priority-badge { flex: none; min-width: 64px; text-align: center; padding: 2px var(--space-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--on-color); }
-.priority-high { border-left-color: var(--match-low); }
-.priority-high .priority-badge { background: var(--match-low); }
-.priority-medium { border-left-color: var(--match-fair); }
-.priority-medium .priority-badge { background: var(--match-fair); color: var(--on-warn); }
-.priority-low { border-left-color: var(--match-none); }
-.priority-low .priority-badge { background: var(--match-none); }
+.fit-advice, .ats-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.fit-advice-item, .ats-check { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); }
+.fit-advice-item p, .ats-check p { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); }
 
 /* ==========================================================================
    Resume page: ATS report and "What an ATS sees"
    ========================================================================== */
-.ats-score { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.ats-score { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.ats-score .match-icon { width: 40px; height: 40px; margin-right: 0; }
 .ats-score .match-icon svg { width: 40px; height: 40px; }
 .ats-score-value { font-size: var(--text-xl); font-weight: 700; }
-.ats-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.ats-check { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--border); }
-.ats-check p { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); }
-.ats-badge { flex: none; min-width: 64px; text-align: center; padding: 2px var(--space-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--on-color); }
-.ats-pass .ats-badge { background: var(--match-strong); }
-.ats-warn .ats-badge { background: var(--match-fair); color: var(--on-warn); }
-.ats-fail .ats-badge { background: var(--match-low); }
-.ats-fail { border-color: var(--match-low); }
 .ats-missing { color: var(--match-low); }
 .ats-text { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); font-size: var(--text-sm); line-height: 1.45; }
 
@@ -660,28 +681,43 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
    Resume page: profile sections and skill editing (after fit and ATS:
    .resume-profile h3 overrides .fit-col h3)
    ========================================================================== */
-.resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); scroll-margin-top: 56px; }
+.resume-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-4); scroll-margin-top: 56px; }
 .resume-profile h2 { margin-top: 0; }
 .resume-profile h3 { font-size: var(--text-sm); color: var(--muted); margin: var(--space-4) 0 var(--space-2); }
 .resume-profile dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); }
 .resume-profile dt { color: var(--muted); }
 .resume-profile dd { margin: 0; }
-.resume-profile .actions { margin-top: var(--space-4); }
+.resume-facts { margin: calc(-1 * var(--space-2)) 0 0; color: var(--muted); font-size: var(--text-sm); }
 
 .skill-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
 .skill-add label { font-weight: 600; font-size: var(--text-sm); }
+.skill-add .skill-help { margin-left: calc(-1 * var(--space-2)); }
 .skill-add input { flex: 0 1 220px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
 .skill-add button { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
-.skill-add .muted { flex-basis: 100%; font-size: var(--text-sm); }
+.skill-add > .muted { font-size: var(--text-sm); }
 .skill-add .skill-status { flex-basis: 100%; margin: 0; color: var(--text); }
+.skill-help .legend-list { list-style: disc; padding-left: var(--space-4); }
+
+/* Narrow screens: cards lose some padding, rows stack, inputs take the full width. */
+@media (max-width: 600px) {
+  .resume-profile { padding: var(--space-3); }
+  .target-role input, .skill-add input { flex: 1 1 100%; max-width: none; }
+  .fit-advice-item, .ats-check { flex-direction: column; gap: var(--space-1); }
+  .resume-profile dl { grid-template-columns: 1fr; gap: 0; }
+  .resume-profile dd { margin-bottom: var(--space-1); overflow-wrap: anywhere; }
+}
 
 /* ==========================================================================
-   Print (keep last): the resume report only, on plain paper colors
+   Print (keep last): the resume report only, on plain paper colors.
+   Collapsed parts (details.print-open) are opened by js/resumeNav.js while printing.
    ========================================================================== */
 @media print {
-  .site-header .tabs, .site-footer, .target-role, .drop-zone, .report-nav, .skill-add, .chip-remove,
-  .actions, .copy-button, #resume-status, .resume-intro { display: none !important; }
+  .site-header .tabs, .site-footer, .drop-zone, .resume-bar-actions, .resume-bar .drop-note, .report-nav, .skill-add,
+  .chip-remove, .copy-button, #resume-status, .match-help, #target-form, #target-change, .target-card.is-empty { display: none !important; }
   body { background: #fff; color: #000; }
+  .resume-page.drag-over { outline: none; }
   .resume-profile { break-inside: avoid; border-color: #bbb; }
+  .ats-passed > summary::after, .ats-text-details > summary::after { content: none; }
+  details.print-open::details-content { content-visibility: visible; display: block; }
   .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }
 }

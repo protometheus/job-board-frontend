@@ -68,6 +68,9 @@ test('the fit card shows the score, three columns and prioritized advice', () =>
   const advice = find(box, (n) => n.tag === 'ol');
   assert.deepEqual(advice.children.map((li) => li.attrs.class), [
     'fit-advice-item priority-high', 'fit-advice-item priority-medium', 'fit-advice-item priority-low']);
+  assert.deepEqual(advice.children.map((li) => [li.children[0].attrs.class, text(li.children[0])]), [
+    ['status-label status-fail', 'High'], ['status-label status-warn', 'Medium'], ['status-label status-none', 'Low']],
+  'quiet dot-plus-word labels, not solid pills');
   assert.equal(find(box, (n) => n.attrs && n.attrs.title === 'Any of: REST APIs, GraphQL, gRPC').tag, 'li');
 });
 
@@ -82,10 +85,11 @@ test('an unrecognized title shows only the advice', () => {
   assert.match(text(box), /Use a tech job title/);
 });
 
-test('the Resume page has the target job input and the fit card', () => {
+test('the Resume page has the target job input inside the fit card', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/resume.html'), 'utf8');
-  assert.match(html, /<input type="text" id="target-role" maxlength="100"/);
-  assert.match(html, /<label for="target-role">Target job/);
-  assert.match(html, /id="target-card"[^>]*hidden/);
+  const card = html.slice(html.indexOf('id="target-card"'), html.indexOf('</section>', html.indexOf('id="target-card"')));
+  assert.match(card, /<input type="text" id="target-role" maxlength="100"/);
+  assert.match(card, /<label for="target-role"><span id="target-label">Add a target job<\/span>/);
+  assert.doesNotMatch(html, /id="target-card"[^>]*hidden/, 'shown before an upload so a target can be entered first');
   assert.ok(html.indexOf('/js/roleFit.js') < html.indexOf('/js/resume.js'));
 });

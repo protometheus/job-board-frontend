@@ -19,10 +19,9 @@
     </div>
   </header>
 
-  <main class="container resume-page">
-    <h1>Resume</h1>
+  <main class="container resume-page" id="resume-page">
     <div class="resume-intro">
-      <p class="muted">Upload your resume to see how well each job matches you, plus an ATS report.</p>
+      <h1>Resume</h1>
       <details class="dropdown match-help" id="match-help">
         <summary class="match-help-toggle" aria-label="What the match rings mean" title="What the match rings mean">?</summary>
         <div class="dropdown-menu match-help-menu">
@@ -33,42 +32,64 @@
     </div>
 
     <div class="resume-upload drop-zone" id="drop-zone">
+      <p class="drop-lead">Upload your resume to see how well each job matches you, plus an ATS report.</p>
       <button type="button" id="resume-upload">Upload resume</button>
       <span class="muted">or drop it here · PDF, Word (.docx), .txt or .md, up to 10 MB</span>
       <p class="drop-note muted">Read on this machine. Only the analysis is saved, never the file or your contact details, and it is deleted when the app restarts.</p>
-      <input type="file" id="resume-upload-file" class="visually-hidden" tabindex="-1" aria-hidden="true">
     </div>
-    <div class="target-role">
-      <label for="target-role">Target job <span class="muted">(optional)</span></label>
-      <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
-      <button type="button" id="target-update" class="secondary" hidden>Update fit</button>
-      <span class="muted">Get a fit score and what to change for this role.</span>
+    <div class="resume-bar" id="resume-bar" hidden>
+      <span class="resume-bar-title"><span class="status-dot status-pass" aria-hidden="true"></span>Resume analyzed</span>
+      <span id="resume-file" class="muted"></span>
+      <span class="resume-bar-actions">
+        <button type="button" id="resume-replace" class="link-button">Replace</button>
+        <span class="muted" aria-hidden="true">·</span>
+        <button type="button" id="resume-delete" class="link-button">Delete</button>
+      </span>
+      <p class="drop-note muted">Read on this machine; drop a new file anywhere on the page to replace it. Only the analysis is saved, never the file or your contact details, and it is deleted when the app restarts.</p>
     </div>
+    <input type="file" id="resume-upload-file" class="visually-hidden" tabindex="-1" aria-hidden="true">
+    <p id="resume-stale" class="warn-note" hidden>
+      This was read with older rules. Upload it again to pick up newly recognized skills and the ATS report.
+    </p>
     <p id="resume-status" class="status" role="status" aria-live="polite"></p>
     <nav id="report-nav" class="report-nav" aria-label="Report sections" hidden></nav>
 
     <section id="resume-profile" class="resume-profile" hidden aria-labelledby="profile-heading">
       <h2 id="profile-heading">Keywords identified</h2>
-      <p id="resume-stale" class="warn-note" hidden>
-        This was read with older rules. Upload it again to pick up newly recognized skills and the ATS report.
-      </p>
-      <dl id="resume-summary"></dl>
+      <p id="resume-facts" class="resume-facts"></p>
       <div id="resume-skills"></div>
       <form id="skill-add" class="skill-add">
         <label for="skill-add-input">Missing a skill?</label>
+        <details class="dropdown match-help skill-help" id="skill-help">
+          <summary class="match-help-toggle" aria-label="About editing skills" title="About editing skills">?</summary>
+          <div class="dropdown-menu match-help-menu">
+            <p class="match-help-title">Editing skills</p>
+            <ul class="legend-list">
+              <li>Remove a wrong skill with its ×, or add one the reader missed.</li>
+              <li>Job matches and the ATS report use your corrected list.</li>
+              <li>A dashed skill was only mentioned as “familiar with” and counts less in matches.</li>
+            </ul>
+          </div>
+        </details>
         <input type="text" id="skill-add-input" name="skill" list="skill-catalog" maxlength="60" autocomplete="off" placeholder="e.g. Kubernetes">
         <datalist id="skill-catalog"></datalist>
         <button type="submit" class="secondary">Add skill</button>
-        <span class="muted">Remove a wrong one with its ×. Job matches and the ATS report use your corrected list. A dashed skill was only mentioned as “familiar with” and counts less in matches.</span>
+        <span class="muted">× removes one.</span>
         <p class="skill-status status" role="status" aria-live="polite"></p>
       </form>
-      <div class="actions">
-        <button type="button" id="resume-delete" class="secondary">Delete resume data</button>
-      </div>
     </section>
 
-    <section id="target-card" class="resume-profile" hidden aria-labelledby="target-heading">
-      <h2 id="target-heading">Fit for the target job</h2>
+    <section id="target-card" class="resume-profile target-card is-empty" aria-labelledby="target-heading">
+      <div class="card-head">
+        <h2 id="target-heading">Target job</h2>
+        <button type="button" id="target-change" class="link-button" aria-expanded="false" aria-controls="target-form" hidden>Change</button>
+      </div>
+      <div class="target-role" id="target-form">
+        <label for="target-role"><span id="target-label">Add a target job</span> <span class="muted">(optional)</span></label>
+        <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
+        <button type="button" id="target-update" class="secondary" hidden>Update fit</button>
+        <span class="muted">Get a fit score and what to change for this role.</span>
+      </div>
       <div id="target-fit"></div>
     </section>
 
@@ -97,6 +118,7 @@
   <script src="/js/resumeUpload.js"></script>
   <script src="/js/atsReport.js"></script>
   <script src="/js/roleFit.js"></script>
+  <script src="/js/resumeTarget.js"></script>
   <script src="/js/skillEditor.js"></script>
   <script src="/js/resumeNav.js"></script>
   <script src="/js/resume.js"></script>

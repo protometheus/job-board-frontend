@@ -7,7 +7,7 @@
 // each field was found.
 
 (() => {
-  const { el, matchBand, matchIcon } = window.JobUI;
+  const { el, matchIcon, statusLabel } = window.JobUI;
 
   const STATUS_ORDER = { fail: 0, warn: 1, pass: 2 };
   const STATUS_LABEL = { fail: 'Fail', warn: 'Warning', pass: 'Pass' };
@@ -41,18 +41,33 @@
     const tip = `ATS readability ${ats.score} out of 100`;
     return el('div', { class: 'ats-score' }, [
       matchIcon(ats.score, tip),
-      el('span', { class: `ats-score-value match-${matchBand(ats.score)}`, text: `${ats.score}/100` }),
+      el('span', { class: 'ats-score-value', text: `${ats.score}/100` }),
       el('span', { class: 'muted', text: countsText(counts(ats.checks)) }),
     ]);
   }
 
-  function checkList(checks) {
-    return el('ul', { class: 'ats-checks' }, sortChecks(checks).map((c) =>
+  function checkItems(checks) {
+    return el('ul', { class: 'ats-checks' }, checks.map((c) =>
       el('li', { class: `ats-check ats-${c.status}` }, [
-        el('span', { class: 'ats-badge', text: STATUS_LABEL[c.status] || c.status }),
+        statusLabel(c.status, STATUS_LABEL[c.status] || c.status),
         el('div', {}, [el('strong', { text: c.title }), el('p', { text: c.detail })]),
       ])
     ));
+  }
+
+  /** Failures and warnings first, in full; passing checks collapse into "N checks passed". */
+  function checkList(checks) {
+    const sorted = sortChecks(checks);
+    const passed = sorted.filter((c) => c.status === 'pass');
+    const open = sorted.filter((c) => c.status !== 'pass');
+    const out = [open.length ? checkItems(open) : el('p', { class: 'muted', text: 'No failures or warnings.' })];
+    if (passed.length) {
+      out.push(el('details', { class: 'ats-passed print-open' }, [
+        el('summary', { text: `${passed.length} check${passed.length === 1 ? '' : 's'} passed` }),
+        checkItems(passed),
+      ]));
+    }
+    return out;
   }
 
   function sectionChips(sections) {
@@ -77,7 +92,7 @@
   function renderReport(container, ats) {
     container.replaceChildren(
       scoreHeader(ats),
-      checkList(ats.checks),
+      ...checkList(ats.checks),
       el('h3', { text: 'Section headings found' }),
       sectionChips(ats.sections),
       el('h3', { text: 'Counts' }),
@@ -91,26 +106,35 @@
       el('dt', { text: f.label }),
       el('dd', { class: f.found ? '' : 'ats-missing', text: contactText(f) }),
     ]));
-    const children = [el('h3', { text: 'Contact details' }), contact, el('h3', { text: 'Parsed text' })];
+    const children = [el('h3', { text: 'Contact details' }), contact];
     if (parsedText == null) {
-      children.push(el('p', {
+      children.push(el('h3', { text: 'Parsed text' }), el('p', {
         class: 'muted',
         text: 'The text is shown only right after an upload; it is never saved. Upload the resume again to see it.',
       }));
     } else {
-      children.push(el('p', { class: 'muted', text: 'This is the plain text an ATS extracts, in the order it reads it. Anything missing here is invisible to it.' }));
-      const copy = el('button', { type: 'button', class: 'secondary copy-button', text: 'Copy text' });
-      copy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(parsedText);
-          copy.textContent = 'Copied';
-        } catch {
-          copy.textContent = 'Copy failed: select the text instead';
-        }
-      });
-      children.push(copy, el('pre', { class: 'ats-text', tabindex: '0', text: parsedText }));
+      children.push(parsedTextDetails(parsedText));
     }
     container.replaceChildren(...children);
+  }
+
+  /** The full parsed text, its hint and Copy, collapsed by default (opened for print). */
+  function parsedTextDetails(parsedText) {
+    const copy = el('button', { type: 'button', class: 'secondary copy-button', text: 'Copy text' });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(parsedText);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy failed: select the text instead';
+      }
+    });
+    return el('details', { class: 'ats-text-details print-open' }, [
+      el('summary', { text: 'Parsed text' }),
+      el('p', { class: 'muted', text: 'The plain text an ATS extracts, in the order it reads it. Anything missing here is invisible to it.' }),
+      copy,
+      el('pre', { class: 'ats-text', tabindex: '0', text: parsedText }),
+    ]);
   }
 
   window.JobATS = { sortChecks, counts, countsText, contactText, renderReport, renderView };

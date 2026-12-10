@@ -43,12 +43,15 @@ window.JobResumeUpload = (() => {
   /**
    * Wires a button to a hidden <input type="file">, and optionally a drop zone.
    * targetInput is optional: a text box with a job title to compare the resume with.
+   * moreButtons (e.g. the Resume page's Replace) open the same picker and are disabled during an upload too.
    * @param {{ button: HTMLButtonElement, input: HTMLInputElement, targetInput?: HTMLInputElement, dropZone?: HTMLElement,
-   *           onStatus: (text: string) => void, onUploaded: (resume) => void }} opts
+   *           moreButtons?: HTMLButtonElement[], onStatus: (text: string) => void, onUploaded: (resume) => void }} opts
    */
-  function attach({ button, input, targetInput, dropZone, onStatus, onUploaded }) {
+  function attach({ button, input, targetInput, dropZone, moreButtons = [], onStatus, onUploaded }) {
+    const buttons = [button, ...moreButtons];
+    const setDisabled = (on) => buttons.forEach((b) => { b.disabled = on; });
     async function send(file) {
-      button.disabled = true;
+      setDisabled(true);
       onStatus('Reading your resume…');
       try {
         const resume = await upload(file, targetInput ? targetInput.value : '');
@@ -60,13 +63,13 @@ window.JobResumeUpload = (() => {
       } catch (err) {
         onStatus(`Upload failed: ${err.message}`);
       } finally {
-        button.disabled = false;
+        setDisabled(false);
         input.value = '';
       }
     }
 
     input.setAttribute('accept', ACCEPT);
-    button.addEventListener('click', () => input.click());
+    for (const b of buttons) b.addEventListener('click', () => input.click());
     input.addEventListener('change', () => (input.files[0] ? send(input.files[0]) : undefined));
     if (dropZone) attachDrop(dropZone, send, onStatus);
   }

@@ -1,70 +1,71 @@
 'use strict';
 
 // Resume tab: upload a resume (js/resumeUpload.js), show the keywords the
-// backend recognized, the fit for an optional target job (js/roleFit.js)
-// and its ATS report (js/atsReport.js), delete it.
+// backend recognized, the fit for an optional target job (js/resumeTarget.js,
+// js/roleFit.js) and its ATS report (js/atsReport.js), replace or delete it.
 
 (() => {
   const { el, formatDate } = window.JobUI;
   const resumeUpload = window.JobResumeUpload;
   const ats = window.JobATS;
 
-  const uploadButton = document.getElementById('resume-upload');
-  const statusEl = document.getElementById('resume-status');
-  const profileEl = document.getElementById('resume-profile');
-  const staleEl = document.getElementById('resume-stale');
-  const summaryEl = document.getElementById('resume-summary');
-  const skillsEl = document.getElementById('resume-skills');
-  const deleteButton = document.getElementById('resume-delete');
-  const targetCard = document.getElementById('target-card');
-  const targetInput = document.getElementById('target-role');
-  const targetButton = document.getElementById('target-update');
-  const nav = document.getElementById('report-nav');
+  const $ = (id) => document.getElementById(id);
+  const uploadButton = $('resume-upload');
+  const replaceButton = $('resume-replace');
+  const statusEl = $('resume-status');
+  const profileEl = $('resume-profile');
+  const staleEl = $('resume-stale');
+  const skillsEl = $('resume-skills');
+  const deleteButton = $('resume-delete');
+  const nav = $('report-nav');
+  const say = (text) => {
+    statusEl.textContent = text;
+  };
   const editor = window.JobSkillEditor.create({
-    form: document.getElementById('skill-add'), datalist: document.getElementById('skill-catalog'),
+    form: $('skill-add'), datalist: $('skill-catalog'),
     onSaved: (r) => render(r),
+  });
+  const target = window.JobResumeTarget.create({
+    card: $('target-card'), heading: $('target-heading'), form: $('target-form'), label: $('target-label'),
+    input: $('target-role'), update: $('target-update'), change: $('target-change'), fit: $('target-fit'),
+    onStatus: say, onSaved: (r) => render(r),
   });
   // The parsed text and contact values come only with an upload and are never saved. Keep this
   // visit's copy in memory so a later skill edit or target change doesn't blank "What an ATS sees".
   let lastView = null;
-  const atsCards = [document.getElementById('ats-report-card'), document.getElementById('ats-view-card')];
+  const atsCards = [$('ats-report-card'), $('ats-view-card')];
 
   async function responseError(res) {
     const body = await res.json().catch(() => ({}));
     return new Error(body.error || `HTTP ${res.status}`);
   }
 
-  function experienceText(r) {
+  /** One line of facts: "Backend / Frontend · Senior · 7+ years". */
+  function factsText(r) {
     const years = r.yearsExperience > 0 ? `${r.yearsExperience}+ years` : '';
-    return [r.seniority, years].filter(Boolean).join(' · ');
+    return [r.roles.join(' / '), r.seniority, years].filter(Boolean).join(' · ');
+  }
+
+  /** Before an upload the drop zone leads; after it, a one-line bar with Replace and Delete. */
+  function renderHeader(r) {
+    $('drop-zone').hidden = Boolean(r);
+    $('resume-bar').hidden = !r;
+    staleEl.hidden = !(r && r.stale);
+    if (r) $('resume-file').textContent = [r.filename, formatDate(r.uploadedAt)].filter(Boolean).join(' · ');
   }
 
   function render(r) {
-    resumeUpload.setLabel(uploadButton, Boolean(r));
+    renderHeader(r);
     window.JobResumeNav.render(nav, r);
-    // The target can change without a re-upload once a resume is saved.
-    targetButton.hidden = !r;
-    if (r && r.target && !targetInput.value) targetInput.value = r.target.title;
     renderATS(r);
-    targetCard.hidden = !(r && r.target);
-    if (r && r.target) {
-      window.JobRoleFit.render(document.getElementById('target-fit'), document.getElementById('target-heading'), r.target);
-    }
+    target.show(r);
     if (!r) {
       profileEl.hidden = true;
       return;
     }
-    staleEl.hidden = !r.stale;
-    summaryEl.replaceChildren();
-    const rows = [
-      ['File', r.filename],
-      ['Uploaded', formatDate(r.uploadedAt)],
-      ['Roles', r.roles.join(', ')],
-      ['Experience', experienceText(r)],
-    ];
-    for (const [label, value] of rows.filter(([, v]) => v)) {
-      summaryEl.append(el('dt', { text: label }), el('dd', { text: value }));
-    }
+    const facts = factsText(r);
+    $('resume-facts').textContent = facts;
+    $('resume-facts').hidden = !facts;
     skillsEl.replaceChildren();
     for (const category of r.categories) {
       const skills = r.skills.filter((s) => s.category === category);
@@ -82,8 +83,8 @@
     for (const card of atsCards) card.hidden = !report;
     if (!report) return;
     const view = withLastView(report, r.parsedText);
-    ats.renderReport(document.getElementById('ats-report'), report);
-    ats.renderView(document.getElementById('ats-view'), view.report, view.parsedText);
+    ats.renderReport($('ats-report'), report);
+    ats.renderView($('ats-view'), view.report, view.parsedText);
   }
 
   /** This upload's text and contact values, reused for responses that don't carry them. */
@@ -117,44 +118,22 @@
       lastView = null;
       editor.clearStatus();
       render(null);
-      statusEl.textContent = 'Resume data deleted.';
+      uploadButton.focus(); // the bar with Delete is gone; the drop zone's Upload takes focus
+      say('Resume data deleted.');
     } catch (err) {
-      statusEl.textContent = `Delete failed: ${err.message}`;
+      say(`Delete failed: ${err.message}`);
     } finally {
       deleteButton.disabled = false;
     }
   }
 
-  /** Scores the saved resume against the target box's title (empty clears it); no re-upload. */
-  async function retarget() {
-    targetButton.disabled = true;
-    statusEl.textContent = 'Updating the fit…';
-    try {
-      const res = await fetch('/api/resume/target', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetRole: targetInput.value.trim() }),
-      });
-      if (!res.ok) throw await responseError(res);
-      const r = await res.json();
-      render(r);
-      statusEl.textContent = r.target ? `Compared with “${r.target.title}”.` : 'Target job cleared.';
-      if (r.target) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      statusEl.textContent = `Update failed: ${err.message}`;
-    } finally {
-      targetButton.disabled = false;
-    }
-  }
-
   resumeUpload.attach({
     button: uploadButton,
-    input: document.getElementById('resume-upload-file'),
-    dropZone: document.getElementById('drop-zone'),
-    targetInput: document.getElementById('target-role'),
-    onStatus: (text) => {
-      statusEl.textContent = text;
-    },
+    moreButtons: [replaceButton],
+    input: $('resume-upload-file'),
+    dropZone: $('resume-page'), // drop anywhere on the page, before or after the first upload
+    targetInput: $('target-role'),
+    onStatus: say,
     onUploaded: (r) => {
       editor.clearStatus(); // results of edits to the previous resume no longer apply
       render(r);
@@ -162,17 +141,14 @@
     },
   });
   deleteButton.addEventListener('click', remove);
-  targetButton.addEventListener('click', retarget);
-  targetInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !targetButton.hidden) retarget();
-  });
-  window.JobUI.renderMatchLegend(document.getElementById('match-legend'));
-  window.JobDropdowns.attach(); // the "?" match legend closes on an outside click or Escape
+  window.JobResumeNav.attachPrint();
+  window.JobUI.renderMatchLegend($('match-legend'));
+  window.JobDropdowns.attach(); // the "?" popovers close on an outside click or Escape
   load()
     .then(() => {
       // Cards are hidden until the resume loads, so a link like /resume#target-card scrolls only now.
-      const target = location.hash && document.getElementById(location.hash.slice(1));
-      if (target && !target.hidden) target.scrollIntoView({ block: 'start' });
+      const card = location.hash && $(location.hash.slice(1));
+      if (card && !card.hidden) card.scrollIntoView({ block: 'start' });
     })
     .catch((err) => {
       statusEl.textContent =

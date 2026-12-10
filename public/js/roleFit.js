@@ -6,9 +6,11 @@
 // prioritized list of what to change.
 
 (() => {
-  const { el, matchBand, matchIcon } = window.JobUI;
+  const { el, matchBand, matchIcon, statusLabel } = window.JobUI;
 
   const PRIORITY_LABEL = { high: 'High', medium: 'Medium', low: 'Low' };
+  // Priority dots reuse the ATS status colors: high = red, medium = amber, low = gray.
+  const PRIORITY_STATUS = { high: 'fail', medium: 'warn', low: 'none' };
 
   function fitLabel(score) {
     return { strong: 'Strong fit', good: 'Good fit', fair: 'Partial fit', low: 'Weak fit' }[matchBand(score)] || '';
@@ -55,7 +57,7 @@
     const meta = [target.roles.join(' / '), target.seniority].filter(Boolean).join(' · ');
     return el('div', { class: 'ats-score' }, [
       matchIcon(target.score, `Fit ${target.score} out of 100`),
-      el('span', { class: `ats-score-value match-${matchBand(target.score)}`, text: `${target.score}/100` }),
+      el('span', { class: 'ats-score-value', text: `${target.score}/100` }),
       el('span', { class: 'fit-label', text: fitLabel(target.score) }),
       el('span', { class: 'muted', text: meta }),
     ]);
@@ -64,7 +66,7 @@
   function adviceList(suggestions) {
     return el('ol', { class: 'fit-advice' }, suggestions.map((s) =>
       el('li', { class: `fit-advice-item priority-${s.priority}` }, [
-        el('span', { class: 'priority-badge', text: PRIORITY_LABEL[s.priority] || s.priority }),
+        statusLabel(PRIORITY_STATUS[s.priority] || 'none', PRIORITY_LABEL[s.priority] || s.priority),
         el('div', {}, [el('strong', { text: s.title }), el('p', { text: s.detail })]),
       ])
     ));
