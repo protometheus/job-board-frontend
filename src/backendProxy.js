@@ -19,6 +19,7 @@ const ROUTES = [
   { method: 'PUT', path: '/resume/target' },
   { method: 'PUT', path: '/resume/skills' },
   { method: 'GET', path: '/skills' },
+  { method: 'GET', path: '/titles' },
   { method: 'DELETE', path: '/resume' },
 ];
 

@@ -29,6 +29,7 @@ window.JobResumeTarget = (() => {
   function create({ card, heading, form, label, input, update, change, fit, onStatus, onSaved }) {
     let editing = false;
     let current = null;
+    if (window.TitleAutocomplete) window.TitleAutocomplete.attach(input);
 
     function show(r) {
       current = r;

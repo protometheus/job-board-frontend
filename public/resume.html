@@ -86,7 +86,7 @@
       </div>
       <div class="target-role" id="target-form">
         <label for="target-role"><span id="target-label">Add a target job</span> <span class="muted">(optional)</span></label>
-        <input type="text" id="target-role" maxlength="100" autocomplete="off" placeholder="e.g. Senior Frontend Engineer">
+        <input type="text" id="target-role" maxlength="100" autocomplete="off" data-autocomplete="job-title" placeholder="e.g. Senior Frontend Engineer">
         <button type="button" id="target-update" class="secondary" hidden>Update fit</button>
         <span class="muted">Get a fit score and what to change for this role.</span>
       </div>
@@ -115,6 +115,7 @@
 
   <script src="/js/common.js"></script>
   <script src="/js/dropdowns.js"></script>
+  <script src="/js/titleAutocomplete.js"></script>
   <script src="/js/resumeUpload.js"></script>
   <script src="/js/atsReport.js"></script>
   <script src="/js/roleFit.js"></script>
