@@ -30,6 +30,8 @@
     input: $('target-role'), update: $('target-update'), change: $('target-change'), fit: $('target-fit'),
     onStatus: say, onSaved: (r) => render(r),
   });
+  // A target job entered here becomes the Job Boards search default for this session.
+  $('target-role').addEventListener('change', (e) => window.JobUI.targetJob.set(e.target.value));
   // The parsed text and contact values come only with an upload and are never saved. Keep this
   // visit's copy in memory so a later skill edit or target change doesn't blank "What an ATS sees".
   let lastView = null;

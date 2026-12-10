@@ -174,7 +174,8 @@
   }
 
   /** Restores the search from the URL: form fields now, the boards once they're listed. */
-  const initial = searchState.fromSearch(location.search);
+  // With no q in the URL, search for the target job entered on the Resume page this session.
+  const initial = searchState.fromSearch(location.search, { q: window.JobUI.targetJob.get() });
   function applyInitialFields() {
     form.elements.q.value = initial.q;
     form.elements.location.value = initial.location;
