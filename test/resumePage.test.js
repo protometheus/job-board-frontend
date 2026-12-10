@@ -156,3 +156,12 @@ test('a skill only mentioned as "familiar with" gets a subtle marker and says it
     assert.deepEqual([chip.attrs.class, chip.attrs.title], ['chip', 'Mentioned 3 times'], String(strength));
   }
 });
+
+test('the session target job follows the accepted target and is cleared on delete', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../public/js/resume.js'), 'utf8');
+  const render = src.slice(src.indexOf('function render(r)'), src.indexOf('renderHeader(r);', src.indexOf('function render(r)')));
+  assert.match(render, /targetJob\.set\(r\.target \? r\.target\.title : ''\)/, 'render syncs what the backend accepted');
+  assert.match(src, /if \(!loaded\) window\.JobUI\.targetJob\.set\(e\.target\.value\)/, 'typed titles count only before an upload');
+  const del = src.slice(src.indexOf("method: 'DELETE'"), src.indexOf("say('Resume data deleted.')"));
+  assert.match(del, /targetJob\.set\(''\)/, 'deleting the resume clears the default');
+});

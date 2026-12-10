@@ -30,8 +30,13 @@
     input: $('target-role'), update: $('target-update'), change: $('target-change'), fit: $('target-fit'),
     onStatus: say, onSaved: (r) => render(r),
   });
-  // A target job entered here becomes the Job Boards search default for this session.
-  $('target-role').addEventListener('change', (e) => window.JobUI.targetJob.set(e.target.value));
+  // The target job becomes the Job Boards search default for this session (JobUI.targetJob).
+  // With a resume loaded it follows what the backend accepted (render); before an upload,
+  // what's typed is the target the upload will send, so it's saved as entered.
+  let loaded = false;
+  $('target-role').addEventListener('change', (e) => {
+    if (!loaded) window.JobUI.targetJob.set(e.target.value);
+  });
   // The parsed text and contact values come only with an upload and are never saved. Keep this
   // visit's copy in memory so a later skill edit or target change doesn't blank "What an ATS sees".
   let lastView = null;
@@ -57,6 +62,8 @@
   }
 
   function render(r) {
+    loaded = Boolean(r);
+    if (r) window.JobUI.targetJob.set(r.target ? r.target.title : '');
     renderHeader(r);
     window.JobResumeNav.render(nav, r);
     renderATS(r);
@@ -119,6 +126,7 @@
       if (!res.ok) throw await responseError(res);
       lastView = null;
       editor.clearStatus();
+      window.JobUI.targetJob.set(''); // a deleted resume's target no longer drives the search
       render(null);
       uploadButton.focus(); // the bar with Delete is gone; the drop zone's Upload takes focus
       say('Resume data deleted.');
