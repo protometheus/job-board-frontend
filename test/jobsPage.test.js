@@ -11,11 +11,13 @@ const vm = require('vm');
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 function load(...files) {
-  const node = (tag) => ({ tag, attrs: {}, childNodes: [], setAttribute(k, v) { this.attrs[k] = v; }, append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, addEventListener() {}, set textContent(v) { this.text = v; } });
+  const node = (tag) => ({ tag, attrs: {}, childNodes: [], setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, focus() { sandbox.document.activeElement = this; }, append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, addEventListener() {}, set textContent(v) { this.text = v; } });
   const classes = new Set();
   const body = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) } };
   const sandbox = { document: { body, createElement: node, createElementNS: (_n, t) => node(t), createTextNode: (t) => ({ text: t }), addEventListener() {} }, URL, URLSearchParams };
-  sandbox.matchMedia = () => ({ matches: Boolean(sandbox.narrow) });
+  sandbox.mediaListeners = [];
+  sandbox.matchMedia = () => ({ get matches() { return Boolean(sandbox.narrow); }, addEventListener: (_t, fn) => sandbox.mediaListeners.push(fn) });
+  sandbox.resize = (narrow) => { sandbox.narrow = narrow; sandbox.mediaListeners.forEach((fn) => fn({ matches: narrow })); };
   sandbox.window = sandbox;
   for (const file of ['common.js', ...files]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
   return sandbox.window;
@@ -265,8 +267,8 @@ test('on narrow screens the job detail is a sheet: Back or Escape closes it and 
   const body = w.document.body.classList;
 
   sheet.show(card);
-  assert.ok(body.contains('sheet-open'));
-  assert.equal(sheet.isOpen(), false, 'wide screens: the side panel, not a sheet');
+  assert.ok(!body.contains('sheet-open'), 'wide screens: the side panel, not a sheet');
+  assert.equal(sheet.isOpen(), false);
   assert.deepEqual(log, [], 'wide screens: focus stays put');
   sheet.close();
   assert.deepEqual(log, [], 'wide screens: nothing to close');
@@ -297,6 +299,82 @@ test('on narrow screens the job detail is a sheet: Back or Escape closes it and 
   w.narrow = false;
   assert.equal(press('j'), true);
   assert.deepEqual(log, ['card', 'scroll', 'card', 'scroll'], 'wide screens: j focuses the card as before');
+});
+
+test('the narrow-screen sheet makes the page behind it inert, and opens only when a job is opened while narrow', () => {
+  const w = load('detailSheet.js');
+  const log = [];
+  const tree = (name, children = []) => {
+    const n = { name, inert: false, children, parentElement: null, focus: () => log.push(name), scrollIntoView() {} };
+    children.forEach((c) => { c.parentElement = n; });
+    return n;
+  };
+  const back = tree('back');
+  const card = tree('card');
+  const detail = tree('detail', [back]);
+  detail.hidden = false;
+  detail.querySelector = () => back;
+  detail.contains = (n) => n === back;
+  const list = tree('list', [card]);
+  const header = tree('header');
+  const html = tree('body', [header, tree('main', [tree('layout', [list, detail])])]);
+  const sheet = w.JobDetailSheet.create(detail);
+  const body = w.document.body.classList;
+  const inert = () => [header, list, detail, html.children[1]].map((n) => n.inert);
+
+  sheet.show(card);
+  w.resize(true);
+  assert.ok(!body.contains('sheet-open'), 'narrowing keeps the job selected but does not pop the sheet');
+  assert.deepEqual(inert(), [false, false, false, false]);
+
+  sheet.show(card);
+  assert.ok(sheet.isOpen());
+  assert.deepEqual(inert(), [true, true, false, false], 'everything but the sheet and its ancestors is inert');
+  sheet.close();
+  assert.deepEqual(inert(), [false, false, false, false], 'closing releases the page');
+  assert.deepEqual(log, ['back', 'card']);
+
+  sheet.show(card);
+  w.resize(false);
+  assert.ok(!body.contains('sheet-open'), 'widening ends sheet mode: no scroll lock');
+  assert.deepEqual(inert(), [false, false, false, false], 'and no inert page');
+
+  log.length = 0;
+  w.document.activeElement = back;
+  w.resize(true);
+  assert.ok(!body.contains('sheet-open'));
+  assert.deepEqual(log, ['card'], 'focus in the hidden side panel moves to its card');
+});
+
+test('Save / Applied / Hide and Back keep focus after the detail redraws', () => {
+  const w = load('match.js', 'highlight.js', 'detailSheet.js', 'resultsView.js', 'jobCards.js', 'jobTracking.js');
+  const store = {};
+  const tracker = { stateOf: (j) => store[j.id] || null, set: (j, s) => { store[j.id] = s; }, isNew: () => false, isOpened: () => false, markOpened() {} };
+  const tracking = w.JobTrackingUI.create(tracker);
+  const nodes = (root) => [root, ...(root.childNodes || []).flatMap(nodes)];
+  const list = { childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; }, querySelectorAll: () => [] };
+  const detail = {
+    childNodes: [], append(...c) { this.childNodes.push(...c); }, replaceChildren(...c) { this.childNodes = c; },
+    contains(n) { return nodes(this).includes(n); },
+    querySelector(sel) { const a = /data-action="(\w+)"/.exec(sel)[1]; return nodes(this).find((n) => n.attrs && n.attrs['data-action'] === a) || null; },
+  };
+  const job = { source: 'r', id: '1', title: 'Dev', company: 'Acme', url: 'https://example.com/j', description: 'Build things.' };
+  const view = w.JobCards.create({ list, detail, tracker, tracking, maxAgeLabel: () => '', hasResume: () => false, onTracked: (j) => view.refresh(j, { detail: true }), onStatus() {} });
+  view.render([job]);
+  view.open(job);
+  const byAction = (a) => detail.querySelector(`[data-action="${a}"]`);
+  for (const action of ['saved', 'applied', 'hidden', 'close']) {
+    const before = byAction(action);
+    before.focus();
+    if (action === 'close') tracking.toggle(job, 'saved', (j) => view.refresh(j, { detail: true }));
+    else tracking.toggle(job, action, (j) => view.refresh(j, { detail: true }));
+    const after = byAction(action);
+    assert.notEqual(after, before, 'the panel was redrawn');
+    assert.equal(w.document.activeElement, after, `focus returns to ${action}`);
+  }
+  w.document.activeElement = null;
+  tracking.toggle(job, 'saved', (j) => view.refresh(j, { detail: true }));
+  assert.equal(w.document.activeElement, null, 'focus outside the panel is left alone');
 });
 
 test('the narrow-screen sheet is CSS-only below the 860px breakpoint, with reduced motion respected', () => {
