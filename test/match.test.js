@@ -66,7 +66,7 @@ test('with a resume: the tooltip shows the score and skills; unscored jobs get a
   assert.equal(await JobMatch.load(), true);
   const job = { match: { score: 72, matched: ['Go', 'Kubernetes', 'AWS', 'Docker', 'Linux'], missing: ['Terraform'] } };
   assert.deepEqual(plain(JobMatch.matchOf(job)), {
-    score: 72, tip: 'Resume match 72/100 · you have Go, Kubernetes, AWS, Docker +1 more · missing Terraform',
+    score: 72, tip: 'Resume match 72/100 · you have Go, Kubernetes, AWS +2 more · missing Terraform',
   });
   assert.deepEqual(plain(JobMatch.detailRows(job)), [
     ['Resume match', '72/100'],
@@ -76,4 +76,39 @@ test('with a resume: the tooltip shows the score and skills; unscored jobs get a
   const unscored = JobMatch.matchOf({ match: null });
   assert.equal(unscored.score, null);
   assert.match(unscored.tip, /not enough skills/);
+});
+
+test('required skills, substitutes, level and years show in the tooltip and the detail rows', async () => {
+  const { JobMatch } = load(200);
+  await JobMatch.load();
+  const job = { match: {
+    score: 64, matched: ['Go', 'AWS'], missing: ['Kafka', 'Rust', 'MySQL', 'Docker'],
+    required: ['Go', 'Kafka', 'MySQL'], preferred: ['AWS', 'Rust'], level: 'above', yearsRequired: 5,
+    related: [{ skill: 'MySQL', via: 'PostgreSQL' }],
+  } };
+  assert.equal(JobMatch.matchOf(job).tip,
+    'Resume match 64/100 · you have Go, AWS · missing (required) Kafka · missing (nice to have) Rust · missing Docker · partly covered MySQL · level above yours · asks 5+ years');
+  assert.deepEqual(plain(JobMatch.detailRows(job)), [
+    ['Resume match', '64/100'],
+    ['Skills you have (required)', 'Go'],
+    ['Skills you have (nice to have)', 'AWS'],
+    ['Skills to add (required)', 'Kafka'],
+    ['Skills to add (nice to have)', 'Rust'],
+    ['Skills to add', 'Docker'],
+    ['Partly covered', 'MySQL (required): partly covered by your PostgreSQL'],
+    ['Level', 'Above yours'],
+    ['Experience', 'Asks 5+ years'],
+  ]);
+});
+
+test('a matching or unknown level and no years add nothing; old matches lack the new fields', async () => {
+  const { JobMatch } = load(200);
+  await JobMatch.load();
+  for (const extra of [{ level: 'match', yearsRequired: 0, related: [] }, { level: '' }, {}]) {
+    const job = { match: { score: 50, matched: ['Go'], missing: ['Rust'], ...extra } };
+    assert.equal(JobMatch.matchOf(job).tip, 'Resume match 50/100 · you have Go · missing Rust');
+    const rows = plain(JobMatch.detailRows(job));
+    assert.deepEqual(rows, [['Resume match', '50/100'], ['Skills you have', 'Go'], ['Skills to add', 'Rust']]);
+  }
+  assert.match(JobMatch.matchOf({ match: { score: 30, matched: [], missing: ['Go'], level: 'below' } }).tip, /level below yours$/);
 });

@@ -41,3 +41,14 @@ test('render gives nothing to replace the plain description without a match or a
   const body = out.childNodes[1];
   assert.deepEqual(body.childNodes.map((n) => [n.tag || 'text', n.text]), [['mark', 'Go'], ['text', ' and '], ['mark', 'AWS']]);
 });
+
+test('a gap a similar resume skill partly covers gets its own mark and key entry', () => {
+  const { render } = load();
+  const out = render('MySQL and Kafka', { matched: [], missing: ['MySQL', 'Kafka'], related: [{ skill: 'MySQL', via: 'PostgreSQL' }] });
+  const [key, body] = out.childNodes;
+  const marks = body.childNodes.filter((n) => n.tag === 'mark').map((n) => [n.text, n.attrs.class, n.attrs.title]);
+  assert.deepEqual(marks, [['MySQL', 'skill-related', 'Partly covered by your PostgreSQL'], ['Kafka', 'skill-gap', undefined]]);
+  assert.equal(key.childNodes.at(-1).attrs.class, 'skill-related');
+  const plainKey = render('Kafka', { matched: [], missing: ['Kafka'] }).childNodes[0];
+  assert.ok(!plainKey.childNodes.some((n) => n.attrs && n.attrs.class === 'skill-related'), 'no key entry without substitutes');
+});

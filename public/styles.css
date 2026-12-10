@@ -564,6 +564,8 @@ button.view-tab[aria-pressed="true"] { color: var(--text); font-weight: 600; bor
 mark.skill-have, mark.skill-gap { color: inherit; border-radius: 3px; padding: 0 2px; }
 mark.skill-have { background: color-mix(in srgb, var(--match-strong) 22%, transparent); }
 mark.skill-gap { background: color-mix(in srgb, var(--match-fair) 28%, transparent); }
+/* A gap a similar resume skill partly covers: lighter amber with a dotted underline. */
+mark.skill-related { color: inherit; border-radius: 3px; padding: 0 2px; background: color-mix(in srgb, var(--match-fair) 12%, transparent); text-decoration: underline dotted color-mix(in srgb, var(--match-fair) 80%, var(--text)); text-underline-offset: 3px; }
 .highlight-key { font-size: var(--text-sm); margin: 0 0 var(--space-2); }
 
 /* Save / Applied / Hide: one compact segmented group, pushed to the end of the actions row. */
@@ -584,6 +586,8 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
 .chip-have { background: color-mix(in srgb, var(--match-strong) 14%, transparent); color: var(--text); }
 .chip-gap { background: color-mix(in srgb, var(--match-low) 14%, transparent); color: var(--text); }
 .chip-nice { background: color-mix(in srgb, var(--match-fair) 18%, transparent); color: var(--text); }
+/* A skill only mentioned as "familiar with" (counts less in matches): faded, with a dashed outline. */
+.chip-weak { background: transparent; border: 1px dashed currentColor; opacity: 0.8; }
 /* The active-filter chip row; after .chips, whose margin it overrides. */
 .active-filters { margin: calc(-1 * var(--space-1)) 0 var(--space-3); align-items: center; }
 .chip-filter, .chip:has(.chip-remove) { display: inline-flex; align-items: center; gap: var(--space-1); padding-right: var(--space-1); }

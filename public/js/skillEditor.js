@@ -69,8 +69,9 @@ window.JobSkillEditor = (() => {
         const saved = await apply({ remove: [skill.name] }, `Removed ${skill.name}`);
         if (!saved) remove.disabled = false;
       });
-      const tip = `Mentioned ${skill.mentions} time${skill.mentions === 1 ? '' : 's'}`;
-      return el('li', { class: 'chip', title: tip }, [document.createTextNode(skill.name), remove]);
+      const weak = skill.strength === 'weak';
+      const tip = `Mentioned ${skill.mentions} time${skill.mentions === 1 ? '' : 's'}${weak ? '. Only mentioned as familiar with: counts less in matches' : ''}`;
+      return el('li', { class: weak ? 'chip chip-weak' : 'chip', title: tip }, [document.createTextNode(skill.name), remove]);
     }
 
     /** The resume's current skills and ATS score (null without a report), after each render. */
