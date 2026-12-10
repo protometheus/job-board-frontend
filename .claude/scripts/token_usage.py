@@ -15,7 +15,37 @@ import json
 import re
 import sys
 
-TEST_CMD = re.compile(r"\b(npm test|node --test|go test)\b")
+# A test runner at a command position (line start, or after ; & | ( then do), past any VAR=value prefixes.
+TEST_CMD = re.compile(r"(?:^|[;&|(]|\bthen\b|\bdo\b)\s*(?:[A-Za-z_]\w*=\S*\s+)*"
+                      r"(npm (?:run )?test|node --test|go test)\b([^;&|)\n]*)", re.M)
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
+REDIRECT = re.compile(r"\d*>>?&?\s*[^\s;&|)]+")
+
+
+def test_runs(cmd):
+    """Test runs a shell command makes, as 'full' or 'targeted'. Mentions don't count: text in
+    heredocs (commit messages, PR bodies) and quoted strings is dropped first, and the runner must
+    be at a command position. Full: the whole suite (npm test, node --test or go test ./... with no
+    file or name filter); targeted: a file, package or --test-name-pattern / -run filter."""
+    kept, end = [], None
+    for line in cmd.split("\n"):
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        m = HEREDOC.search(line)
+        if m:
+            end = m.group(1)
+        kept.append(line)
+    text = REDIRECT.sub(" ", QUOTED.sub("''", "\n".join(kept)))
+    runs = []
+    for runner, rest in TEST_CMD.findall(text):
+        args = [a for a in rest.split() if a != "--"]
+        filtered = any(a.startswith(("--test-name-pattern", "-run")) for a in args)
+        paths = [a for a in args if not a.startswith("-") and a != "./..."]
+        runs.append("targeted" if filtered or paths else "full")
+    return runs
 READ_CMD = re.compile(r"\b(?:cat|sed -n '[^']*'|head|tail)\s+(?:-\S+\s+)*([\w./~-]+\.\w+)")
 
 
@@ -92,8 +122,8 @@ def main():
                     reads[inp.get("file_path", "?")] += 1
                 if name == "Bash":
                     cmd = str(inp.get("command", ""))
-                    if TEST_CMD.search(cmd):
-                        tests.append(ts[:19])
+                    for kind in test_runs(cmd):
+                        tests.append((ts[:19], kind))
                     for path in READ_CMD.findall(cmd):
                         reads[path] += 1
             elif block.get("type") == "tool_result":
@@ -109,7 +139,8 @@ def main():
           f" · cache write {totals['cache_creation_input_tokens']:,} · uncached input {totals['input_tokens']:,}")
     avg = (totals["cache_read_input_tokens"] + totals["cache_creation_input_tokens"] + totals["input_tokens"]) // max(1, totals["turns"])
     print(f"avg context per turn {avg:,} · peak context {peak:,} · compactions {compactions} · subagent turns {sidechain_turns}"
-          f" · images {images} · test runs ~{len(tests)}")
+          f" · images {images} · full test runs {sum(k == 'full' for _, k in tests)}"
+          f" · targeted test runs {sum(k == 'targeted' for _, k in tests)}")
     print(f"\nLargest tool results (~tokens):")
     for tokens, name, summary in sorted(results, reverse=True)[: args.top]:
         print(f"  {tokens:>7,}  {name:<6} {summary}")
@@ -121,7 +152,7 @@ def main():
     for n, path in sorted(repeated, reverse=True)[: args.top]:
         print(f"  {n}x {path}")
     if tests:
-        print("\nTest runs at: " + ", ".join(tests))
+        print("\nTest runs at: " + ", ".join(f"{ts} ({kind})" for ts, kind in tests))
 
 
 if __name__ == "__main__":
