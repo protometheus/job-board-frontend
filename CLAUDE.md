@@ -110,7 +110,7 @@ When a finished change here alters the API contract with `job-board-backend`, st
 
 ## Token efficiency
 
-Maintained by the **`token-audit`** agent (`.claude/agents/token-audit.md`): start it in the background once a large change's PR is open; it measures with `.claude/scripts/token_usage.py`. These rules never skip tests, reviews or safety checks. Evidence: `docs/token-audit-log.md`.
+Maintained by the **`token-audit`** agent (`.claude/agents/token-audit.md`): start it in the background once a large change's PR is open; it is shared from `claude-agents` (`agents/token-audit.md`, linked here) and measures with that repo's `scripts/token_usage.py`. These rules never skip tests, reviews or safety checks. Evidence: `docs/token-audit-log.md`.
 
 1. **Batch:** independent tool calls in one response; combine shell steps into one command.
 2. **One feature per session:** fresh session or `/compact` between unrelated PRs; start in the repo folder (from `~/Documents/repos` the agent types aren't registered). After a batch of subagents, `/compact` before inline work; hand any PR over ~10 turns to a fresh subagent.
