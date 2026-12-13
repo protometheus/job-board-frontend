@@ -52,7 +52,7 @@ window.JobStatusLine = (() => {
       }
       if (filters.count()) fixes.push(fixButton('Clear filters', () => filters.clear()));
       if (picker.selected().length < picker.all().length) fixes.push(fixButton('Search all boards', () => picker.select(null)));
-      set(`No jobs posted in the ${maxAgeLabel()} match.`, ...fixes.flatMap((b) => [' ', b]));
+      set('No jobs match. Try removing a filter or widening the date range.', ...fixes.flatMap((b) => [' ', b]));
     }
 
     function results(body, hiddenCount) {
@@ -70,7 +70,12 @@ window.JobStatusLine = (() => {
       set(filters.count() ? `${text} Filters apply to search results, not to ${label} jobs.` : text);
     }
 
-    return { set, notice: setNotice, results, tracked };
+    /** A failed request: the message with a Retry button. */
+    function failed(message, retry) {
+      set(message, ' ', window.JobErrorState.retryButton(retry));
+    }
+
+    return { set, notice: setNotice, results, tracked, failed };
   }
 
   return { create };

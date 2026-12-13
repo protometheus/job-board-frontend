@@ -765,3 +765,35 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
   details.print-open::details-content { content-visibility: visible; display: block; }
   .ats-text { white-space: pre-wrap; max-height: none; overflow: visible; }
 }
+
+/* ==========================================================================
+   UX polish: focus rings, empty / error states, avatars, copy link, no layout shift.
+   ========================================================================== */
+/* One visible keyboard focus ring everywhere (2px accent, 3:1 or better on both themes' surfaces). */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.job-card:focus-visible { outline-offset: 0; }
+/* Links in the status line are underlined, so they don't rest on color alone. */
+.status .link-button, .status a { text-decoration: underline; text-underline-offset: 2px; }
+.link-button.retry { font-weight: 600; }
+
+/* Reserve space so results don't push the page down as they load. */
+html { scrollbar-gutter: stable; }
+.status-row { min-height: 28px; flex-wrap: wrap; }
+.copy-link { margin-left: auto; }
+.layout { min-height: 480px; align-items: start; }
+.skeleton-block { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); min-height: 96px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.skeleton-block .skeleton-line { animation: pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .skeleton-block .skeleton-line { animation: none; } }
+
+/* Company-initial avatar: a quiet tinted circle (initial in the text color, 4.5:1 on the tint in both themes). */
+.job-card-row { display: flex; align-items: flex-start; gap: var(--space-3); }
+.job-card-body { flex: 1; min-width: 0; }
+.avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-size: var(--text-sm); font-weight: 700; color: var(--text); border: 1px solid var(--border); }
+.avatar-0 { background: color-mix(in srgb, #1a73e8 22%, var(--surface)); }
+.avatar-1 { background: color-mix(in srgb, #188038 22%, var(--surface)); }
+.avatar-2 { background: color-mix(in srgb, #e8a200 22%, var(--surface)); }
+.avatar-3 { background: color-mix(in srgb, #d93025 22%, var(--surface)); }
+.avatar-4 { background: color-mix(in srgb, #9334e6 22%, var(--surface)); }
+.avatar-5 { background: color-mix(in srgb, #12a4af 22%, var(--surface)); }
+.avatar-6 { background: color-mix(in srgb, #e8710a 22%, var(--surface)); }
+.avatar-7 { background: color-mix(in srgb, #5f6670 22%, var(--surface)); }

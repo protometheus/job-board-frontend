@@ -154,14 +154,24 @@
   window.JobResumeNav.attachPrint();
   window.JobUI.renderMatchLegend($('match-legend'));
   window.JobDropdowns.attach(); // the "?" popovers close on an outside click or Escape
-  load()
-    .then(() => {
-      // Cards are hidden until the resume loads, so a link like /resume#target-card scrolls only now.
-      const card = location.hash && $(location.hash.slice(1));
-      if (card && !card.hidden) card.scrollIntoView({ block: 'start' });
-    })
-    .catch((err) => {
-      statusEl.textContent =
-        err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load your resume: ${err.message}`;
-    });
+  const loadingEl = $('resume-loading');
+  function start() {
+    loadingEl.hidden = false;
+    statusEl.textContent = '';
+    load()
+      .then(() => {
+        // Cards are hidden until the resume loads, so a link like /resume#target-card scrolls only now.
+        const card = location.hash && $(location.hash.slice(1));
+        if (card && !card.hidden) card.scrollIntoView({ block: 'start' });
+      })
+      .catch((err) => {
+        window.JobErrorState.show(
+          statusEl,
+          err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load your resume: ${err.message}.`,
+          start,
+        );
+      })
+      .finally(() => { loadingEl.hidden = true; });
+  }
+  start();
 })();

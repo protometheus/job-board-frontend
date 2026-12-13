@@ -5,14 +5,20 @@
 // skills, Apply / View links, and "Tailor resume to this job").
 
 window.JobCards = (() => {
-  const { el, isHttpsUrl, formatDate } = window.JobUI;
+  const { el, isHttpsUrl } = window.JobUI;
   const { matchOf, detailRows: matchRows } = window.JobMatch;
+  const { relativeDays, relativeDate, fullDate, salary } = window.JobFormat;
 
   function ageText(job) {
     if (job.ageDays === null || job.ageDays === undefined) return '';
     if (job.ageDays < 1) return 'today';
     // Round so 4.7 days reads "5d ago": it should look as close to the limit as it is.
     return `${Math.round(job.ageDays)}d ago`;
+  }
+
+  /** "2 days ago": from the posting date, else the server's age. */
+  function postedText(job) {
+    return relativeDate(job.postedAt) || relativeDays(job.ageDays);
   }
 
   /** Sets the job's title as the Resume tab's target job, then opens that tab's fit card. */
@@ -60,8 +66,8 @@ window.JobCards = (() => {
       // Everything is remote-friendly, so only call out Hybrid. Salary stands out; the source is quietest.
       subMetaOf: (job) => [
         { text: job.workplaceType === 'Hybrid' ? 'Hybrid' : '' },
-        { text: job.salary, kind: 'salary' },
-        { text: ageText(job) },
+        { text: salary(job.salary), kind: 'salary' },
+        { text: postedText(job), title: fullDate(job.postedAt) },
         { text: job.sourceName, kind: 'source' },
       ],
       warningOf: (job) =>
@@ -74,9 +80,11 @@ window.JobCards = (() => {
       },
       // The facts line repeats the card's meta in one place; the match rows are only here.
       factsOf: (job) => [
-        job.company, job.location, job.workplaceType, job.salary,
-        formatDate(job.postedAt) && `Posted ${formatDate(job.postedAt)}`, job.sourceName && `via ${job.sourceName}`,
+        job.company, job.location, job.workplaceType, salary(job.salary),
+        postedText(job) && `Posted ${postedText(job)}`, job.sourceName && `via ${job.sourceName}`,
       ],
+      factsTitleOf: (job) => (fullDate(job.postedAt) ? `Posted ${fullDate(job.postedAt)}` : ''),
+      avatarOf: (job) => window.JobAvatar.create(job.company),
       detailRows: matchRows,
       // Tracked jobs are stored without a match score; show no ring rather than "not enough skills".
       matchOf: (job) => ('match' in job ? matchOf(job) : null),
