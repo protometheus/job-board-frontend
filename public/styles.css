@@ -153,6 +153,7 @@ pre { background: var(--surface); border: 1px solid var(--border); padding: var(
 .tabs a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: var(--text-sm); padding-block: var(--space-4); }
+.site-footer .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 
 .prose { max-width: 720px; padding-block: var(--space-5); }
 
