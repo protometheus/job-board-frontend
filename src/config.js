@@ -2,6 +2,7 @@
 
 const path = require('path');
 const { assertSupportedNode } = require('./nodeVersion');
+const { parseInvites } = require('./invites');
 
 // Every entry point loads config first.
 assertSupportedNode();
@@ -66,6 +67,17 @@ const splitList = (value) => (value || '').split(',').map((v) => v.trim().toLowe
 // On Cloud Run the service's own account mints the token (metadata server); locally you impersonate the invoker.
 const useMetadataToken = process.env.BACKEND_AUTH === 'metadata' && isRemoteBackend(backendUrl);
 
+/** Secret-link access for a shared deployment: off unless INVITES is set. The owner keeps resume access. */
+function inviteSettings(env) {
+  const list = parseInvites(env.INVITES);
+  if (!list.length) return null;
+  const owner = (env.INVITE_OWNER || '').trim();
+  const secret = (env.INVITE_SECRET || '').trim();
+  if (!list.some((i) => i.name === owner)) throw new Error('INVITE_OWNER must be one of the names in INVITES');
+  if (secret.length < 32) throw new Error('INVITE_SECRET must be at least 32 characters when INVITES is set');
+  return { list, owner, secret };
+}
+
 const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
@@ -78,6 +90,7 @@ const config = Object.freeze({
   // Extra Host and Origin values the guard accepts, e.g. the private Cloud Run URL and the authenticated local tunnel.
   allowedHosts: splitList(process.env.ALLOWED_HOSTS),
   allowedOrigins: splitList(process.env.ALLOWED_ORIGINS),
+  invites: inviteSettings(process.env),
 });
 
-module.exports = { config, loopbackUrl, backendOrigin, isRemoteBackend, invokerAccount };
+module.exports = { config, inviteSettings, loopbackUrl, backendOrigin, isRemoteBackend, invokerAccount };
