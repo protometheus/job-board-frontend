@@ -621,7 +621,6 @@ button.track-toggle[aria-pressed="true"] { position: relative; background: color
 .resume-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: 0 var(--space-4); }
 .drop-zone { padding: var(--space-4); border: 2px dashed var(--border); border-radius: var(--radius); }
 .drag-over .drop-zone { border-color: var(--accent); background: var(--info-bg); }
-.drop-lead { flex-basis: 100%; margin: 0; }
 .drop-note { flex-basis: 100%; margin: 0; font-size: var(--text-sm); }
 
 /* Once a resume is loaded: "● Resume analyzed  file · date  Replace · Delete", privacy note under it. */
