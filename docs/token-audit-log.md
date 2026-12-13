@@ -45,3 +45,9 @@ Evidence behind the **Token efficiency** rules in `CLAUDE.md`. The rules stay te
 - Coordinator for all four PRs: 29 turns, 1.34M cache-read tokens, peak context 64k, no compaction, no file read twice, largest tool result about 1.5k tokens.
 - What produced it: one lean subagent per PR in its own worktree, no CLAUDE.md reads (rules 4, 12), the full suite run once at the end (rule 6), and shipping handed to `pr-shipper`.
 - No new rule: the existing rules 2, 4, 6 and 12 are working. Compare future audits against this baseline.
+
+## Cloud Run deploy audit, web #61 (2026-12-13)
+
+- Session: 112 turns, 82k average context (peak 111k), 8.8M cache-read, 102k output, no full test runs, 0 compactions.
+- gcloud failed on system Python 3.6 and needed brew python@3.12 via `CLOUDSDK_PYTHON`; a `--format` filter crashed; bash 3.2 refused a complex command so a scratchpad script was needed (rule 10).
+- Plan-mode exploration re-read backend and proxy/config files (largest results about 2.6k tokens; no single large lever). Existing rule 4 covers it.
