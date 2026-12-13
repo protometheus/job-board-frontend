@@ -67,15 +67,13 @@ const splitList = (value) => (value || '').split(',').map((v) => v.trim().toLowe
 // On Cloud Run the service's own account mints the token (metadata server); locally you impersonate the invoker.
 const useMetadataToken = process.env.BACKEND_AUTH === 'metadata' && isRemoteBackend(backendUrl);
 
-/** Secret-link access for a shared deployment: off unless INVITES is set. The owner keeps resume access. */
+/** Secret-link access for a shared deployment: off unless INVITES is set. Every invitee has full access. */
 function inviteSettings(env) {
   const list = parseInvites(env.INVITES);
   if (!list.length) return null;
-  const owner = (env.INVITE_OWNER || '').trim();
   const secret = (env.INVITE_SECRET || '').trim();
-  if (!list.some((i) => i.name === owner)) throw new Error('INVITE_OWNER must be one of the names in INVITES');
   if (secret.length < 32) throw new Error('INVITE_SECRET must be at least 32 characters when INVITES is set');
-  return { list, owner, secret };
+  return { list, secret };
 }
 
 const config = Object.freeze({
