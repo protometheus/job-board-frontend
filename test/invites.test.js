@@ -22,7 +22,7 @@ async function withGatedApp(fn) {
   const server = http.createServer();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
-  const invites = { list: parseInvites(`me:${OWNER_TOKEN},guest:${GUEST_TOKEN}`), owner: 'me', secret: SECRET };
+  const invites = { list: parseInvites(`me:${OWNER_TOKEN},guest:${GUEST_TOKEN}`), secret: SECRET };
   server.on('request', createApp({ backendUrl: `http://127.0.0.1:${backend.address().port}`, port, invites }));
   const base = `http://127.0.0.1:${port}`;
   try {
@@ -79,17 +79,11 @@ test('a forged or tampered cookie is refused', async () => {
   });
 });
 
-test('guests search jobs but cannot touch the resume or the cache', async () => {
+test('guests reach the resume routes like anyone invited', async () => {
   await withGatedApp(async (base, hits) => {
     const { cookie } = await login(base, GUEST_TOKEN);
-    const headers = { cookie, origin: base, 'content-type': 'application/json' };
-    assert.equal((await fetch(`${base}/api/boards`, { headers })).status, 200);
-    assert.equal((await fetch(`${base}/api/resume`, { headers })).status, 404);
-    const before = hits.length;
-    for (const [method, p] of [['PUT', '/api/resume'], ['DELETE', '/api/resume'], ['PUT', '/api/resume/skills'], ['POST', '/api/cache/clear']]) {
-      assert.equal((await fetch(base + p, { method, headers, body: '{}' })).status, 403, `${method} ${p}`);
-    }
-    assert.equal(hits.length, before);
+    assert.equal((await fetch(`${base}/api/resume`, { headers: { cookie } })).status, 200);
+    assert.ok(hits.includes('GET /api/resume'));
   });
 });
 
@@ -105,8 +99,7 @@ test('parseInvites and inviteSettings reject weak or inconsistent settings', () 
   assert.throws(() => parseInvites('bad'), /name:token/);
   assert.throws(() => parseInvites('a:short'), /name:token/);
   assert.equal(inviteSettings({}), null);
-  const env = { INVITES: `me:${OWNER_TOKEN}`, INVITE_OWNER: 'me', INVITE_SECRET: SECRET };
-  assert.equal(inviteSettings(env).owner, 'me');
-  assert.throws(() => inviteSettings({ ...env, INVITE_OWNER: 'x' }), /INVITE_OWNER/);
+  const env = { INVITES: `me:${OWNER_TOKEN}`, INVITE_SECRET: SECRET };
+  assert.equal(inviteSettings(env).list[0].name, 'me');
   assert.throws(() => inviteSettings({ ...env, INVITE_SECRET: 'short' }), /INVITE_SECRET/);
 });

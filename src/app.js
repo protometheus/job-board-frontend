@@ -5,7 +5,7 @@ const express = require('express');
 const helmet = require('helmet');
 const { createBackendProxy, BODY_LIMIT, RESUME_BODY_LIMIT } = require('./backendProxy');
 const { createLocalOnlyGuard } = require('./localOnly');
-const { createInviteGate, createOwnerOnly } = require('./invites');
+const { createInviteGate } = require('./invites');
 
 const HASHED_ASSET = /\.[0-9a-f]{10}\.js$/;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -44,7 +44,6 @@ function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, ex
   app.use(createLocalOnlyGuard({ port, extraHosts, extraOrigins }));
   if (invites) {
     app.use(createInviteGate({ invites: invites.list, secret: invites.secret }));
-    app.use('/api', createOwnerOnly(invites.owner));
   }
   // The resume upload (exactly PUT /api/resume, not /api/resume/target) gets the larger limit first;
   // a body parsed there is skipped by the general parser.

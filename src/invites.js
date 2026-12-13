@@ -67,17 +67,4 @@ function createInviteGate({ invites, secret }) {
   };
 }
 
-/**
- * Mounted on /api after the gate: only the owner touches the saved resume or clears the cache.
- * Guests read "no resume", so the job search still works for them.
- */
-function createOwnerOnly(owner) {
-  return function ownerOnly(req, res, next) {
-    if (req.invitee === owner) return next();
-    if (req.path === '/resume' && req.method === 'GET') return res.status(404).json({ error: 'No resume uploaded' });
-    if (req.path.startsWith('/resume') || req.path === '/cache/clear') return res.status(403).json({ error: 'Owner only' });
-    return next();
-  };
-}
-
-module.exports = { createInviteGate, createOwnerOnly, parseInvites, COOKIE };
+module.exports = { createInviteGate, parseInvites, COOKIE };
