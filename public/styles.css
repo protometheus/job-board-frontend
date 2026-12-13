@@ -2,6 +2,15 @@
    Tokens: colors (light, then dark), type scale and spacing scale.
    Use these everywhere; 1-3px values (hairline nudges, pill padding) stay literal.
    ========================================================================== */
+/* Inter variable (latin), self-hosted: the CSP allows only 'self'. License: fonts/Inter-OFL.txt */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
@@ -46,6 +55,11 @@
   --space-6: 32px;
 
   --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --shadow-sm: 0 1px 2px var(--shadow);
+  --shadow-md: 0 4px 12px var(--shadow);
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 
@@ -84,7 +98,7 @@
 
 body {
   margin: 0;
-  font: var(--text-base)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: var(--text-base)/1.5 var(--font-sans);
   background: var(--bg);
   color: var(--text);
   display: flex;
@@ -100,7 +114,7 @@ input, select, button {
   font: inherit;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
 }
@@ -111,8 +125,8 @@ button:disabled { cursor: progress; }
 /* The hidden attribute must win over component display rules (e.g. .warn-note's flex). */
 [hidden] { display: none !important; }
 
-kbd { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px var(--space-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
-pre { background: var(--surface); border: 1px solid var(--border); padding: var(--space-3); border-radius: 6px; overflow-x: auto; }
+kbd { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px var(--space-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: var(--radius-xs); background: var(--surface); }
+pre { background: var(--surface); border: 1px solid var(--border); padding: var(--space-3); border-radius: var(--radius-sm); overflow-x: auto; }
 
 .muted { color: var(--muted); }
 .visually-hidden {
@@ -138,6 +152,8 @@ pre { background: var(--surface); border: 1px solid var(--border); padding: var(
 .logo { display: block; height: 28px; width: auto; }
 .logo-ring { fill: none; stroke: var(--accent); stroke-width: 3.4; }
 .logo-fill { fill: none; stroke: var(--match-strong); stroke-width: 3.4; stroke-linecap: round; }
+.brand-tagline { margin-left: var(--space-3); padding-left: var(--space-3); border-left: 1px solid var(--border); color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+@media (max-width: 860px) { .brand-tagline { display: none; } }
 .logo-glyph { fill: none; stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .header-end { display: flex; align-items: center; gap: var(--space-3); align-self: stretch; }
 .tabs { display: flex; gap: var(--space-1); align-self: stretch; }
