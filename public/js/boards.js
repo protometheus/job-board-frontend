@@ -115,7 +115,7 @@
     } catch (err) {
       if (seq !== requestSeq) return;
       if (!more) view.render([]);
-      status.set(`Search failed: ${err.message}`);
+      status.failed(`Search failed: ${err.message}.`, () => load(page));
       console.error(err);
     } finally {
       if (seq === requestSeq) setBusy(false);
@@ -155,7 +155,7 @@
       if (!res.ok) throw await window.JobBoardPicker.responseError(res);
       startSearch();
     } catch (err) {
-      status.set(`Refresh failed: ${err.message}`);
+      status.failed(`Refresh failed: ${err.message}.`, refresh);
       setBusy(false);
       console.error(err);
     }
@@ -194,6 +194,7 @@
   // Age and sort changes apply immediately.
   for (const select of [maxAgeSelect, sortSelect]) select.addEventListener('change', () => load(1));
   refreshButton.addEventListener('click', refresh);
+  window.JobCopyLink.attach(document.getElementById('copy-link'));
   loadMoreButton.addEventListener('click', () => load(currentPage + 1));
   window.JobDropdowns.attach();
   window.JobKeyboard.attach({
@@ -233,7 +234,7 @@
     .catch((err) => {
       // A network error means this app's own server is down; otherwise show the
       // server's message (e.g. the job search backend being unavailable).
-      status.set(err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load job boards: ${err.message}`);
+      status.failed(err instanceof TypeError ? 'Could not reach the app server. Is it running?' : `Could not load job boards: ${err.message}.`, () => window.location.reload());
       console.error(err);
     });
 })();

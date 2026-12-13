@@ -19,7 +19,7 @@ function load(...files) {
   sandbox.matchMedia = () => ({ get matches() { return Boolean(sandbox.narrow); }, addEventListener: (_t, fn) => sandbox.mediaListeners.push(fn) });
   sandbox.resize = (narrow) => { sandbox.narrow = narrow; sandbox.mediaListeners.forEach((fn) => fn({ matches: narrow })); };
   sandbox.window = sandbox;
-  for (const file of ['common.js', ...files]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
+  for (const file of ['common.js', 'format.js', 'avatar.js', 'errorState.js', ...files]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js', file), 'utf8'), sandbox);
   return sandbox.window;
 }
 
@@ -149,7 +149,7 @@ test('a job card shows salary as a chip, the source last and quietest, and repos
   const sub = (card) => card.childNodes.find((c) => c.attrs && c.attrs.class === 'job-submeta');
   assert.deepEqual(
     sub(first).childNodes.map((c) => (c.tag ? [c.attrs.class || '', c.text] : c.text)),
-    [['', 'Hybrid'], ' · ', ['submeta-salary', '$100k'], ' · ', ['', '2d ago'], ' · ', ['submeta-source', 'Remotive']]
+    [['', 'Hybrid'], ' · ', ['submeta-salary', '$100k'], ' · ', ['', '2 days ago'], ' · ', ['submeta-source', 'Remotive']]
   );
   assert.deepEqual(sub(second).childNodes.map((c) => c.text), ['Jobicy'], 'empty parts are skipped');
   const repost = first.childNodes[0].childNodes.find((c) => c.attrs && c.attrs.class === 'warn-icon info');

@@ -16,10 +16,11 @@ window.JobResultsView = (() => {
    *           applyOf?: (job) => { href: string, label: string } | null,
    *           warningOf?: (job) => string | null, noticeOf?: (job) => string | null,
    *           subMetaOf?: (job) => { text: string, kind?: string }[], matchOf?: (job) => { score: number | null, tip: string } | null,
-   *           badgesOf?: (job) => string[], cardClassOf?: (job) => string[],
+   *           avatarOf?: (job) => Node | null, factsTitleOf?: (job) => string, badgesOf?: (job) => string[], cardClassOf?: (job) => string[],
    *           actionsOf?: (job) => HTMLElement[], descriptionOf?: (job) => Node | null,
    *           onOpen?: (job) => void }} opts
    *   warningOf → amber icon + highlighted card; noticeOf → blue icon only; matchOf → resume-match ring first;
+   *   avatarOf → a company-initial avatar leading the card; factsTitleOf → the facts line's title attribute (the full date);
    *   badgesOf → small labels after the title ("New", "Saved"); actionsOf → extra detail buttons;
    *   subMetaOf → the small line under the meta, one span per part (class "submeta-<kind>"), joined by " · ";
    *   factsOf → the detail panel's one-line facts, joined by " · "; detailRows → labelled rows below it (resume match).
@@ -28,8 +29,8 @@ window.JobResultsView = (() => {
    *   On narrow screens the panel is a full-screen sheet (detailSheet.js) with a "Back to jobs" button.
    */
   function create({
-    list, detail, metaOf, factsOf = () => [], detailRows = () => [], linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
-    matchOf = () => null, badgesOf = () => [], cardClassOf = () => [], actionsOf = () => [], descriptionOf = null, onOpen = () => {},
+    list, detail, metaOf, factsOf = () => [], factsTitleOf = () => '', detailRows = () => [], linkOf, applyOf = () => null, warningOf = () => null, noticeOf = () => null, subMetaOf = () => [],
+    matchOf = () => null, badgesOf = () => [], avatarOf = () => null, cardClassOf = () => [], actionsOf = () => [], descriptionOf = null, onOpen = () => {},
   }) {
     const cards = new Map(); // job key → card button
     let openKey = null;
@@ -66,7 +67,10 @@ window.JobResultsView = (() => {
         detail.append(el('p', { class: 'warn-note info' }, [warningIcon(notice, 'info'), document.createTextNode(` ${notice}`)]));
       }
       const facts = factsOf(job).filter(Boolean);
-      if (facts.length) detail.append(el('p', { class: 'detail-facts', text: facts.join(' · ') }));
+      if (facts.length) {
+        const title = factsTitleOf(job);
+        detail.append(el('p', title ? { class: 'detail-facts', title, text: facts.join(' · ') } : { class: 'detail-facts', text: facts.join(' · ') }));
+      }
       const rows = detailRows(job).filter(([, v]) => v);
       if (rows.length) detail.append(el('dl', { class: 'detail-rows' }, rows.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])));
       if (job.description) {
@@ -103,7 +107,8 @@ window.JobResultsView = (() => {
       const children = [title, el('div', { class: 'job-meta', text: metaOf(job) })];
       const sub = subMetaLine(subMetaOf(job));
       if (sub) children.push(sub);
-      return children;
+      const avatar = avatarOf(job);
+      return avatar ? [el('div', { class: 'job-card-row' }, [avatar, el('div', { class: 'job-card-body' }, children)])] : children;
     }
 
     function subMetaLine(parts) {
@@ -112,7 +117,10 @@ window.JobResultsView = (() => {
       const line = el('div', { class: 'job-submeta' });
       shown.forEach((p, i) => {
         if (i) line.append(document.createTextNode(' · '));
-        line.append(el('span', p.kind ? { class: `submeta-${p.kind}`, text: p.text } : { text: p.text }));
+        const props = { text: p.text };
+        if (p.kind) props.class = `submeta-${p.kind}`;
+        if (p.title) props.title = p.title;
+        line.append(el('span', props));
       });
       return line;
     }
