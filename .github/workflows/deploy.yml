@@ -91,6 +91,20 @@ jobs:
             --memory 512Mi --timeout 180 \
             --set-env-vars "^@^BACKEND_URL=https://${BACKEND_HOST}@BACKEND_AUTH=metadata@ALLOWED_HOSTS=${SERVICE_HOST},localhost:3100,127.0.0.1:3100@ALLOWED_ORIGINS=http://localhost:3100,http://127.0.0.1:3100"
 
+      # Cloud Run serves a service on two hostnames; the tunnel uses the one in status.url.
+      # Add it to ALLOWED_HOSTS when it is missing (the first deploy can't know it).
+      - name: Allow the service's own URL host
+        env:
+          SERVICE_HOST: ${{ vars.GCP_SERVICE_HOST }}
+        run: |
+          url_host=$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')
+          url_host="${url_host#https://}"
+          current=$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format json |
+            jq -r '.spec.template.spec.containers[0].env[] | select(.name == "ALLOWED_HOSTS") | .value')
+          case ",$current," in *",$url_host,"*) echo "ALLOWED_HOSTS already has $url_host"; exit 0;; esac
+          gcloud run services update "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --update-env-vars "^@^ALLOWED_HOSTS=${current},${url_host}"
+
       - name: Verify the service is private
         run: |
           url=$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')
