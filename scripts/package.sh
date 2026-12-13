@@ -18,6 +18,7 @@ tag="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
 node_version="$(tr -d 'v \n' < .nvmrc)"
 image="${region}-docker.pkg.dev/${GCP_PROJECT_ID}/job-board/frontend:${tag}"
 
+# The Dockerfile bundles public/js into one hashed file (scripts/bundle.js); dev is unchanged.
 docker build --build-arg "NODE_VERSION=${node_version}" -t "$image" .
 
 if [ "${1:-}" = "--push" ]; then
