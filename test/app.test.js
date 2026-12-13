@@ -55,6 +55,16 @@ test('responses include security headers', () =>
     assert.equal(res.headers.get('x-powered-by'), null);
   }));
 
+test('the self-hosted font is served as woff2 and the stylesheet references it', () =>
+  withServer(async (base) => {
+    const res = await fetch(`${base}/fonts/inter-latin-wght-normal.woff2`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'font/woff2');
+    assert.equal(Buffer.from(await res.arrayBuffer()).subarray(0, 4).toString(), 'wOF2');
+    const css = await (await fetch(`${base}/styles.css`)).text();
+    assert.ok(css.includes('/fonts/inter-latin-wght-normal.woff2') && css.includes('font-display: swap'));
+  }));
+
 test('requests with a foreign Host header are rejected before reaching the backend (DNS rebinding)', () =>
   withServer(async (base, backend) => {
     const { port } = new URL(base);

@@ -5,12 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About — OWEISIA</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="About OWEISIA, a personal job search tool that runs only on your machine.">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OWEISIA">
+  <meta property="og:title" content="About — OWEISIA">
+  <meta property="og:description" content="About OWEISIA, a personal job search tool that runs only on your machine.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="About — OWEISIA">
+  <meta name="twitter:description" content="About OWEISIA, a personal job search tool that runs only on your machine.">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="brand"><svg class="logo" viewBox="0 0 116 32" width="116" height="32" role="img" aria-label="OWEISIA"><circle class="logo-ring" cx="11" cy="16" r="8.5"/><circle class="logo-fill" cx="11" cy="16" r="8.5" stroke-dasharray="40.06 53.41" transform="rotate(-90 11 16)"/><path class="logo-glyph" d="M25 7.5 29.5 24.5 34 13 38.5 24.5 43 7.5M60 7.5H49V24.5H60M49 16H57.5M66 7.5V24.5M82.5 10.5C81 7.5 72.5 6.8 72.5 11.6 72.5 16.2 83 15.6 83 20.5 83 25.6 73.7 25.4 72.1 22M89.5 7.5V24.5M96 24.5 104.5 7.5 113 24.5M99.6 18.2H109.4"/></svg></a>
+      <a href="/" class="brand"><svg class="logo" viewBox="0 0 116 32" width="116" height="32" role="img" aria-label="OWEISIA"><circle class="logo-ring" cx="11" cy="16" r="8.5"/><circle class="logo-fill" cx="11" cy="16" r="8.5" stroke-dasharray="40.06 53.41" transform="rotate(-90 11 16)"/><path class="logo-glyph" d="M25 7.5 29.5 24.5 34 13 38.5 24.5 43 7.5M60 7.5H49V24.5H60M49 16H57.5M66 7.5V24.5M82.5 10.5C81 7.5 72.5 6.8 72.5 11.6 72.5 16.2 83 15.6 83 20.5 83 25.6 73.7 25.4 72.1 22M89.5 7.5V24.5M96 24.5 104.5 7.5 113 24.5M99.6 18.2H109.4"/></svg><span class="brand-tagline">Remote tech jobs, matched to your resume</span></a>
       <nav class="tabs" aria-label="Main">
         <a href="/">Job Boards</a>
         <a href="/resume">Resume</a>
@@ -21,26 +33,55 @@
 
   <main class="container prose">
     <h1>About</h1>
-    <p>A local, personal job search tool. It runs only on your machine.</p>
+    <p>OWEISIA is a personal job search tool. It searches public job boards and shows only jobs that are open to
+      candidates in the United States, are remote or hybrid, are in tech, and have a description. Nothing is
+      capped: 25 jobs show at first, and <strong>Load more jobs</strong> fetches the next batch from the boards.</p>
 
-    <h2>Job Boards</h2>
-    <p>Searches the public APIs and feeds of
+    <h2>How the match score works</h2>
+    <p>Upload a resume and each job gets a ring from 0 to 100, showing how well your skills fit what the job asks for.
+      The score compares the skills the job lists with the skills found in your resume. Required skills count more
+      than nice-to-have ones. A skill you lack can be partly covered by a close substitute you have, and the job's
+      level and years of experience are weighed against yours.</p>
+    <ul>
+      <li><strong>Strong</strong>: 80 to 100</li>
+      <li><strong>Good</strong>: 60 to 79</li>
+      <li><strong>Fair</strong>: 40 to 59</li>
+      <li><strong>Low</strong>: 0 to 39</li>
+      <li>No ring: the job lists too few skills to score.</li>
+    </ul>
+    <p>Open a job to see the breakdown: which required and nice-to-have skills matched, which are missing, any
+      substitutes, and the level and years. The score is a guide, not a verdict.</p>
+
+    <h2>Where the jobs come from</h2>
+    <p>The app reads the public APIs and feeds of
       <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a>,
       <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a>,
       <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>,
       <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a> and
-      <a href="https://news.ycombinator.com" target="_blank" rel="noopener">HN: Who is hiring?</a>.
-      No accounts or API keys are needed. Only jobs that are open to the United States and are remote or hybrid
-      are shown (jobs listed as "Worldwide" without a US mention are excluded), and only jobs with a description.
-      There is no limit on results: 25 show at first, and <strong>Load more jobs</strong> fetches more from the
-      boards as you go.</p>
-    <p>Every listing links back to the original posting on its board. Use <strong>↻ Refresh</strong> to fetch the
-      latest jobs.</p>
+      <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News: Who is hiring?</a>.
+      No accounts or API keys are used. Every listing links back to the original posting on its board, and the
+      boards own their listings. Use <strong>Refresh</strong> to fetch the latest jobs.</p>
 
+    <h2>Privacy</h2>
+    <ul>
+      <li>Your resume is never stored. It is read to score jobs and is not saved to disk or kept in this browser.</li>
+      <li>Saved, Applied and Hidden jobs, and which jobs you have opened, stay in this browser's local storage.
+        They hold job postings only, never resume content, and clearing site data removes them.</li>
+      <li>The app uses no accounts, no ads and no tracking.</li>
+    </ul>
   </main>
 
   <footer class="site-footer">
-    <div class="container">Personal, local-only tool.</div>
+    <div class="container footer-inner">
+      <span>Jobs from
+        <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a>,
+        <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a>,
+        <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>,
+        <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a> and
+        <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News</a>.
+        Each listing links to its original posting.</span>
+      <a href="/about">About</a>
+    </div>
   </footer>
 </body>
 </html>

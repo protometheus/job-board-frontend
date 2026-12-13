@@ -11,6 +11,7 @@ const app = createApp({
   getAuthHeaders,
   extraHosts: config.allowedHosts,
   extraOrigins: config.allowedOrigins,
+  invites: config.invites,
 });
 
 function tokenProvider() {

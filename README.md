@@ -16,6 +16,16 @@ Everything runs on `127.0.0.1`, and your data stays on your machine. No accounts
 
 Both must be running.
 
+## Screenshots
+
+Job Boards page, with a sample resume's match rings:
+
+![Job Boards page](docs/screenshots/jobs.png)
+
+Resume page: keywords, target-job fit and ATS report (made-up sample resume):
+
+![Resume page](docs/screenshots/resume.png)
+
 ## Job boards
 
 | Board | Source (one batch =) | US filtering | Cached for |
