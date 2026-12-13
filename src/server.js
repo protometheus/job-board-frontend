@@ -2,8 +2,12 @@
 
 const { config } = require('./config');
 const { createApp } = require('./app');
+const { createIdTokenProvider } = require('./backendAuth');
 
-const app = createApp({ backendUrl: config.backendUrl, port: config.port });
+const getAuthHeaders = config.backendInvokerSa
+  ? createIdTokenProvider({ audience: config.backendUrl, serviceAccount: config.backendInvokerSa })
+  : undefined;
+const app = createApp({ backendUrl: config.backendUrl, port: config.port, getAuthHeaders });
 
 app.listen(config.port, config.host, () => {
   console.log(`Job Board running at http://${config.host}:${config.port} (Job Boards API: ${config.backendUrl})`);
