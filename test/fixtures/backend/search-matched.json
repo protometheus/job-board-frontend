@@ -1,0 +1,113 @@
+{
+  "cached": false,
+  "count": 2,
+  "hasMore": true,
+  "jobs": [
+    {
+      "ageDays": 2,
+      "applyUrl": "https://example.com/remotive/1/apply",
+      "company": "Acme",
+      "description": "About the role. The team builds and runs services used by thousands of customers every day, and values clear writing and steady delivery.\n\nRequirements\n- Go, PostgreSQL and AWS experience",
+      "id": "remotive:1",
+      "lastRepostedAt": "2026-12-02T12:00:00.000Z",
+      "location": "USA Only",
+      "match": {
+        "level": "match",
+        "matched": [
+          "Go",
+          "PostgreSQL",
+          "AWS"
+        ],
+        "missing": [],
+        "preferred": [],
+        "related": [],
+        "required": [
+          "Go",
+          "PostgreSQL",
+          "AWS"
+        ],
+        "score": 100,
+        "yearsRequired": 0
+      },
+      "nearMaxAge": false,
+      "postedAt": "2026-12-02T12:00:00.000Z",
+      "repostCount": 1,
+      "salary": "$150K \u2013 $190K/yr",
+      "source": "remotive",
+      "sourceName": "Remotive",
+      "tags": [
+        "Go",
+        "Postgres"
+      ],
+      "title": "Senior Go Engineer",
+      "url": "https://example.com/remotive/1",
+      "workplaceType": "Remote"
+    },
+    {
+      "ageDays": 8,
+      "applyUrl": "https://example.com/jobicy/1/apply",
+      "company": "Initech",
+      "description": "About the role. The team builds and runs services used by thousands of customers every day, and values clear writing and steady delivery.\n\nRequirements\n- Python, SQL and machine learning",
+      "id": "jobicy:1",
+      "lastRepostedAt": null,
+      "location": "USA",
+      "match": {
+        "level": "",
+        "matched": [
+          "Python"
+        ],
+        "missing": [
+          "SQL",
+          "Machine learning"
+        ],
+        "preferred": [],
+        "related": [],
+        "required": [
+          "Python",
+          "SQL",
+          "Machine learning"
+        ],
+        "score": 31,
+        "yearsRequired": 0
+      },
+      "nearMaxAge": false,
+      "postedAt": "2026-11-26T12:00:00.000Z",
+      "repostCount": 0,
+      "salary": "",
+      "source": "jobicy",
+      "sourceName": "Jobicy",
+      "tags": [
+        "Python",
+        "SQL"
+      ],
+      "title": "Data Scientist",
+      "url": "https://example.com/jobicy/1",
+      "workplaceType": "Remote"
+    }
+  ],
+  "maxAge": "30",
+  "nearMaxCount": 0,
+  "page": 1,
+  "pageSize": 2,
+  "searchedAt": "2026-12-04T12:00:00.000Z",
+  "sort": "match",
+  "sources": [
+    {
+      "cached": false,
+      "count": 1,
+      "fetchedAt": "2026-12-04T12:00:00.000Z",
+      "homepage": "https://jobicy.com",
+      "id": "jobicy",
+      "name": "Jobicy"
+    },
+    {
+      "cached": false,
+      "count": 2,
+      "fetchedAt": "2026-12-04T12:00:00.000Z",
+      "homepage": "https://remotive.com",
+      "id": "remotive",
+      "name": "Remotive"
+    }
+  ],
+  "total": 3
+}

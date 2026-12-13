@@ -5,7 +5,7 @@
 #
 #   scripts/gcp-bootstrap.sh
 #
-# Needs: gcloud (logged in as a project owner) and gh.
+# Needs: gcloud (logged in as a project owner) and gh. The backend's invoker account must exist (backend script).
 # Environment (optional):
 #   REPO          this GitHub repo, default protometheus/job-board-frontend
 #   BACKEND_REPO  default protometheus/job-board-backend
@@ -51,6 +51,12 @@ quiet gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --project 
   --member "principalSet://iam.googleapis.com/$POOL_NAME/attribute.repository/$REPO" \
   --role roles/iam.workloadIdentityUser
 
+# The post-deploy live tests (scripts/live-test.sh) call the private service as the backend's invoker account:
+# the deploy account may mint its token, and the account may invoke this service (granted below, once deployed).
+INVOKER_SA="job-board-invoker@$PROJECT_ID.iam.gserviceaccount.com"
+quiet gcloud iam service-accounts add-iam-policy-binding "$INVOKER_SA" --project "$PROJECT_ID" \
+  --member "serviceAccount:$DEPLOY_SA" --role roles/iam.serviceAccountTokenCreator
+
 # Whitelisting: the web app's runtime account may call the private backend, and nothing else may.
 quiet gcloud run services add-iam-policy-binding "$BACKEND_SERVICE" --project "$PROJECT_ID" --region "$REGION" \
   --member "serviceAccount:$RUNTIME_SA" --role roles/run.invoker
@@ -59,8 +65,10 @@ quiet gcloud run services add-iam-policy-binding "$BACKEND_SERVICE" --project "$
 if gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" >/dev/null 2>&1; then
   quiet gcloud run services add-iam-policy-binding "$SERVICE" --project "$PROJECT_ID" --region "$REGION" \
     --member "user:$USER_ACCOUNT" --role roles/run.invoker
+  quiet gcloud run services add-iam-policy-binding "$SERVICE" --project "$PROJECT_ID" --region "$REGION" \
+    --member "serviceAccount:$INVOKER_SA" --role roles/run.invoker
 else
-  echo "Service not deployed yet: run this script again after the first deploy to grant you run.invoker."
+  echo "Service not deployed yet: run this script again after the first deploy to grant run.invoker to you and the invoker account."
 fi
 
 set_var() { gh variable set "$1" --repo "$REPO" --body "$2"; }
@@ -69,6 +77,8 @@ set_var GCP_REGION "$REGION"
 set_var GCP_WIF_PROVIDER "$POOL_NAME/providers/$PROVIDER"
 set_var GCP_DEPLOY_SA "$DEPLOY_SA"
 set_var GCP_RUNTIME_SA "$RUNTIME_SA"
+set_var GCP_INVOKER_SA "$INVOKER_SA"
+set_var GCP_LIVE_TESTS 1
 set_var GCP_SERVICE_HOST "$SERVICE-$PROJECT_NUMBER.$REGION.run.app"
 set_var GCP_BACKEND_HOST "$BACKEND_HOST"
 

@@ -1,0 +1,36 @@
+<ul>
+  <li>
+    <button type="button" class="job-card" aria-pressed="false">
+      <div class="job-card-row">
+        <span class="avatar avatar-5" aria-hidden="true"> "A"
+        <div class="job-card-body">
+          <div class="job-title has-icons">
+            <span class="match-icon match-strong" role="img" aria-label="Resume match 100/100 · you have Go, PostgreSQL, AWS" data-tip="Resume match 100/100 · you have Go, PostgreSQL, AWS">
+              <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle class="match-track" cx="9" cy="9" r="7">
+                <circle class="match-fill" cx="9" cy="9" r="7" stroke-dasharray="43.98 43.98" transform="rotate(-90 9 9)">
+            <span class="warn-icon info" role="img" aria-label="Reposted 1 time · last reposted Dec 2, 2026" data-tip="Reposted 1 time · last reposted Dec 2, 2026"> "↻"
+            "Senior Go Engineer"
+          <div class="job-meta"> "Acme · USA Only"
+          <div class="job-submeta">
+            <span class="submeta-salary"> "$150k – $190k/yr"
+            " · "
+            <span title="Dec 2, 2026"> "11 days ago"
+            " · "
+            <span class="submeta-source"> "Remotive"
+  <li>
+    <button type="button" class="job-card" aria-pressed="false">
+      <div class="job-card-row">
+        <span class="avatar avatar-3" aria-hidden="true"> "I"
+        <div class="job-card-body">
+          <div class="job-title has-icons">
+            <span class="match-icon match-low" role="img" aria-label="Resume match 31/100 · you have Python · missing (required) SQL, Machine learning" data-tip="Resume match 31/100 · you have Python · missing (required) SQL, Machine learning">
+              <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle class="match-track" cx="9" cy="9" r="7">
+                <circle class="match-fill" cx="9" cy="9" r="7" stroke-dasharray="13.63 43.98" transform="rotate(-90 9 9)">
+            "Data Scientist"
+          <div class="job-meta"> "Initech · USA"
+          <div class="job-submeta">
+            <span title="Nov 26, 2026"> "2 weeks ago"
+            " · "
+            <span class="submeta-source"> "Jobicy"

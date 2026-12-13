@@ -1,0 +1,28 @@
+<ul>
+  <li>
+    <button type="button" class="job-card" aria-pressed="false">
+      <div class="job-card-row">
+        <span class="avatar avatar-3" aria-hidden="true"> "I"
+        <div class="job-card-body">
+          <div class="job-title">
+            "Data Scientist"
+          <div class="job-meta"> "Initech · USA"
+          <div class="job-submeta">
+            <span title="Nov 26, 2026"> "2 weeks ago"
+            " · "
+            <span class="submeta-source"> "Jobicy"
+  <li>
+    <button type="button" class="job-card" aria-pressed="false">
+      <div class="job-card-row">
+        <span class="avatar avatar-5" aria-hidden="true"> "A"
+        <div class="job-card-body">
+          <div class="job-title has-icons">
+            <span class="warn-icon info" role="img" aria-label="Reposted 1 time · last reposted Dec 2, 2026" data-tip="Reposted 1 time · last reposted Dec 2, 2026"> "↻"
+            "Senior Go Engineer"
+          <div class="job-meta"> "Acme · USA Only"
+          <div class="job-submeta">
+            <span class="submeta-salary"> "$150k – $190k/yr"
+            " · "
+            <span title="Dec 2, 2026"> "11 days ago"
+            " · "
+            <span class="submeta-source"> "Remotive"

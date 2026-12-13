@@ -111,3 +111,17 @@ jobs:
           code=$(curl -sS -o /dev/null -w '%{http_code}' "$url/")
           echo "Unauthenticated GET $url/ -> $code"
           [ "$code" = "403" ] || { echo "Expected 403: the service must not be public"; exit 1; }
+
+      # Drives the deployed app over HTTP as the invoker account (the deploy account may mint its token).
+      # It changes state: a made-up resume is uploaded and deleted, the cache is cleared.
+      - uses: actions/setup-node@v4
+        if: vars.GCP_LIVE_TESTS == '1'
+        with:
+          node-version-file: .nvmrc
+
+      - name: Live integration tests
+        if: vars.GCP_LIVE_TESTS == '1'
+        env:
+          GCP_INVOKER_SA: ${{ vars.GCP_INVOKER_SA }}
+          GCP_SERVICE_HOST: ${{ vars.GCP_SERVICE_HOST }}
+        run: scripts/live-test.sh

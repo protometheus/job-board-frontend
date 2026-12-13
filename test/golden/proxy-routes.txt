@@ -1,0 +1,10 @@
+GET /api/boards
+GET /api/boards/search
+POST /api/cache/clear
+GET /api/resume
+PUT /api/resume
+PUT /api/resume/target
+PUT /api/resume/skills
+GET /api/skills
+GET /api/titles
+DELETE /api/resume

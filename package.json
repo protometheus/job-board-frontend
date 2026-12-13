@@ -10,14 +10,15 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test --test-reporter=dot \"test/**/*.test.js\"",
-    "test:verbose": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "test": "node --test --test-reporter=dot \"test/*.test.js\"",
+    "test:verbose": "node --test --test-reporter=spec \"test/*.test.js\"",
     "services:start": "bash scripts/services.sh start",
     "services:stop": "bash scripts/services.sh stop",
     "services:restart": "bash scripts/services.sh restart",
     "services:status": "bash scripts/services.sh status",
     "package": "bash scripts/package.sh",
-    "gcp:open": "bash scripts/gcp-open.sh"
+    "gcp:open": "bash scripts/gcp-open.sh",
+    "test:integration": "node --test --test-reporter=spec \"test/integration/*.live.test.js\""
   },
   "dependencies": {
     "dotenv": "^16.4.5",

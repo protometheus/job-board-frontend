@@ -1,0 +1,30 @@
+# GET / -> 200
+content-security-policy: default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'self';object-src 'none';frame-ancestors 'none';form-action 'self';base-uri 'self';font-src 'self' https: data:;script-src-attr 'none';upgrade-insecure-requests
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+x-dns-prefetch-control: off
+x-powered-by: (absent)
+# GET /no-such-page -> 404
+content-security-policy: default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'self';object-src 'none';frame-ancestors 'none';form-action 'self';base-uri 'self';font-src 'self' https: data:;script-src-attr 'none';upgrade-insecure-requests
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+x-dns-prefetch-control: off
+x-powered-by: (absent)
+# GET /api/nope -> 404
+content-security-policy: default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'self';object-src 'none';frame-ancestors 'none';form-action 'self';base-uri 'self';font-src 'self' https: data:;script-src-attr 'none';upgrade-insecure-requests
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+x-dns-prefetch-control: off
+x-powered-by: (absent)
