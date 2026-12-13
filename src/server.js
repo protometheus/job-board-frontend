@@ -2,12 +2,26 @@
 
 const { config } = require('./config');
 const { createApp } = require('./app');
-const { createIdTokenProvider } = require('./backendAuth');
+const { createIdTokenProvider, fetchIdTokenFromMetadata } = require('./backendAuth');
 
-const getAuthHeaders = config.backendInvokerSa
-  ? createIdTokenProvider({ audience: config.backendUrl, serviceAccount: config.backendInvokerSa })
-  : undefined;
-const app = createApp({ backendUrl: config.backendUrl, port: config.port, getAuthHeaders });
+const getAuthHeaders = tokenProvider();
+const app = createApp({
+  backendUrl: config.backendUrl,
+  port: config.port,
+  getAuthHeaders,
+  extraHosts: config.allowedHosts,
+  extraOrigins: config.allowedOrigins,
+});
+
+function tokenProvider() {
+  if (config.useMetadataToken) {
+    return createIdTokenProvider({ audience: config.backendUrl, fetchIdToken: fetchIdTokenFromMetadata });
+  }
+  if (config.backendInvokerSa) {
+    return createIdTokenProvider({ audience: config.backendUrl, serviceAccount: config.backendInvokerSa });
+  }
+  return undefined;
+}
 
 app.listen(config.port, config.host, () => {
   console.log(`Job Board running at http://${config.host}:${config.port} (Job Boards API: ${config.backendUrl})`);

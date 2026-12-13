@@ -8,9 +8,10 @@
  * - Origin check on state-changing requests: blocks cross-site form/fetch
  *   posts (CSRF) that would otherwise change state (e.g. clear the cache).
  */
-function createLocalOnlyGuard({ port }) {
-  const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  const allowedOrigins = new Set([...allowedHosts].map((h) => `http://${h}`));
+function createLocalOnlyGuard({ port, extraHosts = [], extraOrigins = [] }) {
+  const localHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
+  const allowedHosts = new Set([...localHosts, ...extraHosts]);
+  const allowedOrigins = new Set([...localHosts.map((h) => `http://${h}`), ...extraOrigins]);
 
   return function localOnly(req, res, next) {
     if (!allowedHosts.has(String(req.headers.host || '').toLowerCase())) {

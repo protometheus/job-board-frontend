@@ -15,7 +15,9 @@
     "services:start": "bash scripts/services.sh start",
     "services:stop": "bash scripts/services.sh stop",
     "services:restart": "bash scripts/services.sh restart",
-    "services:status": "bash scripts/services.sh status"
+    "services:status": "bash scripts/services.sh status",
+    "package": "bash scripts/package.sh",
+    "gcp:open": "bash scripts/gcp-open.sh"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
