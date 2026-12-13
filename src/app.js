@@ -5,6 +5,7 @@ const express = require('express');
 const helmet = require('helmet');
 const { createBackendProxy, BODY_LIMIT, RESUME_BODY_LIMIT } = require('./backendProxy');
 const { createLocalOnlyGuard } = require('./localOnly');
+const { createInviteGate, createOwnerOnly } = require('./invites');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
@@ -13,9 +14,10 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
  * API to the Go backend. Dependencies are injected so tests can use a fake backend.
  *
  * @param {{ backendUrl: string, port: number, fetchImpl?: typeof fetch, getAuthHeaders?: () => Promise<Record<string, string>>,
- *   extraHosts?: string[], extraOrigins?: string[] }} deps
+ *   extraHosts?: string[], extraOrigins?: string[],
+ *   invites?: { list: {name: string, token: string}[], owner: string, secret: string } }} deps
  */
-function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, extraOrigins }) {
+function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, extraOrigins, invites }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -39,6 +41,10 @@ function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, ex
   );
 
   app.use(createLocalOnlyGuard({ port, extraHosts, extraOrigins }));
+  if (invites) {
+    app.use(createInviteGate({ invites: invites.list, secret: invites.secret }));
+    app.use('/api', createOwnerOnly(invites.owner));
+  }
   // The resume upload (exactly PUT /api/resume, not /api/resume/target) gets the larger limit first;
   // a body parsed there is skipped by the general parser.
   app.put('/api/resume', express.json({ limit: RESUME_BODY_LIMIT }));
