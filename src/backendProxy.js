@@ -31,9 +31,13 @@ const FORWARDED_HEADERS = ['content-type', 'origin', 'accept'];
 const TIMEOUT_MS = 100_000; // a cold search fans out to 15 boards
 
 /**
- * @param {{ backendUrl: string, fetchImpl?: typeof fetch, log?: (msg: string) => void }} deps
+ * A remote (private) backend needs a Google ID token: getAuthHeaders returns the
+ * Authorization header for it. A client-supplied Authorization is never forwarded.
+ *
+ * @param {{ backendUrl: string, fetchImpl?: typeof fetch, log?: (msg: string) => void,
+ *   getAuthHeaders?: () => Promise<Record<string, string>> }} deps
  */
-function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => console.error(msg) }) {
+function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => console.error(msg), getAuthHeaders = async () => ({}) }) {
   const router = express.Router();
 
   for (const route of ROUTES) {
@@ -45,6 +49,7 @@ function createBackendProxy({ backendUrl, fetchImpl = fetch, log = (msg) => cons
       for (const name of FORWARDED_HEADERS) if (req.headers[name]) headers[name] = req.headers[name];
 
       try {
+        Object.assign(headers, await getAuthHeaders());
         const upstream = await fetchImpl(target, {
           method: route.method,
           headers,

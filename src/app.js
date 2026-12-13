@@ -12,9 +12,9 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
  * Build the Express app: it serves the frontend and forwards the Job Boards
  * API to the Go backend. Dependencies are injected so tests can use a fake backend.
  *
- * @param {{ backendUrl: string, port: number, fetchImpl?: typeof fetch }} deps
+ * @param {{ backendUrl: string, port: number, fetchImpl?: typeof fetch, getAuthHeaders?: () => Promise<Record<string, string>> }} deps
  */
-function createApp({ backendUrl, port, fetchImpl }) {
+function createApp({ backendUrl, port, fetchImpl, getAuthHeaders }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -44,7 +44,7 @@ function createApp({ backendUrl, port, fetchImpl }) {
   app.use(express.json({ limit: BODY_LIMIT }));
 
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
-  app.use('/api', createBackendProxy({ backendUrl, fetchImpl }));
+  app.use('/api', createBackendProxy({ backendUrl, fetchImpl, getAuthHeaders }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));

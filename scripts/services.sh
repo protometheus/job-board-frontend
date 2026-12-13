@@ -16,6 +16,10 @@ RUN_DIR="$WEB_DIR/.run"
 WEB_PORT="${WEB_PORT:-3000}"
 BACKEND_PORT="${BACKEND_PORT:-8080}"
 
+# A remote BACKEND_URL (the private Cloud Run service, from the environment or .env) means no local backend.
+BACKEND_URL="${BACKEND_URL:-$(sed -n 's/^BACKEND_URL=//p' "$WEB_DIR/.env" 2>/dev/null | tail -1)}"
+case "$BACKEND_URL" in ''|http://127.0.0.1*|http://localhost*|https://127.0.0.1*|https://localhost*) REMOTE_BACKEND= ;; *) REMOTE_BACKEND=1 ;; esac
+
 listener() { lsof -nP -t -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | head -1; }
 
 # wait_for URL: up to ~15s for URL to answer.
@@ -28,6 +32,10 @@ wait_for() {
 }
 
 start_backend() {
+  if [ -n "$REMOTE_BACKEND" ]; then
+    echo "backend: remote ($BACKEND_URL), not starting a local one"
+    return 0
+  fi
   if [ -n "$(listener "$BACKEND_PORT")" ]; then
     echo "backend: already running on :$BACKEND_PORT"
     return 0
@@ -96,12 +104,14 @@ stop_one() {
 stop_all() {
   w=0 b=0
   stop_one web "$WEB_PORT" 'node .*src/server\.js' || w=1
-  stop_one backend "$BACKEND_PORT" 'jobboard' || b=1
+  [ -n "$REMOTE_BACKEND" ] || stop_one backend "$BACKEND_PORT" 'jobboard' || b=1
   [ $w -eq 0 ] && [ $b -eq 0 ]
 }
 
 status() {
-  if curl -sS -m 2 -o /dev/null "http://127.0.0.1:$BACKEND_PORT/api/status" 2>/dev/null; then
+  if [ -n "$REMOTE_BACKEND" ]; then
+    echo "backend: remote, $BACKEND_URL"
+  elif curl -sS -m 2 -o /dev/null "http://127.0.0.1:$BACKEND_PORT/api/status" 2>/dev/null; then
     echo "backend: running on http://127.0.0.1:$BACKEND_PORT"
   else
     echo "backend: not running"

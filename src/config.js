@@ -31,15 +31,44 @@ function loopbackUrl(value, fallback) {
 }
 
 /**
+ * A remote backend is allowed only as the private Cloud Run service: an https
+ * *.run.app origin, called with a Google ID token (see backendAuth.js).
+ */
+function isRemoteBackend(origin) {
+  return /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(origin);
+}
+
+/** The loopback backend, or the private Cloud Run one. Anything else is refused. */
+function backendOrigin(value, fallback) {
+  const url = new URL(value || fallback);
+  if (url.protocol === 'https:' && isRemoteBackend(url.origin)) return url.origin;
+  return loopbackUrl(value, fallback);
+}
+
+/** The service account to impersonate for a remote backend; required there, ignored locally. */
+function invokerAccount(origin, value) {
+  if (!isRemoteBackend(origin)) return null;
+  const sa = (value || '').trim();
+  if (!/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(sa)) {
+    throw new Error('BACKEND_INVOKER_SA must be the invoker service account email when BACKEND_URL is a run.app service');
+  }
+  return sa;
+}
+
+/**
  * Central, validated configuration. Every other module reads settings from
  * here instead of touching process.env directly.
  */
+const backendUrl = backendOrigin(process.env.BACKEND_URL, 'http://127.0.0.1:8080');
+
 const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
   port: toInt(process.env.PORT, 3000, { min: 1, max: 65535 }),
-  // The Job Boards API (job-board-backend, Go).
-  backendUrl: loopbackUrl(process.env.BACKEND_URL, 'http://127.0.0.1:8080'),
+  // The Job Boards API (job-board-backend, Go): on this machine, or the private Cloud Run service.
+  backendUrl,
+  // Set only for a remote (private Cloud Run) backend: the account whose ID token authorizes calls.
+  backendInvokerSa: invokerAccount(backendUrl, process.env.BACKEND_INVOKER_SA),
 });
 
-module.exports = { config, loopbackUrl };
+module.exports = { config, loopbackUrl, backendOrigin, isRemoteBackend, invokerAccount };
