@@ -7,6 +7,7 @@ const { createBackendProxy, BODY_LIMIT, RESUME_BODY_LIMIT } = require('./backend
 const { createLocalOnlyGuard } = require('./localOnly');
 const { createInviteGate, createOwnerOnly } = require('./invites');
 
+const HASHED_ASSET = /\.[0-9a-f]{10}\.js$/;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
 /**
@@ -54,7 +55,15 @@ function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, ex
   app.use('/api', createBackendProxy({ backendUrl, fetchImpl, getAuthHeaders }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
-  app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
+  app.use(
+    express.static(PUBLIC_DIR, {
+      extensions: ['html'],
+      setHeaders: (res, file) => {
+        // Content-hashed bundles (scripts/bundle.js) never change, so cache them for a year.
+        if (HASHED_ASSET.test(file)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    })
+  );
 
   app.use((_req, res) => {
     res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html'));
