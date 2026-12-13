@@ -62,6 +62,14 @@ test('a valid link sets an HttpOnly cookie and redirects without the token', asy
   });
 });
 
+test('the redirect after a valid link never leaves the site', async () => {
+  await withGatedApp(async (base) => {
+    const res = await fetch(`${base}//evil.example/path?invite=${GUEST_TOKEN}`, noRedirect);
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/evil.example/path');
+  });
+});
+
 test('a forged or tampered cookie is refused', async () => {
   await withGatedApp(async (base) => {
     const { cookie } = await login(base, GUEST_TOKEN);

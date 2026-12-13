@@ -59,7 +59,7 @@ function createInviteGate({ invites, secret }) {
     const match = token && invites.find((i) => safeEqual(i.token, token));
     if (match) {
       setCookie(req, res, match.name);
-      return res.redirect(303, req.path);
+      return res.redirect(303, req.path.replace(/^\/+/, '/'));
     }
     req.invitee = invitee(req);
     if (!req.invitee) return res.status(404).json({ error: 'Not found' });
