@@ -37,3 +37,9 @@ Evidence behind the **Token efficiency** rules in `CLAUDE.md`. The rules stay te
 
 - Claude Code already loads the project CLAUDE.md into subagents, so any read of it doubles it in context. Rule 4 and rule 12 now forbid reading it, and the `guard-reads.sh` PreToolUse hook blocks `cat` of CLAUDE.md/README.md and multi-file `cat`.
 - `npm test` switched to the dot reporter to cut passing-test output; CI uses `npm run test:verbose` because `scripts/ci/summarize-tests.js` parses spec output.
+
+## Cloud Run deploy audit, web #61 (2026-12-13)
+
+- Session: 112 turns, 82k average context (peak 111k), 8.8M cache-read, 102k output, no full test runs, 0 compactions.
+- gcloud failed on system Python 3.6 and needed brew python@3.12 via `CLOUDSDK_PYTHON`; a `--format` filter crashed; bash 3.2 refused a complex command so a scratchpad script was needed (rule 10).
+- Plan-mode exploration re-read backend and proxy/config files (largest results about 2.6k tokens; no single large lever). Existing rule 4 covers it.
