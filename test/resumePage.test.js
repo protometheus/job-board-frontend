@@ -91,7 +91,8 @@ test('before an upload the drop zone leads; after it, a compact bar with Replace
   const at = (s) => page.indexOf(s);
   assert.ok(at('<h1>Resume</h1>') < at('id="drop-zone"'));
   assert.ok(at('id="drop-zone"') < at('id="resume-bar"'));
-  assert.match(page, /id="drop-zone">[\s\S]*?<button type="button" id="resume-upload">Upload resume<\/button>[\s\S]*?class="drop-note muted">Read on this machine/);
+  assert.match(page, /id="drop-zone">\s*<p class="drop-lead">Upload your resume[^<]*<\/p>\s*<button type="button" id="resume-upload">Upload resume<\/button>/);
+  assert.doesNotMatch(page.slice(at('id="drop-zone"'), at('id="resume-bar"')), /drop-note/, 'the drop zone has no privacy note');
   assert.match(page, /<div class="resume-bar" id="resume-bar" hidden>[\s\S]*?Resume analyzed[\s\S]*?id="resume-replace"[^>]*>Replace<[\s\S]*?id="resume-delete"[^>]*>Delete<[\s\S]*?class="drop-note muted">Read on this machine/);
   assert.doesNotMatch(section(page, 'resume-profile'), /resume-delete|resume-stale/, 'Delete and the stale note moved out of the Keywords card');
   assert.ok(at('id="resume-stale"') < at('id="report-nav"'), 'the stale warning sits near the top');
