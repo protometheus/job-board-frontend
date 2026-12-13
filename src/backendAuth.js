@@ -15,7 +15,7 @@ const TOKEN_LIFETIME_MS = 55 * 60 * 1000;
  * @param {{ audience: string, serviceAccount: string,
  *   fetchIdToken?: (audience: string, serviceAccount: string) => Promise<string>, now?: () => number }} deps
  */
-function createIdTokenProvider({ audience, serviceAccount, fetchIdToken = fetchIdTokenFromGoogle, now = Date.now }) {
+function createIdTokenProvider({ audience, serviceAccount = null, fetchIdToken = fetchIdTokenFromGoogle, now = Date.now }) {
   let cached = null;
   let pending = null;
 
@@ -34,6 +34,19 @@ function createIdTokenProvider({ audience, serviceAccount, fetchIdToken = fetchI
   };
 }
 
+const METADATA_IDENTITY_URL = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity';
+
+/** The ID token of the account this Cloud Run service runs as; no credentials needed. */
+async function fetchIdTokenFromMetadata(audience, _serviceAccount, { fetchImpl = fetch, url = METADATA_IDENTITY_URL } = {}) {
+  const res = await fetchImpl(`${url}?audience=${encodeURIComponent(audience)}`, {
+    headers: { 'Metadata-Flavor': 'Google' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`metadata server returned ${res.status}`);
+  return (await res.text()).trim();
+}
+
 async function fetchIdTokenFromGoogle(audience, serviceAccount) {
   // Loaded only for a remote backend, so a local setup never needs the library.
   const { GoogleAuth, Impersonated } = require('google-auth-library');
@@ -42,4 +55,4 @@ async function fetchIdTokenFromGoogle(audience, serviceAccount) {
   return impersonated.fetchIdToken(audience, { includeEmail: true });
 }
 
-module.exports = { createIdTokenProvider };
+module.exports = { createIdTokenProvider, fetchIdTokenFromMetadata };

@@ -12,9 +12,10 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
  * Build the Express app: it serves the frontend and forwards the Job Boards
  * API to the Go backend. Dependencies are injected so tests can use a fake backend.
  *
- * @param {{ backendUrl: string, port: number, fetchImpl?: typeof fetch, getAuthHeaders?: () => Promise<Record<string, string>> }} deps
+ * @param {{ backendUrl: string, port: number, fetchImpl?: typeof fetch, getAuthHeaders?: () => Promise<Record<string, string>>,
+ *   extraHosts?: string[], extraOrigins?: string[] }} deps
  */
-function createApp({ backendUrl, port, fetchImpl, getAuthHeaders }) {
+function createApp({ backendUrl, port, fetchImpl, getAuthHeaders, extraHosts, extraOrigins }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -37,7 +38,7 @@ function createApp({ backendUrl, port, fetchImpl, getAuthHeaders }) {
     })
   );
 
-  app.use(createLocalOnlyGuard({ port }));
+  app.use(createLocalOnlyGuard({ port, extraHosts, extraOrigins }));
   // The resume upload (exactly PUT /api/resume, not /api/resume/target) gets the larger limit first;
   // a body parsed there is skipped by the general parser.
   app.put('/api/resume', express.json({ limit: RESUME_BODY_LIMIT }));

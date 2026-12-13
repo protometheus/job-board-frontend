@@ -61,6 +61,11 @@ function invokerAccount(origin, value) {
  */
 const backendUrl = backendOrigin(process.env.BACKEND_URL, 'http://127.0.0.1:8080');
 
+const splitList = (value) => (value || '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean);
+
+// On Cloud Run the service's own account mints the token (metadata server); locally you impersonate the invoker.
+const useMetadataToken = process.env.BACKEND_AUTH === 'metadata' && isRemoteBackend(backendUrl);
+
 const config = Object.freeze({
   rootDir: ROOT_DIR,
   host: process.env.HOST || '127.0.0.1',
@@ -68,7 +73,11 @@ const config = Object.freeze({
   // The Job Boards API (job-board-backend, Go): on this machine, or the private Cloud Run service.
   backendUrl,
   // Set only for a remote (private Cloud Run) backend: the account whose ID token authorizes calls.
-  backendInvokerSa: invokerAccount(backendUrl, process.env.BACKEND_INVOKER_SA),
+  backendInvokerSa: useMetadataToken ? null : invokerAccount(backendUrl, process.env.BACKEND_INVOKER_SA),
+  useMetadataToken,
+  // Extra Host and Origin values the guard accepts, e.g. the private Cloud Run URL and the authenticated local tunnel.
+  allowedHosts: splitList(process.env.ALLOWED_HOSTS),
+  allowedOrigins: splitList(process.env.ALLOWED_ORIGINS),
 });
 
 module.exports = { config, loopbackUrl, backendOrigin, isRemoteBackend, invokerAccount };

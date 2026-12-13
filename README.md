@@ -105,6 +105,12 @@ BACKEND_INVOKER_SA=job-board-invoker@<project>.iam.gserviceaccount.com
 
 The proxy impersonates the invoker service account to mint a Google ID token for each backend call (cached, no key files); `npm run services:*` then skips the local backend. Note the deployed backend's cache and saved resume reset when its instance restarts.
 
+## Deploy (Cloud Run, private)
+
+Pushes to `main` run `.github/workflows/deploy.yml`: build the package (`scripts/package.sh`, a container image) and run every test; only if both pass, push the image and deploy it to a private Cloud Run service (`job-board-frontend`) that calls the private backend with its own service account's ID token (`BACKEND_AUTH=metadata`). A failing build or test stops the pipeline before any deploy. One-time setup, after the backend's own bootstrap: `scripts/gcp-bootstrap.sh`; run it again after the first deploy. The deployed service has no public access (the workflow checks for a 403).
+
+To use it, open an authenticated tunnel with `npm run gcp:open` and visit http://localhost:3100 (needs `gcloud` and `roles/run.invoker` on the service). `ALLOWED_HOSTS` and `ALLOWED_ORIGINS` list the extra Host and Origin values the guard accepts; the backend's `ALLOWED_ORIGINS` includes `http://localhost:3100` so Refresh works through the tunnel.
+
 If the backend isn't running, the page shows "The job search service is unavailable".
 
 **Changing the web app's port:** the backend only accepts POST requests (Refresh) from the web app's origin. If you set `PORT` to something other than 3000, also start the backend with a matching `ALLOWED_ORIGINS`, e.g. `ALLOWED_ORIGINS=http://127.0.0.1:4000,http://localhost:4000 go run ./cmd/jobboard`. Otherwise Refresh returns 403.
