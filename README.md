@@ -145,20 +145,86 @@ The web app forwards these routes to the backend and nothing else; any other `/a
 
 Requests must use `127.0.0.1` or `localhost` as the host, and POST, PUT and DELETE requests must come from the app's own page. The web app checks this before forwarding, and the backend checks it again.
 
-## Tests
+## Testing
+
+All tests use Node's built-in runner (`node:test`), Node 24, and no extra dependencies. Made-up resume text only; nothing logs resume content.
+
+### Layers
+
+| Layer | Where | Runs | What it checks |
+| ----- | ----- | ---- | -------------- |
+| Unit and component | `test/*.test.js` | `npm test` | One module at a time. Browser modules (`public/js`) run in a `vm` sandbox with a tiny fake DOM; server modules run against a fake backend on `127.0.0.1`. |
+| Regression goldens | `test/regression.test.js`, `test/golden/` | `npm test` | Output that must not change by accident: the proxy allowlist, the security headers, and the rendered job cards, job detail panel and resume cards. |
+| Contract fixtures | `test/fixtures/backend/` | `npm test` (used by the goldens) | Trimmed backend responses (search, search with match, resume, error), copied from `job-board-backend`'s `internal/adapter/httpapi/testdata/golden/`. A backend shape change that breaks the UI shows up as a golden diff here. |
+| Live integration | `test/integration/deployed.live.test.js` | `npm run test:integration` | A running web app, local or deployed, over HTTP: pages, security headers, the proxy to the real backend, and the full resume flow. Skipped without `LIVE_BASE_URL`; never part of `npm test`. |
+
+Shared helpers: `test/helpers/domSandbox.js` (sandbox, fake DOM, fixed clock, text outline), `test/helpers/golden.js` (golden compare, fixture loader), `test/integration/live.js` and `docx.js` (HTTP client, in-test `.docx` builder).
+
+### Coverage
+
+| Area | Tested by |
+| ---- | --------- |
+| `src/app.js`, `backendProxy.js`, `localOnly.js` (routes, host and Origin checks, body limits, 404s, headers) | `app.test.js`, `regression.test.js` (routes, headers), live suite |
+| `src/backendAuth.js`, Cloud Run host handling | `backendAuth.test.js`, `deployed.test.js` |
+| `src/invites.js` | `invites.test.js` |
+| `src/nodeVersion.js` | `nodeVersion.test.js` |
+| `scripts/bundle.js`, hashed assets | `bundle.test.js`, live suite (bundle served) |
+| Pages `/`, `/resume.html`, `/about.html`, 404 page, metadata | `siteMetadata.test.js`, `jobsPage.test.js`, `uxPolish.test.js`, live suite |
+| Job cards, detail panel (`jobCards`, `detailSheet`, `resultsView`, `jobTracking`, `match`, `highlight`) | `jobsPage.test.js`, `match.test.js`, `highlight.test.js`, `regression.test.js` |
+| Filters, keyboard, skill gaps, dropdowns, status line, search state, title autocomplete, tracker | `jobsPage.test.js`, `searchState.test.js`, `titleAutocomplete.test.js`, `tracker.test.js` |
+| Resume page (`resumeNav`, `resumeUpload`, `atsReport`, `roleFit`) | `resumePage.test.js`, `resumeUpload.test.js`, `atsReport.test.js`, `roleFit.test.js`, `regression.test.js` |
+| `/api/boards`, `/api/boards/search`, `/api/titles` | `app.test.js`, live suite |
+| `/api/resume` (GET, PUT, DELETE), `/target`, `/skills` | `app.test.js`, live suite (upload, retarget, edit, delete) |
+| `/api/cache/clear` (allowed and foreign Origin) | `app.test.js`, live suite |
+| `/healthz` | `app.test.js` |
+
+### Known gaps
+
+- No real-browser tests: the fake DOM does not run layout, CSS, focus or real events, so styling and keyboard behaviour are checked only by markup and class assertions.
+- `public/js/boardPicker.js` has no test, and the page entry scripts (`boards.js`, `resume.js`) and the skill editor's chips are checked only through source and markup assertions.
+- `GET /api/skills` is only covered by the proxy test, not the live suite.
+- The live suite does not exercise the Google ID token path beyond sending `LIVE_ID_TOKEN`; resume upload accepts `.docx` only there (PDF, text and Markdown are backend tests).
+- The live search depends on the public job boards, so it asserts shapes, not particular jobs.
+
+### Run
 
 ```bash
 npm test               # quiet: a dot per passing test, full details for failures
 npm run test:verbose   # one line per test, with counts
+node --test test/regression.test.js   # one file
 ```
 
-The tests run the app against a fake backend on `127.0.0.1` and make no other network calls. The job search logic is tested in `job-board-backend`.
+**Goldens.** The files in `test/golden/` are compared exactly, and a difference fails the test. After an intended change, regenerate them, review the diff, and commit it with the change:
 
-**CI:** `.github/workflows/tests.yml` runs the tests on Node 24 (read from `.nvmrc`):
+```bash
+UPDATE_GOLDEN=1 npm test
+git diff test/golden
+```
+
+Update `test/fixtures/backend/` by hand from the backend's golden files when its API shape changes.
+
+**Live integration.** Against the local stack (it changes state: it uploads a made-up resume, edits and deletes it, and clears the cache, so it removes any resume saved there):
+
+```bash
+npm run services:start
+LIVE_BASE_URL=http://127.0.0.1:3000 npm run test:integration
+```
+
+Optional: `LIVE_ID_TOKEN` (sent as `Authorization: Bearer`), `LIVE_HOST` (the Host header), `LIVE_ORIGIN` (the Origin of state-changing calls; default is the app's own origin on localhost, else `http://localhost:3100`).
+
+### Post-deploy suite
+
+After each deploy to Cloud Run, `.github/workflows/deploy.yml` runs `scripts/live-test.sh` when the repo variable `GCP_LIVE_TESTS` is `1`. The script finds the service URL, mints an ID token by impersonating the invoker service account, and runs `npm run test:integration` against the service. You can run it yourself (needs `gcloud` and `gh`; your account may impersonate the invoker): `scripts/live-test.sh`.
+
+`scripts/gcp-bootstrap.sh` sets this up (it lets the deploy account mint the invoker's token, lets the invoker call this service, and sets `GCP_INVOKER_SA` and `GCP_LIVE_TESTS=1`). **Run it once more after this change lands.**
+
+### CI
+
+`.github/workflows/tests.yml` runs `npm run test:verbose` on Node 24 (read from `.nvmrc`):
 - on every pull request (including drafts) when it's opened, updated, reopened or marked ready for review,
 - on every push to `main`, i.e. merges.
 
-Results appear as a summary on the Actions run page. On PRs they're also posted as a single comment, which later runs update in place.
+Results appear as a summary on the Actions run page. On PRs they're also posted as a single comment, which later runs update in place. `deploy.yml` also runs `npm test` before deploying.
 
 **Claude review:** `.github/workflows/claude-review.yml` reviews every new PR with the `review-pr` skill: a summary comment plus inline highlights of the key parts. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repo secret.
 

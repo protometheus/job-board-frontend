@@ -1,0 +1,38 @@
+<section>
+  <div class="detail-head">
+    <button type="button" class="secondary detail-close" data-action="close"> "← Back to jobs"
+    <h2> "Senior Go Engineer"
+    <div class="actions">
+      <a class="button-link apply" href="https://example.com/remotive/1/apply" target="_blank" rel="noopener"> "Apply"
+      <a class="button-link secondary" href="https://example.com/remotive/1" target="_blank" rel="noopener"> "View on Remotive"
+      <button type="button" class="secondary" title="See how your resume fits this job title, and what to change, on the Resume tab"> "Tailor resume to this job"
+      <div class="track-group" role="group" aria-label="Track this job">
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="s" data-action="saved" title="Saved (s)"> "☆ Save"
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="a" data-action="applied" title="Applied (a)"> "Applied"
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="h" data-action="hidden" title="Hidden (h)"> "Hide"
+  <p class="warn-note info">
+    <span class="warn-icon info" role="img" aria-label="Reposted 1 time · last reposted Dec 2, 2026" data-tip="Reposted 1 time · last reposted Dec 2, 2026"> "↻"
+    " Reposted 1 time · last reposted Dec 2, 2026"
+  <p class="detail-facts" title="Posted Dec 2, 2026"> "Acme · USA Only · Remote · $150k – $190k/yr · Posted 11 days ago · via Remotive"
+  <dl class="detail-rows">
+    <dt> "Resume match"
+    <dd> "100/100"
+    <dt> "Skills you have (required)"
+    <dd> "Go, PostgreSQL, AWS"
+  <h3> "Description"
+  <div>
+    <p class="highlight-key muted">
+      <mark class="skill-have"> "Skills you have"
+      " · "
+      <mark class="skill-gap"> "Skills to add"
+    <div class="description">
+      "About the role. The team builds and runs services used by thousands of customers every day, and values clear writing and steady delivery.
+
+Requirements
+- "
+      <mark class="skill-have"> "Go"
+      ", "
+      <mark class="skill-have"> "PostgreSQL"
+      " and "
+      <mark class="skill-have"> "AWS"
+      " experience"

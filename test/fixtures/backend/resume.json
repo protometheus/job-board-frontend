@@ -1,0 +1,327 @@
+{
+  "ats": {
+    "checks": [
+      {
+        "detail": "Only 51 words were extracted. Text inside images or graphics is invisible to an ATS.",
+        "id": "readable",
+        "status": "warn",
+        "title": "Text can be read"
+      },
+      {
+        "detail": "Found.",
+        "id": "email",
+        "status": "pass",
+        "title": "Email address"
+      },
+      {
+        "detail": "Found.",
+        "id": "phone",
+        "status": "pass",
+        "title": "Phone number"
+      },
+      {
+        "detail": "No LinkedIn, GitHub or portfolio link found. Write it out as plain text, e.g. linkedin.com/in/yourname.",
+        "id": "links",
+        "status": "warn",
+        "title": "Profile links"
+      },
+      {
+        "detail": "Experience, Education and Skills headings were found.",
+        "id": "sections",
+        "status": "pass",
+        "title": "Standard section headings"
+      },
+      {
+        "detail": "No date ranges (e.g. \"Jan 2021 \u2013 Present\") found. An ATS uses them to compute experience.",
+        "id": "dates",
+        "status": "warn",
+        "title": "Employment dates"
+      }
+    ],
+    "contact": [
+      {
+        "found": true,
+        "label": "Name",
+        "value": "Jane Doe"
+      },
+      {
+        "found": true,
+        "label": "Email",
+        "value": "jane.doe@example.com"
+      },
+      {
+        "found": true,
+        "label": "Phone",
+        "value": "555-010-0100"
+      },
+      {
+        "found": false,
+        "label": "Location",
+        "value": ""
+      },
+      {
+        "found": false,
+        "label": "LinkedIn",
+        "value": ""
+      },
+      {
+        "found": false,
+        "label": "GitHub",
+        "value": ""
+      },
+      {
+        "found": false,
+        "label": "Website",
+        "value": ""
+      }
+    ],
+    "format": "txt",
+    "score": 70,
+    "sections": [
+      {
+        "found": true,
+        "name": "Summary"
+      },
+      {
+        "found": true,
+        "name": "Experience"
+      },
+      {
+        "found": true,
+        "name": "Education"
+      },
+      {
+        "found": true,
+        "name": "Skills"
+      },
+      {
+        "found": false,
+        "name": "Projects"
+      },
+      {
+        "found": false,
+        "name": "Certifications"
+      }
+    ],
+    "stats": {
+      "bullets": 2,
+      "dateRanges": 0,
+      "lines": 13,
+      "pages": 0,
+      "quantified": 2,
+      "words": 51
+    }
+  },
+  "categories": [
+    "Languages",
+    "Frontend",
+    "Backend",
+    "Data & ML",
+    "Databases",
+    "Cloud & DevOps",
+    "Mobile",
+    "Testing",
+    "Practices",
+    "Security",
+    "Design"
+  ],
+  "filename": "jane-doe.txt",
+  "parsedText": "Jane Doe\njane.doe@example.com\n555-010-0100\n\nSummary\nBackend engineer with 6 years of experience building Go services.\n\nExperience\nSenior Backend Engineer, Example Corp\n- Built Go and PostgreSQL services on AWS, cutting latency by 40%.\n- Led a team of 4 engineers.\n\nSkills\nGo, PostgreSQL, AWS, Docker, Kubernetes, Python\n\nEducation\nB.S. Computer Science",
+  "roles": [
+    "Backend"
+  ],
+  "seniority": "Senior",
+  "skills": [
+    {
+      "category": "Languages",
+      "mentions": 3,
+      "name": "Go",
+      "strength": "strong"
+    },
+    {
+      "category": "Cloud & DevOps",
+      "mentions": 2,
+      "name": "AWS",
+      "strength": "strong"
+    },
+    {
+      "category": "Databases",
+      "mentions": 2,
+      "name": "PostgreSQL",
+      "strength": "strong"
+    },
+    {
+      "category": "Cloud & DevOps",
+      "mentions": 1,
+      "name": "Docker",
+      "strength": "normal"
+    },
+    {
+      "category": "Cloud & DevOps",
+      "mentions": 1,
+      "name": "Kubernetes",
+      "strength": "normal"
+    },
+    {
+      "category": "Languages",
+      "mentions": 1,
+      "name": "Python",
+      "strength": "normal"
+    }
+  ],
+  "stale": false,
+  "target": {
+    "recognized": true,
+    "requirements": [
+      {
+        "have": [
+          "Go",
+          "Python"
+        ],
+        "kind": "core",
+        "label": "A backend language",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [
+          "PostgreSQL"
+        ],
+        "kind": "core",
+        "label": "A SQL database",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [],
+        "kind": "core",
+        "label": "API design",
+        "met": false,
+        "options": [
+          "REST APIs",
+          "GraphQL",
+          "gRPC"
+        ]
+      },
+      {
+        "have": [
+          "AWS"
+        ],
+        "kind": "core",
+        "label": "A cloud platform",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [
+          "Docker"
+        ],
+        "kind": "core",
+        "label": "Docker",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [],
+        "kind": "wording",
+        "label": "Role named in resume",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [
+          "Kubernetes"
+        ],
+        "kind": "common",
+        "label": "Kubernetes",
+        "met": true,
+        "options": []
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "Microservices",
+        "met": false,
+        "options": [
+          "Microservices"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "Distributed systems",
+        "met": false,
+        "options": [
+          "Distributed systems"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "Redis",
+        "met": false,
+        "options": [
+          "Redis"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "Kafka",
+        "met": false,
+        "options": [
+          "Kafka"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "CI/CD",
+        "met": false,
+        "options": [
+          "CI/CD",
+          "GitHub Actions",
+          "Jenkins"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "System design",
+        "met": false,
+        "options": [
+          "System design"
+        ]
+      },
+      {
+        "have": [],
+        "kind": "common",
+        "label": "Observability",
+        "met": false,
+        "options": [
+          "Observability"
+        ]
+      }
+    ],
+    "roles": [
+      "Backend"
+    ],
+    "score": 53,
+    "seniority": "",
+    "suggestions": [
+      {
+        "detail": "Most Backend postings require this. If you have it, name it explicitly, e.g. REST APIs, GraphQL or gRPC.",
+        "priority": "high",
+        "title": "Add API design"
+      },
+      {
+        "detail": "Often listed for Backend roles: Microservices, Distributed systems, Redis, Kafka, CI/CD, System design, Observability. Add only the ones you've genuinely used.",
+        "priority": "low",
+        "title": "Consider adding nice-to-haves"
+      }
+    ],
+    "title": "Backend Engineer"
+  },
+  "uploadedAt": "2026-12-04T12:00:00.000Z",
+  "yearsExperience": 6
+}

@@ -87,7 +87,8 @@ When a finished change here alters the API contract with `job-board-backend`, st
 6. **Single source for config.** Read environment variables only in `src/config.js`.
 7. **Small modules, small functions.** Prefer a new module over growing a file past ~200 lines. No dead code or commented-out code.
 8. **Tests accompany changes.** New behavior gets a test (write it with the change). See **Testing defaults** above for when to *run* tests. Proxy tests use a fake backend (`test/app.test.js`). CI (`.github/workflows/tests.yml`) runs the suite on Node 24 (from `.nvmrc`) for every PR, including drafts, and on merges to `main`, and posts a summary comment on the PR. Tests must stay hermetic: no network beyond `127.0.0.1` test servers, and no real data files.
-9. **Minimal dependencies.** Prefer the Node standard library (`fetch`, `node:test`). Justify every new package.
+9. **Keep the README Testing section current.** Any change to tests or the test architecture (new layers, helpers, goldens, fixtures, scripts, CI test steps, coverage) updates the **Testing** section of `README.md` (layers, coverage table, known gaps, how to run) in the same PR.
+10. **Minimal dependencies.** Prefer the Node standard library (`fetch`, `node:test`). Justify every new package.
 
 ## Security rules
 

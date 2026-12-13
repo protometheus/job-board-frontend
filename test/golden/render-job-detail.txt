@@ -1,0 +1,14 @@
+<section>
+  <div class="detail-head">
+    <button type="button" class="secondary detail-close" data-action="close"> "← Back to jobs"
+    <h2> "Data Scientist"
+    <div class="actions">
+      <a class="button-link apply" href="https://example.com/jobicy/1/apply" target="_blank" rel="noopener"> "Apply"
+      <a class="button-link secondary" href="https://example.com/jobicy/1" target="_blank" rel="noopener"> "View on Jobicy"
+      <div class="track-group" role="group" aria-label="Track this job">
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="s" data-action="saved" title="Saved (s)"> "☆ Save"
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="a" data-action="applied" title="Applied (a)"> "Applied"
+        <button type="button" class="track-toggle" aria-pressed="false" aria-keyshortcuts="h" data-action="hidden" title="Hidden (h)"> "Hide"
+  <p class="detail-facts" title="Posted Nov 26, 2026"> "Initech · USA · Remote · Posted 2 weeks ago · via Jobicy"
+  <h3> "Description"
+  <div class="description"> "About the role. The team builds and runs services used by thousands of customers every day, and values clear writing and steady delivery.\n\nRequirements\n- Python, SQL and machine learning"
